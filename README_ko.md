@@ -220,9 +220,9 @@ xsm을 개발할 때 모든 것을 체크아웃에 둡니다. `--dev`는 그 줄
 그대로 둡니다). 그러면 두 세션의 권한 모드가 달라도 Claude가 내 다른 세션의 메시지를 전달합니다. 메시지 명령을
 이름과 런타임의 절대 경로로 `permissions.allow`에 넣습니다: `connect`, `ask`, `question-status`,
 `decision-status`, `discover`, `send`, `inbox`, `ack`, `files`, `owned`, `list`, `who`, `held`, `ledger`,
-`status`, `doctor`, `board`, `--version`. 짝이 되는 MCP 도구도 넣습니다: `xsm_connect`, `xsm_ask`,
+`status`, `doctor`, `board`, `wbs`, `--version`. 짝이 되는 MCP 도구도 넣습니다: `xsm_connect`, `xsm_ask`,
 `xsm_question_status`, `xsm_decision_status`, `xsm_discover`, `xsm_send`, `xsm_inbox`, `xsm_ack`, `xsm_files`,
-`xsm_owned`, `xsm_board`. 그래서 auto와 default 모드가 메시지를 막지 않습니다. `publish`, `network`, `spawn`,
+`xsm_owned`, `xsm_board`, `xsm_wbs`. 그래서 auto와 default 모드가 메시지를 막지 않습니다. `publish`, `network`, `spawn`,
 `doc add`는 목록에 없으며 런타임의 권한 확인을 그대로 거칩니다.
 
 `xsm uninstall`은 설치가 더한 훅, MCP 항목, 스킬 링크, 상태줄, 설정 항목을 뺍니다. `~/.local/bin/xsm` 링크가
@@ -494,7 +494,8 @@ xsm board show core                                    # ~/.xsm/teams/core/BOARD
 ```
 
 기존 지시로 `PHASE.md` 같은 상태 파일을 쓰고 있다면 보드와 함께 갱신하고, 에이전트 간 작업의 정본은 보드라는
-안내를 둡니다. 상태 파일은 사람이 진행을 확인하는 용도입니다.
+안내를 둡니다. 상태 파일은 사람이 진행을 확인하는 용도입니다. WBS를 채택한 팀에서는 담당·진척의 정본이 `wbs.json`이고
+보드는 결정을 맡습니다.
 
 결재는 사용자와 대면하는 팀장을 거칩니다. 비용, 밖으로 나가는 일(push, PR, 릴리스, 게시), 범위 변경은 보통 결재
 대상입니다. 팀장이 양식으로 묻고(팀을 지정한 `xsm_decide`) 사용자의 답은 보드 옆에 고유 ID로 기록되며, 보드 항목에

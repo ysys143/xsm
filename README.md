@@ -242,9 +242,9 @@ For each Claude home, install also sets `crossSessionInbound` to `"accept"` (Cla
 a value the home already has stays), so Claude delivers a message from another of your sessions whatever the
 two permission modes are. It allows the messaging commands in `permissions.allow`, by name and by the
 runtime's absolute path: `connect`, `ask`, `question-status`, `decision-status`, `discover`, `send`, `inbox`,
-`ack`, `files`, `owned`, `list`, `who`, `held`, `ledger`, `status`, `doctor`, `board` and `--version`. It
+`ack`, `files`, `owned`, `list`, `who`, `held`, `ledger`, `status`, `doctor`, `board`, `wbs` and `--version`. It
 allows the matching MCP tools too: `xsm_connect`, `xsm_ask`, `xsm_question_status`, `xsm_decision_status`,
-`xsm_discover`, `xsm_send`, `xsm_inbox`, `xsm_ack`, `xsm_files`, `xsm_owned` and `xsm_board`. Auto and
+`xsm_discover`, `xsm_send`, `xsm_inbox`, `xsm_ack`, `xsm_files`, `xsm_owned`, `xsm_board` and `xsm_wbs`. Auto and
 default modes then never stop a message. `publish`, `network`, `spawn` and `doc add` are not on the global
 allow list. During a native `/xsm publish` invocation, the skill allows the shell step; xsm still checks
 the native user's exact publication instruction. Outside that skill context, publishing retains the
@@ -566,7 +566,8 @@ xsm board show core                                    # ~/.xsm/teams/core/BOARD
 ```
 
 If you already keep a `PHASE.md` or similar status file, keep it in step with the board and mark the board
-as the agents' working source; the status file is for people to follow progress.
+as the agents' working source; the status file is for people to follow progress. In a team that adopted a WBS,
+ownership and progress live in its `wbs.json` instead, and the board keeps decisions.
 
 Approvals go through the lead, who faces you: cost, anything that goes outside (push, PR, release, a post),
 and a change of scope usually need one. The lead asks you with a form (`xsm_decide` with the team), and your
