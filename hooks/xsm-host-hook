@@ -1,0 +1,68 @@
+#!/bin/sh
+# Hook entry point for hosts that reach xsm through an MCP bridge and command hooks
+# (clients/python/xsm_mcp_host.py). The host's own config names this launcher:
+#
+#   xsm-host-hook SCRIPT GATE PATTERN [script arguments]
+#
+# SCRIPT   the binding's hook script, relative to this installation
+# GATE     always   run the script every time
+#          pending  run it only when this host's bridge has marked mail as waiting
+# PATTERN  with `pending`: an extended regular expression; hook input that matches it
+#          runs the script anyway (a turn's first boundary). `-` for none.
+#
+# A hook runs inside the person's turn, so this launcher never fails one: every path
+# ends with status 0. A host reads status 2 as "block" and shows any other non-zero
+# status as an error in the session; a missing python or an unreadable script is neither
+# (user decision, 2026-10-01: a part that breaks steps aside). The `pending` gate exists
+# because some hosts run a hook before every model call and wait for it: with nothing
+# waiting, this ends before any python starts.
+[ $# -ge 3 ] || exit 0
+here=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd) || exit 0
+script=$1
+gate=$2
+pattern=$3
+shift 3
+[ -r "$here/$script" ] || { cat >/dev/null 2>&1; exit 0; }
+
+folder=${XSM_HOST_RENDEZVOUS:-/tmp/xsm-${UID:-$(id -u)}}
+waiting() {
+    # The bridge leaves p-<host pid>-<bridge pid> while mail is waiting. The host is this
+    # launcher's parent, or its grandparent when the host's shell did not exec.
+    for owner in "$PPID" $(ps -o ppid= -p "$PPID" 2>/dev/null); do
+        for marker in "$folder"/p-"$owner"-*; do
+            [ -e "$marker" ] && return 0
+        done
+    done
+    return 1
+}
+
+input=
+if [ "$gate" = pending ]; then
+    if ! waiting; then
+        if [ "$pattern" = - ]; then
+            cat >/dev/null 2>&1
+            exit 0
+        fi
+        input=$(cat)
+        printf '%s' "$input" | grep -Eq -- "$pattern" || exit 0
+        gate=read
+    fi
+fi
+[ "$gate" = read ] || input=$(cat)
+
+state=${XSM_HOME:-$HOME/.xsm}
+pinned=$(cat "$state/interpreter" "$state/interpreter.json" 2>/dev/null |
+    sed -n 's/.*"path"[^"]*"\([^"]*\)".*/\1/p' | head -1)
+candidates=${XSM_PYTHON_CANDIDATES:-"$XSM_PYTHON:$pinned:python3:python3.14:python3.13:python3.12:/usr/bin/python3"}
+IFS=:
+for candidate in $candidates; do
+    [ -n "$candidate" ] || continue
+    command -v "$candidate" >/dev/null 2>&1 || continue
+    "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' \
+        >/dev/null 2>&1 || continue
+    unset IFS
+    # Not exec: whatever status python ends with, the hook's status stays 0.
+    printf '%s' "$input" | "$candidate" -B "$here/$script" "$@"
+    exit 0
+done
+exit 0

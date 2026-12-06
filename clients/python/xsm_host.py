@@ -27,6 +27,12 @@ def render_inbox_packet(packet):
     return '\n\n'.join(packet['messages']) + inbox_acknowledgement(packet['claims'])
 
 
+# A delivery callback returns this when the native side took the text but nothing can
+# show that the model's context holds it: the helper reports `queued`, keeps the claims
+# until their lease ends, and never reports `admitted` for them.
+QUEUED = object()
+
+
 class RetryAdmission(RuntimeError):
     def __init__(self, message, delay_seconds=.25):
         if isinstance(delay_seconds, bool) or not isinstance(delay_seconds, (int, float)) or not 0 < delay_seconds <= 60 or not math.isfinite(delay_seconds):
@@ -39,9 +45,11 @@ class XsmHost:
     @classmethod
     async def open(cls, *, runtime, profile, conversation, cwd, deliver=None, present=None, parent_conversation=None,
                    command=None, env=None, on_error=None, inbox_batch_size=None, inbox_max_bytes=None,
-                   initialize_timeout=10.0, setup_timeout=10.0, automatic_delivery=True):
+                   initialize_timeout=10.0, setup_timeout=10.0, automatic_delivery=True, on_available=None):
         if type(automatic_delivery) is not bool:
             raise ValueError('automatic_delivery must be a boolean')
+        if on_available is not None and not callable(on_available):
+            raise ValueError('on_available must be callable')
         if inbox_max_bytes is not None and (type(inbox_max_bytes) is not int or not 1 <= inbox_max_bytes <= 1048576):
             raise ValueError("inbox_max_bytes must be an integer from 1 to 1048576")
         if inbox_batch_size is not None and (type(inbox_batch_size) is not int or not 1 <= inbox_batch_size <= 100):
@@ -62,7 +70,10 @@ class XsmHost:
             except asyncio.TimeoutError as error:
                 raise TransportError("host setup timed out at " + method) from error
         try:
-            capabilities = ["messaging", "inbox"] + (["events"] if deliver and automatic_delivery else []) + (["user-decisions"] if present else [])
+            # on_available subscribes to availability alone: the host learns that mail is
+            # waiting and still hands it over only at its own natural boundaries.
+            subscribe = bool(deliver and automatic_delivery) or on_available is not None
+            capabilities = ["messaging", "inbox"] + (["events"] if subscribe else []) + (["user-decisions"] if present else [])
             available = client.initialization.get("capabilities", [])
             lease = client.initialization.get("limits", {}).get("claimLeaseSeconds", 0)
             try:
@@ -77,9 +88,10 @@ class XsmHost:
             if inbox_max_bytes is not None and not any(item['name'] == 'xsm_inbox' and
                     'max_bytes' in item['inputSchema'].get('properties', {}) for item in operations):
                 raise TransportError('server does not advertise inbox byte budgets')
-            if deliver and automatic_delivery:
+            if subscribe:
                 await setup("events.subscribe", client.events_subscribe(session["session"]))
             host = cls(client, session, operations, deliver, present, on_error)
+            host.on_available = on_available
             host.automatic_delivery = bool(deliver) and automatic_delivery
             host.inbox_batch_size = inbox_batch_size
             host.inbox_max_bytes = inbox_max_bytes
@@ -102,6 +114,7 @@ class XsmHost:
         self.client, self.session, self.operations = client, session, operations
         self.deliver, self.present, self.on_error = deliver, present, on_error
         self.automatic_delivery = bool(deliver)
+        self.on_available = None
         self.questions = {}
         self.cancelled = asyncio.Event()
         self.delivery_lock = asyncio.Lock()
@@ -182,9 +195,15 @@ class XsmHost:
                     if not state.get("event"):
                         state["event"] = event
                         state["task"] = asyncio.create_task(self._show(state, event))
-                elif event["method"] == "events/available" and self.automatic_delivery and not self.delivery_suspended:
-                    self.pending_wake = True
-                    self._schedule_delivery()
+                elif event["method"] == "events/available":
+                    if self.on_available is not None:
+                        try:
+                            self.on_available(event["params"])
+                        except Exception as error:
+                            self._error(error)
+                    if self.automatic_delivery and not self.delivery_suspended:
+                        self.pending_wake = True
+                        self._schedule_delivery()
         except Exception as error:
             if not self.closed:
                 self.failure = error
@@ -284,7 +303,10 @@ class XsmHost:
                 if admitted is False:
                     raise RuntimeError("native admission callback refused the message")
                 for claim in packet["claims"]:
-                    await self.client.delivery_report(self.session["session"], claim["id"], "admitted", claim["token"])
+                    if admitted is QUEUED:
+                        await self.client.delivery_report(self.session["session"], claim["id"], "queued")
+                    else:
+                        await self.client.delivery_report(self.session["session"], claim["id"], "admitted", claim["token"])
             except BaseException:
                 if not self.closed and packet["claims"]:
                     try:
