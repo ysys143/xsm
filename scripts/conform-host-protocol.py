@@ -887,6 +887,14 @@ def collaboration(peer, params, check, equal):
     shown = operation('xsm_team', action='show', team=name)
     check('team show observes current member running', lambda: equal(shown['members'],
           [{'member': listed[0]['members'][0], 'running': True}]))
+    wbs = operation('xsm_wbs', action='status', team=name)
+    check('wbs status reports the team and an unconfirmed adoption', lambda: equal(
+          wbs['team'] == name and wbs['adoption']['state'] == 'unconfirmed' and
+          wbs['recommend'] in ('yes', 'no') and isinstance(wbs['available'], bool), True))
+    wbs_check = operation('xsm_wbs', action='check', team=name)
+    check('wbs check without a wbs.json proposes nothing', lambda: equal(
+          wbs_check['team'] == name and wbs_check['exists'] is False and
+          wbs_check['proposals'] == [] and wbs_check['ask'] == [], True))
     check('empty board log', lambda: equal(operation('xsm_board', action='log', team=name)['nodes'], []))
     check('empty board decisions', lambda: equal(operation('xsm_board', action='decisions', team=name)['decisions'], []))
     item = 'decision: cache'

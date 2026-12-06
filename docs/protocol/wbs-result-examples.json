@@ -1,0 +1,179 @@
+[
+  {
+    "action": "status",
+    "result": {
+      "available": true,
+      "why_unavailable": null,
+      "runtime": "claude",
+      "home": "/fixture/home",
+      "skill": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/SKILL.md",
+      "cli": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/scripts/wbs.py",
+      "team": "fixture",
+      "choose_team": [],
+      "lead": "lead@fixture",
+      "adoption": {
+        "state": "unconfirmed",
+        "answer": null,
+        "decision": null,
+        "versions": 0,
+        "record": false,
+        "note": "no decision on the board yet"
+      },
+      "running_workers": 2,
+      "workers": [
+        "a",
+        "b"
+      ],
+      "unattended": false,
+      "just_formed": false,
+      "recommend": "yes",
+      "reason": "this session runs 2 workers, and the team has no decision on decision: project-management",
+      "inbox_pending": 0
+    }
+  },
+  {
+    "action": "status",
+    "result": {
+      "available": false,
+      "why_unavailable": "settings.json does not set enabledPlugins[\"jstack@jstack\"] to true",
+      "runtime": "claude",
+      "home": "/fixture/home",
+      "skill": null,
+      "cli": null,
+      "team": "fixture",
+      "choose_team": [],
+      "lead": "lead@fixture",
+      "adoption": {
+        "state": "unconfirmed",
+        "answer": null,
+        "decision": null,
+        "versions": 0,
+        "record": false,
+        "note": "no decision on the board yet"
+      },
+      "running_workers": 2,
+      "workers": [
+        "a",
+        "b"
+      ],
+      "unattended": false,
+      "just_formed": false,
+      "recommend": "no",
+      "reason": "dag-manager is not available to this session",
+      "inbox_pending": 0
+    }
+  },
+  {
+    "action": "status",
+    "result": {
+      "available": true,
+      "why_unavailable": null,
+      "runtime": "claude",
+      "home": "/fixture/home",
+      "skill": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/SKILL.md",
+      "cli": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/scripts/wbs.py",
+      "team": "fixture",
+      "choose_team": [],
+      "lead": "lead@fixture",
+      "adoption": {
+        "state": "adopted",
+        "answer": "track in WBS",
+        "decision": "aaaaaaaaaaaa",
+        "versions": 1,
+        "record": true,
+        "note": null
+      },
+      "running_workers": 2,
+      "workers": [
+        "a",
+        "b"
+      ],
+      "unattended": false,
+      "just_formed": false,
+      "recommend": "no",
+      "reason": "the team already has a decision record on decision: project-management (answer: 'track in WBS')",
+      "inbox_pending": 0
+    }
+  },
+  {
+    "action": "status",
+    "result": {
+      "available": true,
+      "why_unavailable": null,
+      "runtime": "claude",
+      "home": "/fixture/home",
+      "skill": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/SKILL.md",
+      "cli": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/scripts/wbs.py",
+      "team": null,
+      "choose_team": [
+        "core",
+        "docs"
+      ],
+      "lead": null,
+      "adoption": null,
+      "running_workers": 2,
+      "workers": [
+        "a",
+        "b"
+      ],
+      "unattended": false,
+      "just_formed": false,
+      "recommend": "no",
+      "reason": "this session is in teams core, docs: name one with --team",
+      "inbox_pending": 0
+    }
+  },
+  {
+    "action": "check",
+    "result": {
+      "team": "fixture",
+      "wbs": "/fixture/teams/fixture/wbs.json",
+      "exists": false,
+      "unfinished": 0,
+      "proposals": [],
+      "ask": [],
+      "inbox_pending": 0
+    }
+  },
+  {
+    "action": "check",
+    "result": {
+      "team": "fixture",
+      "wbs": "/fixture/teams/fixture/wbs.json",
+      "exists": true,
+      "unfinished": 3,
+      "proposals": [
+        {
+          "node": "1.2",
+          "title": "unfinished work",
+          "owner": "old",
+          "reassign_to": "new",
+          "update": [
+            "--id",
+            "1.2",
+            "--owner",
+            "new"
+          ],
+          "verifier_conflict": true
+        }
+      ],
+      "ask": [
+        {
+          "node": "1.2",
+          "title": "unfinished work",
+          "owner": "old",
+          "kind": "verifier_conflict",
+          "detail": "new would own and verify this node (cross_verify is on): pick another verifier before it is marked done"
+        },
+        {
+          "node": "1.3",
+          "title": "other work",
+          "owner": "ghost",
+          "kind": "ambiguous_owner",
+          "detail": "no session by the name 'ghost' is known here"
+        }
+      ],
+      "inbox_pending": 0
+    }
+  }
+]

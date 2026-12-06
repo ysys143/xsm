@@ -570,6 +570,16 @@ MCP 네이티브 복구는 상태 조회의 `native_question`(결정별 표식 �
 - 확정: 증언이 도착할 때마다(`receive_testimony`가 밀어넣은 것이든 조회로 가져온 것이든) 그 머신이 질문받은 질문의 `unconfirmed`·`disputed` 답을 다시 판정한다. 증언이 그 세션을 후임으로 만들면 `confirmed`, 증언 사슬이 다른 세션에서 끝나면 `disputed`다. `disputed`는 지금까지 아는 사슬 기준이며 사슬은 단계마다 전달되므로 뒤 증언이 오면 `confirmed`로 돌아온다. `disputed`가 되면 질문자 세션에 쪽지(`bounces/`) 한 줄이 한 번 나간다. 답은 지우지 않는다. 같은 답 ID가 증언 뒤 다시 오면 `confirmed`가 된다.
 - 한계: `unconfirmed` 답은 `questions.expects_reply`를 통과하지 못한다. 그래서 과제 원장(`ledger.close`)은 닫히지 않는다. 증언이 와도 소급해서 닫지 않는다.
 
+### 5.16 WBS 추천과 담당 대조
+
+`xsm wbs status|check`와 MCP `xsm_wbs`(`action: status|check`, `team`)는 읽기 전용이다. 호출자는 구성원이어야 하고, 같은 함수가 CLI와 MCP에 같은 객체를 돌려준다([wbs_status](../../xsm/wbs_status.py)). `xsm team create`의 출력과 MCP 결과의 끝에 `status`를 부르라는 한 줄이 붙는다. `spawn` 출력에는 붙지 않는다.
+
+- **감지.** 호출자 기록의 `runtime`과 `home`만 쓴다(`receive.home_of`는 훅 밖에서 기본 홈으로 떨어지므로 쓰지 않는다). Claude는 `<home>/settings.json`의 `enabledPlugins["jstack@jstack"]`가 불리언 `true`이고 `plugins/installed_plugins.json`에 `installPath`가 있어야 한다. Codex는 `config.toml`의 `[plugins."jstack@jstack"]`에 명시적 `enabled = true`가 있고(생략·문자열은 꺼짐) `plugins/cache/jstack/jstack/<최신 버전>/.codex-plugin`이 있어야 한다. 최신은 `install.version_key`로 고른다. 이어서 `payload/skills/dag-manager/SKILL.md`와 `scripts/wbs.py`가 있어야 `available`이고, 어긋나거나 읽다 실패하면 이유와 함께 `available: false`다. `install.py`의 xsm 플러그인 판정은 쓰지 않고 바꾸지도 않는다.
+- **채택.** 보드 항목 `decision: project-management`의 현재 머리가 하나이고, 그 노드의 `decision`이 가리키는 결재 기록이 있고 ID가 내용과 맞으며(`board.load_decision`, §5.14) 기록의 `item`이 같을 때만 답을 본다. 답이 정확히 `track in WBS`면 `adopted`, `board only`면 `declined`, 그 밖(머리가 여럿, 기록 없음·불일치, 다른 답)은 `unconfirmed`다. `wbs.json`이 있는지는 보지 않는다.
+- **워커 수.** 호출자가 띄운 워커를 부모로 센다(`parent_native`가 있으면 그것, 없으면 `parent_ref`; `workers._owned_foreign_busy`와 같은 기준). 일반 워커는 `state != gone`, owned 워커는 `busy`나 `idle`이다.
+- **추천.** `recommend: yes`는 `available`이고, 채택 기록이 없고(`unconfirmed`이면서 검증된 결재 기록이 없음), 무인 세션(`consent.unattended`)이 아니고, 호출자가 팀을 만든 지 30분 안이거나 띄운 워커가 둘 이상일 때뿐이다. 추천은 조언이다. 채택은 `xsm_decide(options=["track in WBS","board only"], item="decision: project-management")`에 대한 사용자의 답으로만 된다. 팀이 둘 이상이면 `--team`을 요구하고(`choose_team`), 팀이 없으면 팀부터 만들라고 답한다.
+- **담당 대조(`check`).** 팀 폴더의 `wbs.json`에서 `done`·`cancelled`(`closed`)가 아니고 담당이 지금 구성원(이름이나 `이름@별칭`)이 아닌 노드를 고른다. 담당 이름을 가졌던 세션(레지스트리와 인수인계 기록)을 찾아 `handover.successor_identity`로 승계 사슬을 따라가고, 끝이 지금 그 팀의 구성원이면 `reassign_to`를 제안한다. 승계가 없거나 끝나지 않았으면 `no_succession`, 이름이 없거나 둘 이상이면 `ambiguous_owner`, 후임이 이 팀에 없으면 `successor_not_member`, 후임이 그 노드의 `verifier`면 `verifier_conflict`로 사용자에게 물을 항목에 올린다. 판정은 실제 구성원 자리가 기준이고 보드의 `handover/<이름>` 공지는 보지 않는다. 아무것도 쓰지 않는다.
+
 ## 6. 결과값과 종료 코드
 
 | 결과 | 뜻 | 종료 코드 |

@@ -17,7 +17,7 @@ Request definitions: [envelope contract and examples](request-contract.md).
 Operation inputs: [structural catalog and transport restrictions](operations-contract.md).
 Output definitions: [responses, notifications and observed validation](output-contract.md).
 Team and board query projections: [team results](team-result.schema.json),
-[board results](board-result.schema.json),
+[board results](board-result.schema.json), [WBS results](wbs-result.schema.json),
 [document results](doc-result.schema.json); public `collaboration`/`documents` suites and
 semantic limits are described in the output contract.
 [Send producer results](send-result.schema.json) and the public `sending` suite

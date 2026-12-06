@@ -27,6 +27,7 @@ REQUIRED = ('docs/protocol/README.md', 'docs/protocol/request.schema.json',
             'docs/protocol/send-result.schema.json', 'docs/protocol/send-result-examples.json',
             'docs/protocol/doc-result.schema.json', 'docs/protocol/doc-result-examples.json',
             'docs/protocol/board-result.schema.json', 'docs/protocol/board-result-examples.json',
+            'docs/protocol/wbs-result.schema.json', 'docs/protocol/wbs-result-examples.json',
             'docs/protocol/team-result.schema.json', 'docs/protocol/team-result-examples.json',
             'docs/protocol/discovery-result.schema.json', 'docs/protocol/discovery-result-examples.json',
             'docs/protocol/operation-examples.json', 'scripts/conform-host-protocol.py', 'scripts/check-protocol-schema.py')

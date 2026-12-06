@@ -181,7 +181,7 @@ class ExternalConformanceTest(unittest.TestCase):
     def test_actual_server_collaboration_contract(self):
         result = checker.run(self.delivery_candidate('none'), suite='collaboration', capture=True)
         self.assertEqual(result['status'], 'passed', result)
-        self.assertEqual(len(result['checks']), 31)
+        self.assertEqual(len(result['checks']), 33)
         records = [r['frame']['result']['decisions'] for r in result['observations']
                    if r.get('operation') == 'xsm_board' and r.get('action') == 'decisions'
                    and 'result' in r['frame']]

@@ -40,7 +40,7 @@ WIDENING = ("xsm_publish", "xsm_connect", "xsm_grant", "xsm_approve", "xsm_link"
 # files read for it -- the second thing spec P01 item 2 puts behind an exact
 # identity (IC01). Whether that folder is authority for the file itself is the
 # separate question D07 decides; this only stops the identity from being a guess.
-FILE_READING = ("xsm_doc", "xsm_doc_endorse", "xsm_ask", "xsm_question_status", "xsm_discover", "xsm_decision_status", "xsm_decide", "xsm_inbox", "xsm_ack", "xsm_files", "xsm_owned")
+FILE_READING = ("xsm_doc", "xsm_doc_endorse", "xsm_ask", "xsm_question_status", "xsm_discover", "xsm_decision_status", "xsm_decide", "xsm_inbox", "xsm_ack", "xsm_files", "xsm_owned", "xsm_wbs")
 MESSAGE_TEXT_DESCRIPTION = (
     "The receiver and your user will read this message. Use ordinary "
     "sentences with normal word spacing in the language of the conversation. "
@@ -212,9 +212,10 @@ TOOLS = [
                      "(it builds on the versions you have read, so read before you change what "
                      "another member wrote: a version you have not read stays beside yours until "
                      "someone who read both sets it); log lists the nodes; decisions lists user decisions without marking other items read; sync republishes retained nodes to the team's other machines. Members only. Put team-wide facts here, not in "
-                     "DMs; a DM that carries one points here instead. A changed board is named in "
-                     "one line at your next prompt; mute/unmute turns those lines off for this "
-                     "session."),
+                     "DMs; a DM that carries one points here instead. In a team that adopted a WBS "
+                     "(`xsm_wbs`), ownership and progress live in its wbs.json, not here. A changed "
+                     "board is named in one line at your next prompt; mute/unmute turns those lines "
+                     "off for this session."),
      "inputSchema": {"type": "object", "properties": {
          "action": {"type": "string", "enum": ["show", "set", "log", "decisions", "mute", "unmute", "sync"]},
          "team": {"type": "string"},
@@ -222,6 +223,21 @@ TOOLS = [
          "text": {"type": "string", "description": MESSAGE_TEXT_DESCRIPTION},
          "tag": {"type": "string", "description": "optional; default update"}},
          "required": ["action", "team"]}, "annotations": MESSAGING},
+    {"name": "xsm_wbs",
+     "description": ("Whether to recommend a WBS (jstack's dag-manager) to a team, and who owns what in "
+                     "it. status: whether dag-manager is usable by this session, the team's decision "
+                     "(board item 'decision: project-management', answers 'track in WBS' / 'board "
+                     "only'), the workers this session runs, and a recommendation. Call it right "
+                     "after creating a team and after a second worker starts. A recommendation is "
+                     "advice: adopting needs your user's yes, asked with xsm_decide(options=[\"track "
+                     "in WBS\", \"board only\"], item=\"decision: project-management\"). check: "
+                     "compares the owners of unfinished nodes in the team's wbs.json with the team as "
+                     "it is now and proposes reassignments after a handover; it writes nothing. "
+                     "Members only."),
+     "inputSchema": {"type": "object", "properties": {
+         "action": {"type": "string", "enum": ["status", "check"]},
+         "team": {"type": "string", "description": "the team; default: the only team this session is in"}},
+         "required": ["action"]}, "annotations": READ_ONLY},
     {"name": "xsm_ack", "description": "Acknowledge inbox claim tokens only after reading their messages. "
      "Output delivery alone does not acknowledge them. Unacknowledged originals remain recoverable. "
      "Pass each claim's token value; a claim object as shown in the receive context is also accepted.",
@@ -447,7 +463,7 @@ def who_answered(reply, client=None) -> str:
 JSON_RESULT_OPERATIONS = frozenset({
     'xsm_doc',
     'xsm_ask', 'xsm_question_status', 'xsm_connect', 'xsm_discover', 'xsm_publish',
-    'xsm_decision_status', 'xsm_inbox', 'xsm_ack', 'xsm_files', 'xsm_owned', 'xsm_migrate',
+    'xsm_decision_status', 'xsm_inbox', 'xsm_ack', 'xsm_files', 'xsm_owned', 'xsm_migrate', 'xsm_wbs',
 })
 
 

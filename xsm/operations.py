@@ -456,6 +456,16 @@ class OperationService:
             except migration.MigrationError as exc:
                 raise ToolError(str(exc)) from exc
             return json.dumps(migration.receipt(record), ensure_ascii=False)
+        if name == "xsm_wbs":
+            from . import wbs_status
+            try:
+                if args.get("action") == "check":
+                    result = wbs_status.check(me, args.get("team"))
+                else:
+                    result = wbs_status.status(me, args.get("team"))
+            except wbs_status.WbsError as exc:
+                raise ToolError(str(exc))
+            return json.dumps(result, ensure_ascii=False)
         if name == "xsm_board":
             from . import board, board_service, teams
             try:
@@ -1082,7 +1092,9 @@ class OperationService:
             'lead': teams.label(team['lead']) if team.get('lead') else None,
             'members': [teams.label(member) for member in team['members']]}
         if action == "create":
-            text = "created team %s with %s" % (team["name"], teams.label(team["members"][0]))
+            from . import wbs_status
+            text = "created team %s with %s\n%s" % (team["name"], teams.label(team["members"][0]),
+                                                    wbs_status.create_note(team["name"], mcp=True))
         elif action in ("mute", "unmute"):
             text = "%sd team %s's DMs for this session" % (action, team["name"])
             change['muted'] = action == 'mute'

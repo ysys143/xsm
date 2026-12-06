@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:xsm:host-protocol:1:wbs-result",
+  "title": "Public xsm_wbs action results (read only)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/status"
+    },
+    {
+      "$ref": "#/$defs/check"
+    }
+  ],
+  "$defs": {
+    "adoption": {
+      "type": "object",
+      "required": [
+        "state",
+        "answer",
+        "decision",
+        "versions",
+        "record",
+        "note"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "adopted",
+            "declined",
+            "unconfirmed"
+          ]
+        },
+        "answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "versions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "record": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "available",
+        "why_unavailable",
+        "runtime",
+        "home",
+        "skill",
+        "cli",
+        "team",
+        "choose_team",
+        "lead",
+        "adoption",
+        "running_workers",
+        "workers",
+        "unattended",
+        "just_formed",
+        "recommend",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "why_unavailable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "home": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "skill": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cli": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "team": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "choose_team": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lead": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "adoption": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/adoption"
+            }
+          ]
+        },
+        "running_workers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workers": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "unattended": {
+          "type": "boolean"
+        },
+        "just_formed": {
+          "type": "boolean"
+        },
+        "recommend": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "inbox_pending": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "inbox_notice": {
+          "type": "string"
+        },
+        "inbox_pending_known": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inbox_pending_diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "required": [
+        "node",
+        "title",
+        "owner",
+        "reassign_to",
+        "update"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "reassign_to": {
+          "type": "string"
+        },
+        "update": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verifier_conflict": {
+          "type": "boolean"
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "node",
+        "title",
+        "owner",
+        "kind",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "ambiguous_owner",
+            "no_succession",
+            "successor_not_member",
+            "verifier_conflict"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "team",
+        "wbs",
+        "exists",
+        "unfinished",
+        "proposals",
+        "ask"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "team": {
+          "type": "string"
+        },
+        "wbs": {
+          "type": "string"
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "unfinished": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "proposals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/proposal"
+          }
+        },
+        "ask": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          }
+        },
+        "inbox_pending": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "inbox_notice": {
+          "type": "string"
+        },
+        "inbox_pending_known": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inbox_pending_diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "x-actionResults": {
+    "status": "#/$defs/status",
+    "check": "#/$defs/check"
+  }
+}

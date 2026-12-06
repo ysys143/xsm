@@ -89,6 +89,13 @@
   },
   {
     "session": "opaque-session",
+    "operation": "xsm_wbs",
+    "arguments": {
+      "action": "status"
+    }
+  },
+  {
+    "session": "opaque-session",
     "operation": "xsm_ack",
     "arguments": {
       "tokens": [

@@ -2,8 +2,8 @@
 
 [operations.schema.json](operations.schema.json) defines `operation.call` params:
 `session`, `operation` and optional `arguments`. It contains a separate definition
-for each of the 22 advertised operations. [Validation-only examples](operation-examples.json)
-cover all 22; their opaque handles and placeholder arguments are not executable
+for each of the 24 advertised operations. [Validation-only examples](operation-examples.json)
+cover all 24; their opaque handles and placeholder arguments are not executable
 requests or authorization to perform effects.
 
 Validate the JSON-RPC envelope with request.schema.json, then validate its params
@@ -94,6 +94,18 @@ members; sync notes are observations, not proof that a remote consumer read
 them. Both require membership. `decide` remains outside this model operation: a
 user answer must come through the scoped decision flow, not a supplied answer
 argument. CLI and model hosts use the same board service for these effects.
+
+## WBS status and check
+
+`xsm_wbs` supports status and check, both read only and for members. Status
+reports whether jstack's dag-manager is usable by the calling session (read from
+that session's recorded runtime and home), the team's decision on the board item
+`decision: project-management` (`track in WBS` adopted, `board only` declined,
+anything else unconfirmed), the workers the caller runs, and a recommendation
+that is advice: adopting needs the user's answer through `xsm_decide`. Check
+compares the owners of unfinished nodes in the team's wbs.json with the team as
+it is now and proposes reassignments after a handover; it writes nothing. The CLI
+`xsm wbs status|check --json` returns the same object.
 
 ## Question groups and explicit consumption
 

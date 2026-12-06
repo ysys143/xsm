@@ -1116,6 +1116,8 @@ def cmd_team(args) -> int:
     elif action == "create":
         print("created team %s with %s; add members with `xsm team add %s <session>`" % (
             team["name"], teams.label(team["members"][0]), team["name"]))
+        from . import wbs_status
+        print(wbs_status.create_note(team["name"]))
     elif action in ("mute", "unmute"):
         print("%s team %s's DMs: %s" % ("unmuted" if action == "unmute" else "muted", team["name"],
             "they wake this session again" if action == "unmute" else "they are stored for this session's next turn, without a wake"))
@@ -1277,6 +1279,31 @@ def cmd_handover(args) -> int:
     for note in rec.get("notes") or []:
         print(note, file=sys.stderr)
     print(handover.summary_line(rec))
+    return OK
+
+
+def cmd_wbs(args) -> int:
+    """Whether to recommend a WBS to a team (status), and who owns what in it (check).
+    Both read; neither writes."""
+    from . import wbs_status
+    me, why = _unsure_caller("read this session's team and WBS state")
+    if why:
+        print(why, file=sys.stderr)
+        return REFUSED
+    try:
+        if args.action == "status":
+            result = wbs_status.status(me, args.team)
+            text = wbs_status.render_status(result)
+        else:
+            if not me:
+                print("this session is not registered; run `xsm doctor`", file=sys.stderr)
+                return REFUSED
+            result = wbs_status.check(me, args.team)
+            text = wbs_status.render_check(result)
+    except wbs_status.WbsError as exc:
+        print("refused: %s" % exc, file=sys.stderr)
+        return REFUSED
+    print(_readable_json(result) if args.json else text)
     return OK
 
 
@@ -3113,6 +3140,12 @@ def build_parser() -> argparse.ArgumentParser:
     bd.add_argument("--json", action="store_true")
     bd.add_argument("--off", action="store_true", help="mute: show the change lines again")
     bd.set_defaults(func=cmd_board)
+    wb = sub.add_parser("wbs", help="status: whether to recommend a WBS (jstack's dag-manager) to a team; "
+                                    "check: owners of unfinished WBS nodes against the team now (both read only)")
+    wb.add_argument("action", choices=["status", "check"])
+    wb.add_argument("--team", help="the team (default: the only team this session is in; check needs it when several)")
+    wb.add_argument("--json", action="store_true")
+    wb.set_defaults(func=cmd_wbs)
     mi = sub.add_parser('migrate', help='take over this native conversation from another profile; no source shows status')
     mi.add_argument('source', nargs='?', help='original ref or peer address; this session takes over')
     mi.add_argument('--since', type=float, help='catch-up history since this Unix timestamp')

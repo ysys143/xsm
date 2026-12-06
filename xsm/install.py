@@ -1774,9 +1774,9 @@ STALE_RULES = ("Bash(xsm spawn:*)", "Bash(xsm post:*)", "Bash(xsm doc add:*)")
 # `doc add` stay with the classifier. Policy allow_messaging=false takes them
 # out again on the next refresh.
 MESSAGING_COMMANDS = ("connect", "ask", "question-status", "decision-status", "discover", "send", "inbox", "ack", "files", "owned", "list", "who", "held", "ledger", "status", "doctor",
-                      "board", "--version")
+                      "board", "wbs", "--version")
 MESSAGING_TOOLS = ("xsm_connect", "xsm_ask", "xsm_question_status", "xsm_decision_status", "xsm_discover", "xsm_send", "xsm_inbox", "xsm_ack", "xsm_files", "xsm_owned",
-                   "xsm_board")
+                   "xsm_board", "xsm_wbs")
 # MCP tools xsm removed (the channel, 0.5.1: ADR-0026). Earlier versions put
 # them in the allow list as messaging; only xsm's server carries these names,
 # so a refresh takes them out whatever the note says.

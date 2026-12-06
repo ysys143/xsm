@@ -676,7 +676,7 @@ export default [
   },
   {
     "name": "xsm_board",
-    "description": "A team's board: what is true for the team now (decisions in force, who owns what, progress), one entry per item. show renders it; set writes an item (it builds on the versions you have read, so read before you change what another member wrote: a version you have not read stays beside yours until someone who read both sets it); log lists the nodes; decisions lists user decisions without marking other items read; sync republishes retained nodes to the team's other machines. Members only. Put team-wide facts here, not in DMs; a DM that carries one points here instead. A changed board is named in one line at your next prompt; mute/unmute turns those lines off for this session.",
+    "description": "A team's board: what is true for the team now (decisions in force, who owns what, progress), one entry per item. show renders it; set writes an item (it builds on the versions you have read, so read before you change what another member wrote: a version you have not read stays beside yours until someone who read both sets it); log lists the nodes; decisions lists user decisions without marking other items read; sync republishes retained nodes to the team's other machines. Members only. Put team-wide facts here, not in DMs; a DM that carries one points here instead. In a team that adopted a WBS (`xsm_wbs`), ownership and progress live in its wbs.json, not here. A changed board is named in one line at your next prompt; mute/unmute turns those lines off for this session.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -716,6 +716,33 @@ export default [
     "annotations": {
       "readOnlyHint": false,
       "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "xsm_wbs",
+    "description": "Whether to recommend a WBS (jstack's dag-manager) to a team, and who owns what in it. status: whether dag-manager is usable by this session, the team's decision (board item 'decision: project-management', answers 'track in WBS' / 'board only'), the workers this session runs, and a recommendation. Call it right after creating a team and after a second worker starts. A recommendation is advice: adopting needs your user's yes, asked with xsm_decide(options=[\"track in WBS\", \"board only\"], item=\"decision: project-management\"). check: compares the owners of unfinished nodes in the team's wbs.json with the team as it is now and proposes reassignments after a handover; it writes nothing. Members only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "status",
+            "check"
+          ]
+        },
+        "team": {
+          "type": "string",
+          "description": "the team; default: the only team this session is in"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
       "openWorldHint": false
     }
   },
