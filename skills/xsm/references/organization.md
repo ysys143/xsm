@@ -151,7 +151,7 @@ workers are running, and a last line `recommend: yes|no - <reason>`.
 
 **When to recommend.** Only on `recommend: yes`: it means dag-manager is
 available, the team has no decision on record, a person is at this session, and
-you founded the team or run two workers or more. An `unattended: unknown` means
+this session created the team or you run two workers or more. An `unattended: unknown` means
 no recommendation. Then judge the work: recommend a WBS when two or more sessions work at once, or
 there are overlapping code areas or shared resources, a merge order, or long waits
 on approvals or other teams. Do not recommend it for a one- or two-step change,
@@ -196,8 +196,10 @@ the full `wbs.py update` command to run, and what it cannot settle; it changes
 nothing. Apply what it
 proposes with `wbs.py update --owner`. Leave done and cancelled nodes as they
 are: their owner is history. Ask your user about what it flags: an owner it
-cannot tell apart, no record of who took over, or a successor who is that
-node's verifier (a node cannot be verified by its own owner).
+cannot tell apart, no record of who took over, a takeover known only from
+another machine's report (it names no team, so it never becomes a proposal), or
+a successor who is that node's verifier (a node cannot be verified by its own
+owner).
 
 ## Multiple teams and a channel among leads
 
