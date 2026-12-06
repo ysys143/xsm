@@ -246,26 +246,46 @@ class WbsCheckTest(test_handover.HandoverTest):
         result = self.check()
         self.assertEqual(self.proposals(result), {'1.1': 'next'})
 
-    def test_a_remote_handover_testimony_is_succession_evidence(self):
-        from xsm import handover, network_identity, paths, teams
+    def remote_pair(self):
         machine, home_id = 'ab' * 32, 'cd' * 32
         old = {'machine': machine, 'runtime': 'claude', 'home_id': home_id, 'session_id': 'remote-old'}
         new = {'machine': machine, 'runtime': 'claude', 'home_id': home_id, 'session_id': 'remote-new'}
+        return machine, old, new
+
+    def add_remote_member(self, endpoint, name):
+        from xsm import paths, teams
         rec = teams.load('core')
-        rec['members'].append(dict(new, name='far-new'))
+        rec['members'].append(dict(endpoint, name=name))
         paths.write_json(teams._file('core'), rec)
+
+    def test_a_remote_testimony_never_makes_a_proposal_it_is_put_to_the_user(self):
+        from xsm import handover, network_identity, paths, teams
+        machine, old, new = self.remote_pair()
+        self.add_remote_member(new, 'far-new')
         owner = network_identity.target(old)
         self.put_wbs('core', [node('1.1', owner)])
         self.assertEqual(self.asks(self.check()), [('1.1', 'no_succession')])        # no testimony yet
         handover.receive_testimony(machine, old, new)
         result = self.check()
-        self.assertEqual(self.proposals(result), {'1.1': 'far-new'})
-        # a testimony whose successor is not in the team is not a proposal
+        self.assertEqual(result['proposals'], [])                 # no team and no completion state in a testimony
+        self.assertEqual(self.asks(result), [('1.1', 'remote_succession_unverified')])
+        self.assertIn(network_identity.target(new), result['ask'][0]['detail'])
+        self.assertIn('no team', result['ask'][0]['detail'])
+        # a testimony whose successor is not in the team says so
         rec = teams.load('core')
         rec['members'] = [m for m in rec['members'] if m.get('session_id') != 'remote-new']
         paths.write_json(teams._file('core'), rec)
         result = self.check()
         self.assertEqual((result['proposals'], self.asks(result)), ([], [('1.1', 'successor_not_member')]))
+
+    def test_a_current_remote_member_is_matched_by_its_full_endpoint_before_any_search(self):
+        from xsm import network_identity, wbs_status
+        machine, old, new = self.remote_pair()
+        self.add_remote_member(new, 'far-new')
+        self.put_wbs('core', [node('1.1', network_identity.target(new))])
+        with mock.patch.object(wbs_status, '_resolve', side_effect=AssertionError('no succession search')):
+            result = self.check()
+        self.assertEqual((result['proposals'], result['ask'], result['unfinished']), ([], [], 1))
 
     # -- the printed command runs ----------------------------------------------------------------------
 
@@ -302,14 +322,19 @@ class WbsCheckTest(test_handover.HandoverTest):
         self.assertEqual(subprocess.run(['python3', cli, 'validate', wbs], capture_output=True).returncode, 0)
         self.assertEqual(wbs_status.check(self.bee, 'core')['proposals'], [])
 
-    def test_without_the_dag_manager_path_the_command_says_so(self):
+    def test_without_the_dag_manager_path_there_is_no_runnable_looking_command(self):
         from xsm import wbs_status
         self.put_wbs('core', [node('1.1', 'lead')])
         self._hand_over()
         with mock.patch.object(wbs_status, 'detect', return_value={'cli': None}):
-            command = wbs_status.check(self.bee, 'core')['proposals'][0]['command']
-        self.assertIn('<dag-manager scripts/wbs.py>', command)
-        self.assertIn('--render-html', command)
+            result = wbs_status.check(self.bee, 'core')
+        proposal = result['proposals'][0]
+        self.assertIsNone(proposal['command'])
+        self.assertIn('--render-html', proposal['arguments'])
+        text = wbs_status.render_check(result)
+        self.assertIn("needs dag-manager's wbs.py", text)
+        self.assertNotIn('python3', text)
+        self.assertIn('update', text)
 
     def test_a_member_by_label_is_a_member(self):
         from xsm import teams

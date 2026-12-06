@@ -31,6 +31,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -708,21 +709,39 @@ def _revert_board(me: dict, target: dict, team_name: str) -> list:
     return back
 
 
+_RUNNING = threading.local()      # the handover whose steps this thread is running (_run)
+
+
+def _moved_by(team: dict | None, handover_id: str | None) -> dict | None:
+    """What the team record itself says about this handover's move: the log entry the move wrote
+    names the handover and whether the lead's seat went with it. A process that died after the
+    team was saved but before the step's result was stored finds its own move here, so running
+    the step again does not turn a moved team into a left one."""
+    if not team or not handover_id:
+        return None
+    for entry in reversed(team.get("log") or []):
+        if isinstance(entry, dict) and entry.get("action") == "handover" and entry.get("handover") == handover_id:
+            return {"team": team["name"], "lead": bool(entry.get("lead"))}
+    return None
+
+
 def _teams(me: dict, target: dict, places: list, approval: str) -> dict:
     """Replace `me` by `target` in each of `places`, looking again at the
     membership under that team's lock: a team `me` has left since is skipped
     and named, and what the boards step moved there is taken back (the board
     move and the seat swap of a team are one unit, F16). A team it joined after
-    the list is moved too."""
+    the list is moved too. Run again after a crash, a team this handover already
+    moved is reported as moved (see _moved_by), not as left."""
     from . import teams
     member = teams.member_of(target)
     out = {"moved": [], "left": [], "reverted": {}}
+    handover_id = getattr(_RUNNING, "id", None)
 
     def move(name: str) -> dict | None:
         with teams._locked(name) as path:
             current = paths.read_json(path)
             if not current or not teams.is_member(current, me):
-                return None
+                return _moved_by(current, handover_id)
             was_lead = teams.is_lead(current, me)
             current["members"] = [m for m in current["members"] if not teams.matches(m, me)]
             if not any(teams._same(m, member) for m in current["members"]):
@@ -730,6 +749,8 @@ def _teams(me: dict, target: dict, places: list, approval: str) -> dict:
             if was_lead:
                 current["lead"] = member
             teams._log(current, "handover", me, member, approval)
+            if handover_id:
+                current["log"][-1].update(handover=handover_id, lead=was_lead)
             paths.write_json(path, current)
         return {"team": name, "lead": was_lead}
 
@@ -751,6 +772,12 @@ def _teams(me: dict, target: dict, places: list, approval: str) -> dict:
             moved = move(team["name"])
             if moved:
                 out["moved"].append(dict(moved, late=True))
+    if handover_id:                          # a late team the run before a crash already moved
+        for team in teams.all_teams():
+            if team["name"] not in places and not any(m["team"] == team["name"] for m in out["moved"]):
+                moved = _moved_by(team, handover_id)
+                if moved:
+                    out["moved"].append(dict(moved, late=True))
     return out
 
 
@@ -998,7 +1025,11 @@ def _run(rec: dict, me: dict, target: dict) -> dict:
     """The steps, each once. An exception (or a death) in a step leaves the
     record `moving`; running it again to the same target goes on from there."""
     _step(rec, "boards", lambda: _boards(me, target, rec["places"]))
-    _step(rec, "teams", lambda: _teams(me, target, rec["places"], rec["approval"]))
+    _RUNNING.id = rec["id"]
+    try:
+        _step(rec, "teams", lambda: _teams(me, target, rec["places"], rec["approval"]))
+    finally:
+        _RUNNING.id = None
     _step(rec, "questions", lambda: _questions(me, target))
     _step(rec, "groups", lambda: _groups(me, target))
     _step(rec, "links", lambda: _copy_links(me, target, rec.get("plan"), rec["approval"]))

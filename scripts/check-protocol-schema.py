@@ -868,7 +868,7 @@ def wbs_contract():
         bad = copy.deepcopy(check)
         del bad[field]
         invalid.append(('check', bad))
-    for field in ('node', 'title', 'owner', 'reassign_to', 'update', 'command'):
+    for field in ('node', 'title', 'owner', 'reassign_to', 'update', 'command', 'arguments'):
         bad = copy.deepcopy(check)
         del bad['proposals'][0][field]
         invalid.append(('check', bad))

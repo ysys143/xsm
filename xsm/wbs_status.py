@@ -79,7 +79,8 @@ def _read_json(path: str):
         return None
 
 
-_HEADER = re.compile(r"^[ \t]*\[plugins\.(?:\"%s\"|'%s')\][ \t]*$" % (JSTACK, JSTACK), re.M)
+_HEADER = re.compile(r"^\[plugins\.\"%s\"\][ \t]*$" % JSTACK, re.M)      # column 0, exactly this header
+_ARRAY_OF_TABLES = re.compile(r"^[ \t]*\[\[[ \t]*plugins\b", re.M)
 _TABLE = re.compile(r"^[ \t]*\[", re.M)
 
 
@@ -138,8 +139,10 @@ def codex_enabled(text: str, use_tomllib: bool = True) -> bool:
     """Whether config.toml has [plugins."jstack@jstack"] with an explicit `enabled = true`.
     An omitted `enabled`, a string, or text that does not parse is off. Python 3.9 has no
     tomllib: the fallback blanks comments, multi-line strings and array bodies first (_mask),
-    then reads only the form Codex writes (a `[plugins."jstack@jstack"]` table with an
-    `enabled = true` line); any other spelling is off there, never on."""
+    then reads only the form Codex writes: a header line at column 0 that is exactly
+    `[plugins."jstack@jstack"]`, with an `enabled = true` line, and no `[[plugins...` array of
+    tables anywhere. Any other spelling (an indented header, a single-quoted key, an inline
+    table) is off there, never on: the reader may refuse what tomllib accepts, not the reverse."""
     tomllib = None
     if use_tomllib:
         try:
@@ -154,7 +157,7 @@ def codex_enabled(text: str, use_tomllib: bool = True) -> bool:
         entry = (data.get("plugins") or {}).get(JSTACK) if isinstance(data.get("plugins"), dict) else None
         return isinstance(entry, dict) and entry.get("enabled") is True
     masked = _mask(text)
-    if len(_HEADER.findall(masked)) != 1:
+    if _ARRAY_OF_TABLES.search(masked) or len(_HEADER.findall(masked)) != 1:
         return False
     body = masked[_HEADER.search(masked).end():]
     nxt = _TABLE.search(body)
@@ -275,15 +278,35 @@ def adoption(team: str) -> dict:
 
 # --- workers this session spawned -----------------------------------------------------------
 
-def _owned_state(worker: dict) -> str:
-    """busy, idle or unknown for an owned worker, from one read of its journal. The same
-    answer workers.state() gives, without owned_requests.recover(): that function repairs
-    the journal (a request whose controller died becomes `unknown`) and saves it, and a
-    question must not change what it asks about. The repairs are applied to a copy."""
+def _ledger(owner, ledgers: dict):
+    """The owner's journal, read once per owner and checked as owned_requests._locked checks
+    it (right owner, version 1, `requests`, `contexts` and `slots` all present): None when it
+    is missing, the string "invalid" when it cannot be trusted."""
     from . import owned_requests
     try:
-        state = owned_requests._load(worker["owner"])
-    except (owned_requests.OwnedError, KeyError, TypeError):
+        key = json.dumps(owned_requests._native(owner), sort_keys=True)
+    except (owned_requests.OwnedError, TypeError):
+        return "invalid"
+    if key not in ledgers:
+        try:
+            state = owned_requests._load(owner)
+        except (owned_requests.OwnedError, OSError, ValueError):
+            state = "invalid"
+        if isinstance(state, dict) and any(not isinstance(state.get(k), dict) for k in ("requests", "contexts", "slots")):
+            state = "invalid"
+        ledgers[key] = state
+    return ledgers[key]
+
+
+def _owned_state(worker: dict, ledgers: dict | None = None) -> str:
+    """busy, idle or unknown for an owned worker, from one read of its owner's journal. The
+    same answer workers.state() gives, without owned_requests.recover(): that function repairs
+    the journal (a request whose controller died becomes `unknown`) and saves it, and a
+    question must not change what it asks about. The repairs are applied to a copy. A journal
+    that fails the structural checks recover would refuse is `unknown`, never `idle`."""
+    from . import owned_requests
+    state = _ledger(worker.get("owner"), {} if ledgers is None else ledgers)
+    if state == "invalid":
         return "unknown"
     seen = []
     for request in ((state or {}).get("requests") or {}).values():
@@ -304,20 +327,21 @@ def _owned_state(worker: dict) -> str:
 def running_workers(me) -> list:
     """Names of the workers `me` spawned that run now: the parent test of
     workers._owned_foreign_busy; state != gone for an ordinary worker, busy or idle for an
-    owned one. Reads only: no journal is recovered, nothing is written."""
+    owned one. Reads only: no journal is recovered, nothing is written, and each owner's
+    journal is read once."""
     from . import owned_requests, workers
     try:
         parent = owned_requests._native(me)
     except owned_requests.OwnedError:
         parent = None
-    names = []
+    names, ledgers = [], {}
     for worker in workers.all_workers():
         same = (worker.get("parent_native") == parent if worker.get("parent_native")
                 else worker.get("parent_ref") == (me or {}).get("ref"))
         if not same:
             continue
         try:
-            state = _owned_state(worker) if worker.get("mode") == "owned" else workers.state(worker)
+            state = _owned_state(worker, ledgers) if worker.get("mode") == "owned" else workers.state(worker)
         except Exception:
             continue
         if state in ("busy", "idle") if worker.get("mode") == "owned" else state != "gone":
@@ -351,25 +375,34 @@ def _pick_team(me: dict, team: str | None):
 
 
 def _founder(team: dict, me: dict) -> bool:
-    """Whether `me` is the session that made the team."""
+    """Whether `me` is the session that made the team: the creator's native identity (runtime,
+    home, session id), stored when the team was made, is this session's. A team record without
+    it (made before it was kept) has no known founder, and another session that reuses the
+    founder's name and home is not the founder."""
+    from . import handoff
+    creator = team.get("creator")
+    if not isinstance(creator, dict):
+        return False
     try:
-        return bool(team.get("created_by") and teams.matches(team["created_by"], me))
-    except (TypeError, ValueError):
+        return creator == handoff._identity(me)
+    except (ValueError, TypeError):
         return False
 
 
 def _where(team: dict) -> dict:
     """Where the team's WBS lives: its folder and wbs.json on THIS machine, which machine
-    is the canonical one (the lead's: only the lead writes it), and this machine's name."""
-    import socket
+    is the canonical one (the lead's: only the lead writes it), and this machine's name as xsm
+    names it (remote.this_host(): XSM_HOSTNAME, else the host name). With a remote lead the
+    path is this machine's local copy, not the canonical file."""
+    from . import remote as host
     folder = teams.folder(team["name"])
     lead = team.get("lead")
     out = {"team_folder": folder, "wbs": os.path.join(folder, "wbs.json"),
-           "machine": socket.gethostname(), "canonical_machine": None, "canonical_here": None}
+           "machine": host.this_host(), "canonical_machine": None, "canonical_here": None}
     if lead:
-        remote = bool(lead.get("machine"))
-        out["canonical_here"] = not remote
-        out["canonical_machine"] = ("machine %s (the lead's)" % str(lead["machine"])[:8]) if remote \
+        far = bool(lead.get("machine"))
+        out["canonical_here"] = not far
+        out["canonical_machine"] = ("machine %s (the lead's endpoint id)" % lead["machine"]) if far \
             else "this machine (%s)" % out["machine"]
     return out
 
@@ -439,7 +472,9 @@ def render_status(result: dict) -> str:
     if result["choose_team"]:
         lines[0] = "team: (several: %s)" % ", ".join(result["choose_team"])
     if result["team_folder"]:
-        lines.append("WBS location: %s  (folder %s)" % (result["wbs"], result["team_folder"]))
+        lines.append("WBS location: %s%s  (folder %s)" % (
+            result["wbs"], " (a local path on this machine; the canonical copy is on the lead's)"
+            if result["canonical_here"] is False else "", result["team_folder"]))
         lines.append("canonical machine: %s; this machine: %s" % (
             result["canonical_machine"] or "not set until the team has a lead", result["machine"]))
     lines.append("jstack dag-manager: %s" % ("available" if result["available"]
@@ -559,16 +594,21 @@ def _walk(team: dict, identity: dict):
 
 def _walk_remote(team: dict, endpoint: dict):
     """The same for a session on another machine, from the handover testimony kept here
-    (handover.testified_chain): the testimony says the machine's session handed over; the
-    seat's move is read from the team record, as the final member test."""
-    from . import handover
+    (handover.testified_chain). A testimony names two endpoints and nothing else: no team and
+    no completion state. It cannot show that THIS team's seat moved, so it never makes a
+    proposal: when it leads to a current member, the user is told what it says."""
+    from . import handover, network_identity
     chain = handover.testified_chain(endpoint)
     if not chain:
         return "no_succession", "no handover testimony names a successor", None
     for hop in chain:
         member = current_member(team, hop)
         if member:
-            return "successor", None, member
+            return "remote_succession_unverified", (
+                "machine %s testified that its session handed over to %s, which is now in team %s; a testimony "
+                "names no team and no completed move, so it does not show that this seat moved: confirm with "
+                "that session before reassigning" % (endpoint["machine"][:8], network_identity.target(hop),
+                                                     team["name"])), None
     return "successor_not_member", "the testified chain of handovers ends at a session that is not in team %s" % team["name"], None
 
 
@@ -582,7 +622,8 @@ def check(me, team: str | None = None) -> dict:
         raise WbsError("this session is in no team")
     where = _where(record)
     path = where["wbs"]
-    out = {"team": record["name"], "wbs": path, "exists": False, "unfinished": 0,
+    out = {"team": record["name"], "wbs": path, "canonical_here": where["canonical_here"],
+           "canonical_machine": where["canonical_machine"], "exists": False, "unfinished": 0,
            "proposals": [], "ask": []}
     if not os.path.exists(path):
         return out
@@ -608,6 +649,8 @@ def check(me, team: str | None = None) -> dict:
         out["unfinished"] += 1
         item = {"node": node.get("id"), "title": node.get("title"), "owner": owner}
         seated = _members_named(record, owner)
+        if not seated and _is_endpoint(owner) and current_member(record, _is_endpoint(owner)):
+            continue                       # the owner's own endpoint is a current member: no search
         if len(seated) > 1:
             out["ask"].append(dict(item, kind="ambiguous_owner", detail=(
                 "%d members of team %s are called %r: name the owner as name@home" % (len(seated), record["name"], owner))))
@@ -622,8 +665,9 @@ def check(me, team: str | None = None) -> dict:
             continue
         name = _name_of(successor)
         verifier = str(node.get("verifier") or "").strip()
+        arguments = _arguments(where, str(node.get("id")), name)
         proposal = dict(item, reassign_to=name, update=["--id", str(node.get("id")), "--owner", name],
-                        command=_command(cli, where, str(node.get("id")), name))
+                        arguments=arguments, command=_command(cli, arguments))
         if verifier and verifier.lower() in (name.lower(), teams.label(successor).lower()):
             proposal["verifier_conflict"] = True
             out["ask"].append(dict(item, kind="verifier_conflict", detail=(
@@ -633,27 +677,37 @@ def check(me, team: str | None = None) -> dict:
     return out
 
 
-def _command(cli, where: dict, node: str, owner: str) -> str:
-    """The whole command that applies a proposal: jstack's wbs.py takes the file, the node
-    and owner, and the two render targets (without them WBS.md and WBS.html go stale)."""
-    import shlex
+def _arguments(where: dict, node: str, owner: str) -> list:
+    """What jstack's wbs.py is given to apply a proposal: the file, the node and owner, and the
+    two render targets (without them WBS.md and WBS.html go stale)."""
     folder = where["team_folder"]
-    parts = [shlex.quote(x) for x in ("python3",)] + [shlex.quote(cli) if cli else "<dag-manager scripts/wbs.py>"]
-    parts += [shlex.quote(x) for x in (
-        "update", where["wbs"], "--id", node, "--owner", owner,
-        "--render", os.path.join(folder, "WBS.md"), "--render-html", os.path.join(folder, "WBS.html"))]
-    return " ".join(parts)
+    return ["update", where["wbs"], "--id", node, "--owner", owner,
+            "--render", os.path.join(folder, "WBS.md"), "--render-html", os.path.join(folder, "WBS.html")]
+
+
+def _command(cli, arguments: list):
+    """The whole command, or None when this session cannot name dag-manager's wbs.py: then
+    there is nothing to run, and the arguments are what wbs.py will need."""
+    import shlex
+    if not cli:
+        return None
+    return " ".join(shlex.quote(x) for x in ["python3", cli] + arguments)
+
+
+def _is_endpoint(owner: str):
+    """The remote endpoint a `net:` owner names, or None."""
+    from . import network_identity
+    if not owner.startswith("net:"):
+        return None
+    try:
+        return network_identity.parse_target(owner)
+    except ValueError:
+        return None
 
 
 def _resolve(team: dict, owner: str):
     """(kind, detail, successor member) for an owner that is not in the team."""
-    from . import network_identity
-    endpoint = None
-    if owner.startswith("net:"):
-        try:
-            endpoint = network_identity.parse_target(owner)
-        except ValueError:
-            endpoint = None
+    endpoint = _is_endpoint(owner)
     if endpoint:
         return _walk_remote(team, endpoint)
     carried = _carriers(owner)
@@ -667,13 +721,17 @@ def _resolve(team: dict, owner: str):
 def render_check(result: dict) -> str:
     if not result["exists"]:
         return "team %s has no wbs.json (%s)" % (result["team"], result["wbs"])
-    lines = ["team %s: %s, %d unfinished owned node(s), %d to reassign, %d for your user"
-             % (result["team"], result["wbs"], result["unfinished"], len(result["proposals"]),
-                len(result["ask"]))]
+    lines = ["team %s: %s%s, %d unfinished owned node(s), %d to reassign, %d for your user"
+             % (result["team"], result["wbs"],
+                " (a local copy on this machine; the canonical one is on %s)" % result["canonical_machine"]
+                if result["canonical_here"] is False else "",
+                result["unfinished"], len(result["proposals"]), len(result["ask"]))]
     for p in result["proposals"]:
+        how = p["command"] if p["command"] else (
+            "needs dag-manager's wbs.py, which this session cannot find (jstack is not available to it); "
+            "give it these arguments: " + " ".join(p["arguments"]))
         lines.append("propose: node %s %s: owner %s -> %s\n    %s"
-                     % (p["node"], json.dumps(p["title"], ensure_ascii=False), p["owner"], p["reassign_to"],
-                        p["command"]))
+                     % (p["node"], json.dumps(p["title"], ensure_ascii=False), p["owner"], p["reassign_to"], how))
     for a in result["ask"]:
         lines.append("ask your user: node %s (owner %s): %s: %s" % (a["node"], a["owner"], a["kind"], a["detail"]))
     return "\n".join(lines)

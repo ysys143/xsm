@@ -233,6 +233,11 @@ def create(me: dict, name: str) -> dict:
             raise TeamError("team %s already exists on this machine" % name)
         team = {"name": name, "id": uuid.uuid4().hex, "created_at": time.time(),
                 "created_by": creator, "lead": None, "members": [creator], "generation": 0}
+        if all(isinstance(me.get(k), str) and me[k] for k in ("runtime", "home", "session_id")):
+            # Who made the team, by native identity: a name member is held by name (D26), so
+            # `created_by` cannot tell the session from a later one that reuses the name.
+            team["creator"] = {"runtime": me["runtime"], "home": creator.get("home") or os.path.realpath(
+                os.path.expanduser(me["home"])), "session_id": me["session_id"]}
         _log(team, "create", me, creator, None)
         paths.write_json(path, team)
     return team

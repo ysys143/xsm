@@ -195,7 +195,7 @@
       "team_folder": "/fixture/xsm/teams/fixture",
       "wbs": "/fixture/xsm/teams/fixture/wbs.json",
       "machine": "fixture-host",
-      "canonical_machine": "machine 0123abcd (the lead's)",
+      "canonical_machine": "machine 0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd (the lead's endpoint id)",
       "canonical_here": false,
       "adoption": {
         "state": "unconfirmed",
@@ -226,7 +226,9 @@
       "unfinished": 0,
       "proposals": [],
       "ask": [],
-      "inbox_pending": 0
+      "inbox_pending": 0,
+      "canonical_here": true,
+      "canonical_machine": "this machine (fixture-host)"
     }
   },
   {
@@ -249,7 +251,19 @@
             "new"
           ],
           "command": "python3 /fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/scripts/wbs.py update /fixture/xsm/teams/fixture/wbs.json --id 1.2 --owner new --render /fixture/xsm/teams/fixture/WBS.md --render-html /fixture/xsm/teams/fixture/WBS.html",
-          "verifier_conflict": true
+          "verifier_conflict": true,
+          "arguments": [
+            "update",
+            "/fixture/xsm/teams/fixture/wbs.json",
+            "--id",
+            "1.2",
+            "--owner",
+            "new",
+            "--render",
+            "/fixture/xsm/teams/fixture/WBS.md",
+            "--render-html",
+            "/fixture/xsm/teams/fixture/WBS.html"
+          ]
         }
       ],
       "ask": [
@@ -275,7 +289,79 @@
           "detail": "its handover did not move its seat in team fixture"
         }
       ],
-      "inbox_pending": 0
+      "inbox_pending": 0,
+      "canonical_here": true,
+      "canonical_machine": "this machine (fixture-host)"
+    }
+  },
+  {
+    "action": "check",
+    "result": {
+      "team": "fixture",
+      "wbs": "/fixture/xsm/teams/fixture/wbs.json",
+      "exists": true,
+      "unfinished": 4,
+      "proposals": [
+        {
+          "node": "1.2",
+          "title": "unfinished work",
+          "owner": "old",
+          "reassign_to": "new",
+          "update": [
+            "--id",
+            "1.2",
+            "--owner",
+            "new"
+          ],
+          "command": null,
+          "verifier_conflict": true,
+          "arguments": [
+            "update",
+            "/fixture/xsm/teams/fixture/wbs.json",
+            "--id",
+            "1.2",
+            "--owner",
+            "new",
+            "--render",
+            "/fixture/xsm/teams/fixture/WBS.md",
+            "--render-html",
+            "/fixture/xsm/teams/fixture/WBS.html"
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "node": "1.2",
+          "title": "unfinished work",
+          "owner": "old",
+          "kind": "verifier_conflict",
+          "detail": "new would own and verify this node (cross_verify is on): pick another verifier before it is marked done"
+        },
+        {
+          "node": "1.3",
+          "title": "other work",
+          "owner": "ghost",
+          "kind": "ambiguous_owner",
+          "detail": "no session by the name 'ghost' is known here"
+        },
+        {
+          "node": "1.4",
+          "title": "moved elsewhere",
+          "owner": "gone",
+          "kind": "seat_not_moved",
+          "detail": "its handover did not move its seat in team fixture"
+        },
+        {
+          "node": "1.5",
+          "title": "remote work",
+          "owner": "net:abababababababababababababababababababababababababababababababab:claude:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd:old",
+          "kind": "remote_succession_unverified",
+          "detail": "machine abababab testified that its session handed over to a member, but a testimony names no team"
+        }
+      ],
+      "inbox_pending": 0,
+      "canonical_here": false,
+      "canonical_machine": "machine 0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd (the lead's endpoint id)"
     }
   }
 ]

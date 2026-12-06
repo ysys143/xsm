@@ -556,6 +556,40 @@ class StateModelHandover(test_handover.HandoverTest):
         self.assertEqual(self.question_sender(), 'next')
         self.assertIn('[xsm handover]', handover.notice(self.new) or '')           # the letter, once done
 
+    def _die_after_the_team_save(self):
+        """The process dies after teams were saved but before the step result is stored."""
+        from xsm import handover
+        real = handover._teams
+
+        def save_then_die(*args):
+            real(*args)
+            raise _Crash('simulated process death after the team save')
+        with mock.patch.object(handover, '_teams', side_effect=save_then_die):
+            with self.assertRaises(_Crash):
+                self._hand_over()
+        self.assertNotIn('teams', handover.load(self.lead)['steps'])
+
+    def test_SM_F5r_a_crash_between_the_team_save_and_the_step_record_keeps_the_moved_seat(self):
+        from xsm import handover, teams
+        self._die_after_the_team_save()
+        self.assertTrue(teams.is_lead(teams.require('core'), self.new))     # the seat did move
+        rec = self._hand_over()
+        self.assertEqual(rec['state'], 'done')
+        self.assertEqual(rec['teams'], [{'team': 'core', 'lead': True}])
+        self.assertNotIn('core', rec['skipped']['teams'])
+        self.assertEqual(handover.load(self.lead)['steps']['teams']['left'], [])
+        self.assertEqual(len([e for e in teams.require('core')['log'] if e['action'] == 'handover']), 1)
+
+    def test_SM_F5r_a_crash_after_the_team_save_keeps_a_late_team_too(self):
+        from xsm import handover, teams
+        teams.create(self.lead, 'late')
+        with mock.patch.object(handover, '_places', return_value=['core']):
+            self._die_after_the_team_save()
+            rec = self._hand_over()
+        self.assertEqual(sorted((t['team'], bool(t.get('late'))) for t in rec['teams']),
+                         [('core', False), ('late', True)])
+        self.assertTrue(teams.is_member(teams.require('late'), self.new))
+
     def test_SM_F5r_resume_keeps_the_successors_board_item_original(self):
         from xsm import board
         board.set_item(self.lead, 'core', 'owner/lead', 'the release plan')

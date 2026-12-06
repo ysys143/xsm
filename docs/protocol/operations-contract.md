@@ -107,7 +107,10 @@ decision on the board item `decision: project-management` (`track in WBS` adopte
 recommendation that is advice: adopting needs the user's answer through `xsm_decide`.
 Check compares the owners of unfinished nodes in the team's wbs.json with the team
 as it is now and proposes reassignments after a handover, each with the whole command
-that applies it; it writes nothing. The CLI `xsm wbs status|check --json` returns the
+that applies it (`command` is null when this session cannot name dag-manager's wbs.py;
+`arguments` are what it is given); a succession that rests on another machine's handover
+testimony, which names no team and no completed move, is never a proposal but a question
+for the user (`remote_succession_unverified`); it writes nothing. The CLI `xsm wbs status|check --json` returns the
 same object. Each action's result is validated against its own definition in
 [wbs-result.schema.json](wbs-result.schema.json) (`x-actionResults`).
 

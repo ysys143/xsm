@@ -160,7 +160,6 @@ class DetectionTest(WbsBase):
         cases = {
             '[plugins."jstack@jstack"]\nenabled = true\n': True,
             '[plugins."jstack@jstack"]\nenabled = true # on\n[tui]\nx = 1\n': True,
-            "[plugins.'jstack@jstack']\nenabled = true\n": True,
             '[plugins."jstack@jstack"]\n': False,
             '[plugins."jstack@jstack"]\nenabled = "true"\n': False,
             '[plugins."jstack@jstack"]\nenabled = false\n': False,
@@ -191,12 +190,23 @@ class DetectionTest(WbsBase):
             'a = [\n  "x",\n  "[plugins.\\"jstack@jstack\\"]",\n]\n': False,
             header.rstrip() + ' # trailing\nenabled = true\n': True,
             's = "a \\" # not a comment"\n' + header + 'enabled = true\n': True,
+            # the reviewer's second sample: an array of tables, then an indented header. tomllib refuses
+            # the file; the 3.9 reader must not accept it either.
+            '[[plugins]]\n [plugins."jstack@jstack"]\nenabled = true\n': False,
+            '[[plugins."jstack@jstack"]]\nenabled = true\n' + header + 'enabled = true\n': False,
             'x = """a ""\\"\n' + header + 'enabled = true\n"""\n': False,
             header + 'enabled = "true"\n': False,
         }
         for text, want in cases.items():
             self.assertEqual(wbs_status.codex_enabled(text, use_tomllib=False), want, text)
             self.assertEqual(wbs_status.codex_enabled(text, use_tomllib=True), want, text)
+
+    def test_only_a_header_at_column_zero_counts_in_the_fallback_reader(self):
+        """The fallback may refuse what tomllib accepts, never the reverse."""
+        from xsm import wbs_status
+        for text in (' [plugins."jstack@jstack"]\nenabled = true\n', "[plugins.'jstack@jstack']\nenabled = true\n",
+                     '[plugins]\n"jstack@jstack" = { enabled = true }\n'):
+            self.assertFalse(wbs_status.codex_enabled(text, use_tomllib=False), text)
 
     def test_codex_without_cache_or_plugin_dir_is_off(self):
         me = self.session('codex', self.cx, 'cx1', 'cx')
@@ -548,6 +558,45 @@ class RecommendationTest(WbsBase):
         self.assertEqual((got['team'], got['recommend']), (None, 'no'))
         self.assertNotIn('form a team', got['reason'])
 
+    def test_another_session_reusing_the_founders_name_and_home_is_not_the_founder(self):
+        from xsm import registry
+        self.team()
+        self.assertTrue(self.status()['founder'])
+        again = registry.upsert('claude', self.chome, 'me2', os.getpid(), self.tmp, name='lead')
+        again = registry.by_session('claude', 'me2')
+        got = self.status(me=again)          # a member by name (D26), but not the session that made the team
+        self.assertEqual((got['founder'], got['recommend']), (False, 'no'))
+
+    def test_a_team_record_without_the_creators_identity_has_no_founder(self):
+        from xsm import paths, teams
+        self.team()
+        rec = teams.load('core')
+        rec.pop('creator')
+        paths.write_json(teams._file('core'), rec)
+        got = self.status()
+        self.assertEqual((got['founder'], got['recommend']), (False, 'no'))
+
+    def test_the_machine_is_named_the_way_xsm_names_it(self):
+        from xsm import teams
+        self.team()
+        with mock.patch.dict(os.environ, {'XSM_HOSTNAME': 'desk'}):
+            got = self.status()
+            self.assertEqual(got['machine'], 'desk')
+            teams.set_lead(self.me, 'core', teams.member_of(self.me), 'x')
+            self.assertEqual(self.status()['canonical_machine'], 'this machine (desk)')
+
+    def test_a_remote_lead_gets_its_full_endpoint_id_and_the_path_is_called_local(self):
+        from xsm import paths, teams, wbs_status
+        self.team()
+        rec = teams.load('core')
+        machine = 'ab' * 32
+        rec['lead'] = {'machine': machine, 'runtime': 'claude', 'home_id': 'cd' * 32, 'session_id': 's1', 'name': 'far'}
+        paths.write_json(teams._file('core'), rec)
+        got = self.status()
+        self.assertIn(machine, got['canonical_machine'])
+        text = wbs_status.render_status(got)
+        self.assertIn('a local path on this machine', text)
+
     def test_a_team_created_by_someone_else_has_no_founder_here(self):
         from xsm import teams
         self.team('core', me=self.other)
@@ -556,18 +605,17 @@ class RecommendationTest(WbsBase):
         self.assertEqual((got['founder'], got['recommend']), (False, 'no'))
 
     def test_status_says_where_the_wbs_lives_and_which_machine_is_canonical(self):
-        import socket
-        from xsm import teams
+        from xsm import remote, teams
         self.team()
         got = self.status()
         self.assertEqual(got['team_folder'], teams.folder('core'))
         self.assertEqual(got['wbs'], os.path.join(teams.folder('core'), 'wbs.json'))
-        self.assertEqual(got['machine'], socket.gethostname())
+        self.assertEqual(got['machine'], remote.this_host())
         self.assertEqual((got['canonical_machine'], got['canonical_here']), (None, None))     # no lead yet
         teams.set_lead(self.me, 'core', teams.member_of(self.me), 'x')
         got = self.status()
         self.assertTrue(got['canonical_here'])
-        self.assertIn(socket.gethostname(), got['canonical_machine'])
+        self.assertIn(remote.this_host(), got['canonical_machine'])
         from xsm import wbs_status
         text = wbs_status.render_status(got)
         self.assertIn(got['wbs'], text)
@@ -641,6 +689,29 @@ class ReadOnlyTest(WbsBase):
         self.assertEqual(self.snapshot(), before)
         owned_requests.recover(self.me)
         self.assertNotEqual(self.snapshot(), before)
+
+    def test_a_journal_missing_its_contexts_is_unknown_not_idle(self):
+        from xsm import owned_requests, paths
+        self.owned('svc-a')
+        with owned_requests._locked(self.me):
+            pass                                                   # write the journal
+        path = owned_requests._path(self.me)
+        state = paths.read_json(path)
+        state.pop('contexts')
+        paths.write_json(path, state)
+        got = self.status()
+        self.assertEqual(got['workers'], [])                       # not counted: recover() would refuse it too
+        with self.assertRaises(owned_requests.OwnedError):
+            owned_requests.recover(self.me)
+
+    def test_each_owners_journal_is_read_once(self):
+        from xsm import owned_requests
+        for name in ('svc-a', 'svc-b', 'svc-c'):
+            self.owned(name)
+        with mock.patch.object(owned_requests, '_load', wraps=owned_requests._load) as load:
+            got = self.status()
+        self.assertEqual(sorted(got['workers']), ['svc-a', 'svc-b', 'svc-c'])
+        self.assertEqual(load.call_count, 1)
 
     def test_a_plain_worker_listing_is_read_only_too(self):
         from xsm import identity, workers

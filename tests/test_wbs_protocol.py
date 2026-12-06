@@ -12,11 +12,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 try:
     import jsonschema    # noqa: F401
+    from jsonschema import ValidationError
     spec = importlib.util.spec_from_file_location('check_protocol_schema', ROOT / 'scripts/check-protocol-schema.py')
     checker = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(checker)
 except ImportError:
-    checker = None
+    checker = ValidationError = None
 
 
 def observation(action, result, operation='xsm_wbs'):
@@ -42,14 +43,14 @@ class WbsProtocolTest(unittest.TestCase):
         self.assertEqual(got['observed'], len(self.examples))
 
     def test_a_status_result_with_foreign_content_is_refused(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValidationError):
             self.observe(observation('status', {'unrelated': True}))
 
     def test_a_missing_field_is_refused(self):
         for action, value, field in (('status', self.status, 'recommend'), ('status', self.status, 'wbs'),
                                      ('check', self.check, 'proposals'), ('check', self.check, 'exists')):
             bad = {k: v for k, v in value.items() if k != field}
-            with self.subTest(action=action, field=field), self.assertRaises(Exception):
+            with self.subTest(action=action, field=field), self.assertRaises(ValidationError):
                 self.observe(observation(action, bad))
 
     def test_a_proposal_without_its_command_is_refused(self):
@@ -57,17 +58,17 @@ class WbsProtocolTest(unittest.TestCase):
         for field in ('command', 'reassign_to', 'update'):
             bad = copy.deepcopy(self.check)
             del bad['proposals'][0][field]
-            with self.subTest(field=field), self.assertRaises(Exception):
+            with self.subTest(field=field), self.assertRaises(ValidationError):
                 self.observe(observation('check', bad))
 
     def test_status_and_check_swapped_are_refused(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValidationError):
             self.observe(observation('status', self.check))
-        with self.assertRaises(Exception):
+        with self.assertRaises(ValidationError):
             self.observe(observation('check', self.status))
 
     def test_an_observation_without_a_declared_action_is_refused(self):
-        with self.assertRaises(Exception):
+        with self.assertRaisesRegex(ValueError, 'lacks declared action'):
             self.observe(observation('invented', self.status))
 
     def test_the_schema_contract_function_refuses_the_same_faults(self):

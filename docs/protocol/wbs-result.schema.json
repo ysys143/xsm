@@ -236,7 +236,8 @@
         "owner",
         "reassign_to",
         "update",
-        "command"
+        "command",
+        "arguments"
       ],
       "additionalProperties": false,
       "properties": {
@@ -269,8 +270,18 @@
           "type": "boolean"
         },
         "command": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
         }
       }
     },
@@ -307,6 +318,7 @@
             "no_succession",
             "seat_not_moved",
             "successor_not_member",
+            "remote_succession_unverified",
             "verifier_conflict"
           ]
         },
@@ -323,7 +335,9 @@
         "exists",
         "unfinished",
         "proposals",
-        "ask"
+        "ask",
+        "canonical_here",
+        "canonical_machine"
       ],
       "additionalProperties": false,
       "properties": {
@@ -371,6 +385,18 @@
           "items": {
             "type": "string"
           }
+        },
+        "canonical_here": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "canonical_machine": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     }
