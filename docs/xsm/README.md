@@ -3,6 +3,9 @@
 서로 다른 프로필(`~/.claude`, `~/.claude-3`, …)과 런타임(Claude Code, Codex)의 세션이 서로를 찾고 함께 일하게 한다.
 메시지는 받는 세션을 지정하는 DM(direct message)이다. direct는 일대일이라는 뜻이 아니며 여러 세션이나 팀에 보낼 수 있다.
 xsm이 각 런타임의 네이티브 입력으로 전달하므로 세션을 깨우고, 전달·수신 확인·답변을 따로 기록할 수 있다.
+이 안내는 Claude Code와 Codex 기준이다. Pi·OpenCode·Hermes·OpenClaw·Devin·Antigravity CLI(agy)는 네이티브 연결로 참여하며
+설치와 범위는 [호스트 프로토콜](../protocol/README.md) 문서를 따른다. 그 프로필은 `xsm install`·`xsm uninstall`·`xsm doctor`의
+설치 대상이 아니고 `xsm protocol install`로만 들어간다.
 
 팀은 함께 일하는 세션들의 구성원 목록이고, 보드는 팀 전체에 유효한 결정·담당·진행을 항목별로 보관한다(WBS를 채택한 팀은 담당·진행을 `wbs.json`에 둔다, [WBS](#wbs-dag-manager)).
 행동이나 답을 요청할 때는 DM, 공동 상태를 남길 때는 보드를 쓴다. 기존 channel은 0.5.1에서 제거했다.

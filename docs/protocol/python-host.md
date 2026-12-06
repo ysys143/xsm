@@ -14,6 +14,16 @@ Native 수신기를 연결할 때는 async `deliver(packet, options)`를 제공�
 중지한다. 이후 `natural_boundary()`가 원본을 다시 확인한다. ACK는 자동으로
 보내지 않는다. options에는 wake, cancelled Event, lease_seconds가 있다.
 
+`XsmHost.open(..., on_available=callback)`은 `deliver` 없이도 events를 구독해, 서버가 알리는
+`events/available`을 callback에 넘긴다. 호스트가 유휴 알림을 직접 처리하는 바인딩(MCP 브리지)이 쓴다.
+`deliver`가 `xsm_host.QUEUED`를 반환하면 호스트는 `admitted`가 아니라 토큰 없는 `queued`만 보고한다.
+주입은 했지만 모델이 받았다는 증거를 읽을 수 없을 때의 정직한 보고다. 이 둘은 Python 헬퍼에만 있다.
+
+MCP 서버와 명령 훅으로만 확장되는 호스트(Devin, agy)를 위해 `clients/python/xsm_mcp_host.py`의 `Bridge`가
+MCP 도구 서버, 세션별 `XsmHost`, 훅과 만나는 유닉스 소켓을 한 프로세스에 둔다.
+`clients/python/xsm_hook_client.py`는 훅 쪽(표준 라이브러리만, 비콘으로 브리지를 찾는다)이다.
+브리지는 호스트 프로세스의 직계 자식이어야 한다. [Devin](devin.md)·[agy](agy.md) 문서에 쓰임이 있다.
+
 `inbox_batch_size=2`처럼 지정하면 자동 수신 한 번에 반환할 메시지·notice 수를
 제한한다. 범위는 1–100이며, 생략하면 기존처럼 건수 제한 없이 읽는다.
 원문을 인수한 가득 찬 배치는 새 알림 없이 이어 읽는다. Notice만 반환돼 인수가

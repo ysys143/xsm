@@ -120,7 +120,7 @@ inbox item/claim association, scope kind/removal count, material manifest bindin
 - 공개 README의 describe 절은 wire method 11개라고 쓰지만 request/output schema의 method mapping은 16개다. operations-contract의 과거 검증 수 21개도 현재 catalog 22개와 구분해서 읽어야 한다.
 - action별 result mapping은 team/board/doc에 명시돼 있다. owned/handover는 공통 union이며 action-result 결합을 완전히 기술한 별도 mapping은 없다. 구현은 handover action과 owned create/task 혼동을 추가 거부하지만 모든 domain 전이를 증명하지 않는다.
 - schema 구조 검증은 현재 권한·서명/진위·파일 bytes/digest 전체·TTL·네트워크 membership·native 실행 증거를 인증하지 않는다. 공개 문서 자체도 이 한계를 명시한다.
-- 실제 native UI, 실제 모델, Claude/Codex/Hermes/Pi/OpenCode/OpenClaw의 native lifecycle/실행 중 중단/재시작 복구, Linux와 remote/messenger 표면은 **미완·미실행**이다. owned 실행·출판·취소 증거는 명시적 model0 fixture 범위에 한정된다. macOS local stdio 결과를 native 인증으로 일반화하지 않는다.
+- 실제 native UI, 실제 모델, Claude/Codex/Hermes/Pi/OpenCode/OpenClaw/Devin/agy의 native lifecycle/실행 중 중단/재시작 복구, Linux와 remote/messenger 표면은 **미완·미실행**이다. owned 실행·출판·취소 증거는 명시적 model0 fixture 범위에 한정된다. macOS local stdio 결과를 native 인증으로 일반화하지 않는다.
 
 초기 실패는 verifier의 상대 HOME, 공개 fragment 분류, schema에 없는 publication 인자, 함수 인자 충돌, 의미 변이 생성기의 scope 오분류, owned context 누락이었다. 해당 원시 결과를 보존했고, 최종 검증 결과와 섞지 않는다.
 

@@ -329,7 +329,7 @@ const base = {
       "label": "런타임별 지원",
       "scene": 0,
       "title": "런타임과 연결 방식",
-      "intro": "주 시연은 Claude Code와 Codex를 사용합니다. xsm 0.6.0에는 Pi·OpenCode·Hermes·OpenClaw의 실험적 연결도 포함되어 있습니다.",
+      "intro": "주 시연은 Claude Code와 Codex를 사용합니다. xsm 0.6.0에는 Pi·OpenCode·Hermes·OpenClaw의 실험적 연결도 포함되어 있습니다. Devin과 Antigravity CLI는 main에서 실험적으로 지원하며 아직 릴리스에 포함되지 않았습니다.",
       "sections": [
         {
           "title": "기존 런타임에서 이어서 사용합니다",
@@ -364,6 +364,14 @@ const base = {
         [
           "OpenClaw",
           "https://github.com/ysys143/xsm/blob/main/docs/protocol/openclaw.md"
+        ],
+        [
+          "Devin",
+          "https://github.com/ysys143/xsm/blob/main/docs/protocol/devin.md"
+        ],
+        [
+          "Antigravity CLI",
+          "https://github.com/ysys143/xsm/blob/main/docs/protocol/agy.md"
         ]
       ]
     }

@@ -38,7 +38,7 @@ export async function run({ spaceId, baseURL, outputDirectory }) {
     await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
     await page.waitForSelector('#demo[data-scene="team"]');
     await page.snapshot();
-    check('hero lists all six supported runtimes', await page.evaluate(() => ['Claude Code', 'Codex', 'Pi', 'OpenCode', 'Hermes', 'OpenClaw'].every(name => document.querySelector('.runtime-list').textContent.includes(name))));
+    check('hero lists all eight supported runtimes', await page.evaluate(() => ['Claude Code', 'Codex', 'Pi', 'OpenCode', 'Hermes', 'OpenClaw', 'Devin', 'Antigravity'].every(name => document.querySelector('.runtime-list').textContent.includes(name))));
     check('hero has no supplementary pitch or tiny link group', await page.evaluate(() => !document.querySelector('.hero-aside') && !document.querySelector('.hero-links')));
     await page.waitForFunction(() => Number(document.querySelector('#demo').dataset.elapsed) > 500, undefined, { timeout: 10000 });
     check('normal motion starts the real story clock', (await read()).playing === 'true');

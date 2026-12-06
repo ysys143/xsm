@@ -60,3 +60,16 @@ test('a Korean frame keeps playback state and displays the same verified count',
   assert.match(frame.messages.lead[0].text, /계획/);
   assert.deepEqual(player, before);
 });
+
+test('the runtimes guide lists Devin and Antigravity CLI with the same references in both languages', () => {
+  const en = getContent('en').topics.find(topic => topic.id === 'runtimes');
+  const ko = getContent('ko').topics.find(topic => topic.id === 'runtimes');
+  assert.equal(en.references.length, ko.references.length);
+  for (const content of [en, ko]) {
+    const links = content.references.map(reference => reference[1]);
+    assert.ok(links.some(link => link.endsWith('docs/protocol/devin.md')));
+    assert.ok(links.some(link => link.endsWith('docs/protocol/agy.md')));
+  }
+  assert.match(en.intro, /Devin/);
+  assert.match(ko.intro, /Devin/);
+});

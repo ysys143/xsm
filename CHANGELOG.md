@@ -5,6 +5,13 @@ steps, are on [GitHub Releases](https://github.com/ysys143/xsm/releases) (in Kor
 
 ## Unreleased
 
+- Add experimental support for Devin CLI and Antigravity CLI (agy): an MCP bridge and command hooks reach the shared host protocol (neither has an extension API), with `xsm protocol install|inspect|uninstall devin|agy --home <profile>` and an optional `--allow-tools`.
+- Run Devin and agy as owned native workers over ACP: the session id is bound before the first prompt, permission requests get the agent's reject option, and cancellation is passed on as `session/cancel`.
+- Keep xsm's Claude Code and Codex hooks, MCP server and shell command out of the way inside another registered agent CLI, so a Devin or agy started from a Claude terminal is not registered or signed as the outer Claude.
+- Tell a model in Devin or agy to answer with `xsm_send` instead of a shell command that has no caller there.
+- Make `xsm install`, `xsm uninstall` and `xsm doctor` leave native host profiles alone (a refresh could plan a Codex `hooks.json` in a Pi, Devin or agy profile); `xsm doctor` names a Devin or agy CLI whose default profile has no binding.
+- Add `on_available` and `QUEUED` to the Python host helper and a Python MCP bridge helper for hosts that extend only through MCP and hooks.
+
 ## [0.6.2](https://github.com/ysys143/xsm/releases/tag/v0.6.2) - 2026-11-25
 
 - Hand a session's place over without losing or leaking anything: unread originals and holds move to the successor's own inbox (a held DM stays held there), and the letter names them by count and id instead of pasting bodies.

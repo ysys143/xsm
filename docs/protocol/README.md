@@ -1,12 +1,14 @@
 # Experimental xsm host protocol
 
-Status: experimental basic bindings for Pi, OpenCode, Hermes and OpenClaw are available.
+Status: experimental basic bindings for Pi, OpenCode, Hermes and OpenClaw are available, and Devin and
+Antigravity CLI (agy) bindings are on `main` and not yet in a release.
 The host protocol is **not a stable public compatibility promise**.
 This is a local host protocol, separate from the existing `[xsm v1 ...]` message
 envelope. A successful protocol test does not certify a native runtime.
 
 Native binding notes: [Pi 1.4.0](pi.md), [OpenCode 1.19.5](opencode.md),
-[Hermes 0.22.5](hermes.md), [OpenClaw 2026.10.9](openclaw.md).
+[Hermes 0.22.5](hermes.md), [OpenClaw 2026.10.9](openclaw.md), [Devin 3000.15.14](devin.md),
+[Antigravity CLI 1.5.25](agy.md).
 Host coordination: [Python](python-host.md).
 Large caller-read copies: [bounded file preparation](file-uploads.md).
 Owned copies and exact checksum bytes: [file result contract](files-contract.md).
@@ -303,12 +305,20 @@ promise.
 ## Owned native installation
 
 `xsm protocol install|inspect|uninstall <runtime> --home <native-profile>` supports
-experimental Pi, OpenCode, Hermes and OpenClaw bindings. Use `--dry-run` on
+experimental Pi, OpenCode, Hermes, OpenClaw, Devin and agy bindings. Use `--dry-run` on
 install/uninstall to inspect the proposed action. OpenClaw uses the explicit
 state directory's `extensions/xsm` and preserves configuration and native trust
 records. Activation remains operator opt-in; a local discovery warning is not
 removed by manufacturing native provenance. See [OpenClaw installation](openclaw.md)
 for the verified scope and remaining native checks.
+
+Devin and agy have no extension API, so they connect through an MCP stdio bridge and command hooks
+([Devin](devin.md), [agy](agy.md)). agy's install is one owned plugin folder under its configuration root.
+Devin's hooks live in a `config.json` that Devin and other tools also write, so its install owns entries,
+not the file: each hook command ends with a marker naming the install and uninstall removes only those.
+`install --allow-tools` (these two runtimes only) also adds the permission rules for xsm's own tools and
+takes back only the ones it added. `xsm install`, `xsm uninstall` and `xsm doctor` never write into a native
+host profile; `xsm doctor` names a Devin or agy CLI on PATH whose default profile has no binding.
 
 Detailed [inbox/file/wake semantics](inbox-contract.md) and the
 [inbox result schema](inbox-result.schema.json) define machine-readable copy

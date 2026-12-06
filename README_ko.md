@@ -7,7 +7,7 @@
 
 [인터랙티브 데모](https://ysys143.github.io/xsm/) · [사용 문서](https://ysys143.github.io/xsm/#guide/start)
 
-xsm은 Claude Code·Codex·Pi·OpenCode·Hermes·OpenClaw 세션이 서로를 찾아 함께 일하게 합니다. 한 머신 안에서, 설정 홈과
+xsm은 Claude Code·Codex·Pi·OpenCode·Hermes·OpenClaw·Devin·Antigravity CLI 세션이 서로를 찾아 함께 일하게 합니다. 한 머신 안에서, 설정 홈과
 런타임이 달라도, 그리고 사용자의 다른 머신 사이에서도 그렇습니다. 에이전트는 하는 일로 상대를 찾고, 사용자가
 고른 상대와 연결하고, 질문을 보내 실제 답을 돌려받습니다. 단계마다 무엇이 일어났고 무엇이 아직인지도 알려 줍니다.
 
@@ -29,12 +29,18 @@ xsm은 Claude Code·Codex·Pi·OpenCode·Hermes·OpenClaw 세션이 서로를 �
 프로토콜로 메시지 송신·inbox/ACK·협업 도구를 사용합니다. 깨우기·질문 UI·게이트웨이 동작은
 각 런타임과 설정에 따라 다릅니다.
 
+Devin과 Antigravity CLI(agy)는 `main`에서 지원하며 아직 릴리스에 포함되지 않았습니다. 둘 다 확장 API가 없어
+MCP 브리지와 명령 훅으로 연결하고, 브리지가 필수입니다. 유휴 세션을 깨우지 못해 메시지는 다음 프롬프트에서
+읽히고, 질문 UI도 없습니다.
+
 | 런타임 | 확인한 기준 버전 | 연결·설치 안내 |
 |---|---|---|
 | Pi | 1.4.0 | [네이티브 확장](docs/protocol/pi.md) |
 | OpenCode | 1.19.5 | [서버 플러그인·TUI companion](docs/protocol/opencode.md) |
 | Hermes | 0.22.5 | [플러그인, 기본 pull inbox](docs/protocol/hermes.md) |
 | OpenClaw | 2026.10.9 | [플러그인, 선택적 native wake](docs/protocol/openclaw.md) |
+| Devin (미릴리스) | 3000.15.14 | [MCP 브리지와 훅, ACP 소유 워커](docs/protocol/devin.md) |
+| Antigravity CLI, `agy` (미릴리스) | 1.5.25 | [MCP 브리지와 훅을 담은 플러그인, ACP 소유 워커](docs/protocol/agy.md) |
 
 이 checkout에서 사용할 네이티브 프로필을 지정해 설치합니다.
 
@@ -43,11 +49,14 @@ bin/xsm protocol install pi --home <pi-agent-dir>
 bin/xsm protocol install opencode --home <opencode-config-dir>
 bin/xsm protocol install hermes --home <hermes-home>
 bin/xsm protocol install openclaw --home <openclaw-state-dir>
+bin/xsm protocol install devin --home <devin-config-dir>      # 예: ~/.config/devin, --allow-tools 권장
+bin/xsm protocol install agy --home <agy-config-root>        # 예: ~/.gemini/config, --allow-tools 권장
 ```
 
 설치 뒤 해당 런타임을 재시작/재로딩합니다. 활성화와 선택 기능은 각 설치 안내를 따릅니다.
-0.6.0의 실험적 연결입니다. 모든 런타임·메신저의
-전체 기능이 동일하게 지원된다는 뜻은 아닙니다.
+0.6.0의 실험적 연결이며, Devin과 agy는 `main`의 실험적 연결입니다. 모든 런타임·메신저의
+전체 기능이 동일하게 지원된다는 뜻은 아닙니다. `--allow-tools` 없이 설치하면 Devin과 agy가 xsm 도구를 부를 때마다
+승인을 묻고, 2분인 claim 임대보다 오래 기다리면 ACK를 놓칠 수 있습니다.
 
 ## 철학
 
@@ -751,7 +760,7 @@ Machine A -> SSH -> Machine B                             양쪽 다 xsm 설치 
 
 ## 주요 문서
 
-- **[호스트 프로토콜과 추가 런타임](docs/protocol/README.md)**: Pi·OpenCode·Hermes·OpenClaw의 실험적 기본 연결과 설치 안내입니다. 고급 UI·게이트웨이·메신저 기능은 각 런타임 문서에 구분합니다.
+- **[호스트 프로토콜과 추가 런타임](docs/protocol/README.md)**: Pi·OpenCode·Hermes·OpenClaw의 실험적 기본 연결과 Devin·Antigravity CLI의 미릴리스 연결, 설치 안내입니다. 고급 UI·게이트웨이·메신저 기능은 각 런타임 문서에 구분합니다.
 
 - **[CHANGELOG.md](CHANGELOG.md)**: 릴리스별 변경 기록
 - **[INTENT.md](INTENT.md)**: 프로젝트 목표 및 비전

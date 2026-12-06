@@ -23,7 +23,7 @@ used by the server, with the host transport's restrictions made explicit:
 Structural validity does not establish repository policy, directory existence,
 peer reachability, membership, permission, claim ownership or native support.
 For example, xsm_owned includes admitted native providers for Hermes, Pi,
-OpenCode and OpenClaw beside Claude/Codex. Catalog presence does not certify
+OpenCode, OpenClaw, Devin and agy beside Claude/Codex. Catalog presence does not certify
 every provider's lifecycle/UI mode. See the
 [native worker boundary](native-workers.md).
 Operation-specific result schemas cover inbox, explicit ACK, received files,

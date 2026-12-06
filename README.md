@@ -6,7 +6,7 @@ English | [한국어](README_ko.md)
 
 [Interactive demo](https://ysys143.github.io/xsm/) · [Documentation](https://ysys143.github.io/xsm/#guide/start)
 
-xsm lets the Claude Code, Codex, Pi, OpenCode, Hermes and OpenClaw sessions you run find each other and work together: on one
+xsm lets the Claude Code, Codex, Pi, OpenCode, Hermes, OpenClaw, Devin and Antigravity CLI sessions you run find each other and work together: on one
 machine, across config homes and runtimes, and across your machines. An agent finds a peer by what it is
 working on, connects to the one you pick, asks it a question and gets the actual answer back, and can tell
 you at each step what has and has not happened.
@@ -29,12 +29,18 @@ Release 0.6.0 includes basic Pi, OpenCode, Hermes and OpenClaw support through n
 shared host protocol. Sessions can use XSM messaging, inbox/ACK and collaboration tools. Wake-up,
 questions and gateway behavior depend on the runtime and its configuration.
 
+Devin and Antigravity CLI (agy) are supported on `main` and are not in a release yet. They reach xsm
+through an MCP bridge and command hooks, because neither has an extension API; the bridge is required.
+They do not wake an idle session (a message waits for the next prompt) and offer no question UI.
+
 | Runtime | Tested baseline | Integration and setup |
 |---|---|---|
 | Pi | 1.4.0 | [Native extension](docs/protocol/pi.md) |
 | OpenCode | 1.19.5 | [Server plugin and TUI companion](docs/protocol/opencode.md) |
 | Hermes | 0.22.5 | [Plugin; pull inbox by default](docs/protocol/hermes.md) |
 | OpenClaw | 2026.10.9 | [Plugin; optional native wake](docs/protocol/openclaw.md) |
+| Devin (unreleased) | 3000.15.14 | [MCP bridge and hooks; owned workers over ACP](docs/protocol/devin.md) |
+| Antigravity CLI, `agy` (unreleased) | 1.5.25 | [Plugin with MCP bridge and hooks; owned workers over ACP](docs/protocol/agy.md) |
 
 From this checkout, install into the native profile you choose:
 
@@ -43,11 +49,14 @@ bin/xsm protocol install pi --home <pi-agent-dir>
 bin/xsm protocol install opencode --home <opencode-config-dir>
 bin/xsm protocol install hermes --home <hermes-home>
 bin/xsm protocol install openclaw --home <openclaw-state-dir>
+bin/xsm protocol install devin --home <devin-config-dir>      # e.g. ~/.config/devin; add --allow-tools
+bin/xsm protocol install agy --home <agy-config-root>        # e.g. ~/.gemini/config; add --allow-tools
 ```
 
 Restart/reload that runtime afterward. See its setup guide for activation and optional capabilities.
-These bindings are experimental in 0.6.0. Full feature parity across runtimes and messenger platforms
-is not claimed.
+These bindings are experimental in 0.6.0, and Devin and agy are experimental on `main`. Full feature parity
+across runtimes and messenger platforms is not claimed. Without `--allow-tools`, Devin and agy ask before every
+xsm tool call, and a wait longer than the two-minute claim lease can lose an acknowledgement.
 
 ## Continuing in another config home
 
@@ -508,6 +517,8 @@ Version 0.6.0 also accepts `xsm owned cancel reviewer --request-id <id>`.
 It records this sender's cancellation intent; pre-launch work can be cancelled immediately.
 Running-turn confirmation is currently implemented for newly admitted Pi 1.4.0, OpenCode 1.19.5,
 Hermes 0.22.5 and OpenClaw 2026.10.9 workers.
+Devin and agy workers (unreleased) pass cancellation to the CLI as ACP `session/cancel` and record a stop only
+when it confirms one; that was checked against a scripted agent, not by cancelling the real CLIs through the engine.
 Other providers' running cancellation and recovery remain unfinished. Inspect the
 [`cancellation` status](docs/protocol/native-workers.md#cancellation); intent or CLI exit alone does not prove a native task stopped.
 For these providers, `xsm owned reconcile reviewer --request-id <id>` can recover a lost stop
@@ -823,7 +834,7 @@ Principles:
 
 ## Documents
 
-- **[Host protocol and additional runtimes](docs/protocol/README.md)**: experimental Pi, OpenCode, Hermes and OpenClaw bindings, with native setup guides. Advanced UI, gateway and messenger capabilities are documented per runtime.
+- **[Host protocol and additional runtimes](docs/protocol/README.md)**: experimental Pi, OpenCode, Hermes and OpenClaw bindings, and unreleased Devin and Antigravity CLI bindings, with native setup guides. Advanced UI, gateway and messenger capabilities are documented per runtime.
 
 Most documents under `docs/` are written in Korean.
 

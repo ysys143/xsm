@@ -40,6 +40,8 @@
       - docs/protocol/opencode.md
       - docs/protocol/hermes.md
       - docs/protocol/openclaw.md
+      - docs/protocol/devin.md
+      - docs/protocol/agy.md
     등급: 기계
     명령:
       실행: node site/tests/verify.mjs --space 48 --output deliverables/xsm-terminal-en-20261105/verified

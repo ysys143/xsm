@@ -28,7 +28,8 @@ test('the static page and stylesheet only refer to packaged local assets', async
   for (const match of html.matchAll(/(?:src|href)="(\.\/[^"#]+)"/g)) await access(new URL(`../${match[1]}`, import.meta.url));
   for (const match of css.matchAll(/url\('([^']+)'\)/g)) await access(new URL(`../${match[1]}`, import.meta.url));
   assert.match(html, /All you need is/);
-  assert.match(html, /OpenClaw/);
+  const hero = html.match(/class="runtime-list"[^>]*>([^<]*)</)[1];
+  for (const name of ['Claude Code', 'Codex', 'Pi', 'OpenCode', 'Hermes', 'OpenClaw', 'Devin', 'Antigravity']) assert.ok(hero.includes(name), name);
   assert.ok(!html.includes('hero-aside'));
 });
 

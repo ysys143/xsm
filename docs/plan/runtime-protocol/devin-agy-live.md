@@ -52,6 +52,7 @@ Claude Code 쪽은 사용자의 실제 Claude Code(2.1.337)를 격리된 `XSM_HO
 |---|---|---|
 | 전달된 메시지의 안내가 "xsm 셸 명령으로 답하라"여서, 그 셸 명령이 거부되는 두 호스트의 모델이 헤맸다 | 이 호스트에는 `xsm_send` 인자를 보여 주고 명령은 보이지 않는다 | aa490b4 |
 | 오래 쉰 Devin 세션에서 Devin이 MCP 자식을 새로 띄우면(`Connecting to MCP server 'xsm'`, 약 36분 뒤) 그 턴의 도구 호출이 모두 "연결되지 않음"으로 실패했다 | 훅이 `DEVIN_TRACEPARENT`를 키로 세션 메모를 남기고, 새 브리지가 시작할 때와 도구 호출 때 그 메모로 스스로 결속한다. `kill -9`로 브리지를 죽인 뒤 `xsm_inbox`가 훅 없이 성공함을 확인했다 | 6f8cdd7 |
+| `xsm doctor`가 Devin·agy 프로필의 `hooks.json`을 "훅이 빠진 Codex 홈"으로 보고했다. 같은 원인으로 `xsm install --refresh`와 `xsm uninstall`이 기록된 모든 홈(Pi 등 기존 호스트 프로필 포함)에 Codex용 `hooks.json`을 쓰려 했다. agy의 설정 루트에서 그 파일은 사용자 자신의 훅 파일이다 (실측 중 doctor 출력에서 발견) | 이 세 명령은 Claude와 Codex 홈만 대상으로 한다. 호스트 프로필은 `xsm protocol install`로만 들어간다 | f46df77 |
 | `kill -9`된 브리지의 비콘·소켓이 남았다 | 다음 브리지가 시작할 때 프로세스가 사라진 것만 지운다 | 663699a |
 | 워커 결과 파서가 첫 턴도 컨텍스트에 방금 결속한 ID가 있다는 사실을 몰라 `resumed` 불일치로 거부했다 (엔진 경유 시험에서 드러남) | 파서는 ID 일치만 보고, 새 세션과 재개의 구분은 엔진의 결속에 맡긴다 | 1aaf5b4 |
 

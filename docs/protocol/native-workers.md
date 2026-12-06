@@ -2,7 +2,8 @@
 
 `xsm_owned` and `xsm owned` share the durable owned-request service. The installed
 catalog currently contains the legacy Claude/Codex paths and experimental
-Hermes 0.22.5, OpenCode 1.19.5, Pi 1.4.0 and OpenClaw 2026.10.9 providers. This
+Hermes 0.22.5, OpenCode 1.19.5, Pi 1.4.0 and OpenClaw 2026.10.9 providers, and Devin and agy
+providers that are on `main` and not yet released. This
 does not extend the classic `xsm spawn` pane/TUI path or certify every runtime's
 workers. The full runtime lifecycle matrix remains unfinished.
 
@@ -45,6 +46,32 @@ profile/auth/transport policy. Fresh sessions use an empty `sessions.create` and
 native-assigned key/ID before private binding; resumes resolve the exact saved ID
 then describe that key. No default-list page or most-recent selection is used.
 Agent admission retains exact native ID and lifecycle revision constraints.
+
+## Devin and agy (ACP frontend)
+
+Devin 3000.15.14 or newer and agy 1.5.24 or newer have no plugin hook that runs before a model turn, but both
+return the session id from `acp` (Agent Client Protocol over stdio) before any prompt. One shared frontend,
+`clients/python/xsm_acp_worker.py`, therefore runs `devin acp --process-model=in-process` or `agy acp`:
+`initialize`, then `session/new` (a first turn) or `session/load` of the saved id (a followup), then
+`native.bind` on the private control channel, and only then `session/prompt`. The engine fixes the id to the
+owned request before the model runs, as for the other providers.
+
+The frontend writes two JSON Lines records to stdout, a bound session and one end (`xsm_acp_result`,
+`xsm_acp_cancelled` or `xsm_acp_failed`); the engine's parser accepts only a session that matches the
+conversation it bound, the admitted workspace and a stop reason of `end_turn`. The answer is the last message the
+agent wrote after its last tool call or thought, not a concatenation of everything. Text inside an answer that
+looks like a record stays text.
+
+Nobody is at the session to approve a tool, so a permission request is answered with the agent's own reject
+option (cancelled when it offers none) and counted in the result evidence. No bypass flag is passed and the
+control descriptor does not reach the CLI. Devin runs `in-process` so no shared daemon outlives the turn.
+Devin takes a model option and no effort; agy takes neither (the profile decides). The profile is selected by
+`XDG_CONFIG_HOME`/`XDG_DATA_HOME` (Devin; the data folder holds its sign-in and sessions) or `HOME` (agy), and a
+layout that cannot name the right one is refused. The executable comes from `XSM_DEVIN` or `XSM_AGY`, or PATH.
+
+Verified with a scripted ACP agent at the unit and engine level and with one real turn plus one resumed turn
+on each CLI (`deliverables/devin-agy-20261206/worker-live.json`). Not run: an engine-driven cancel of the real
+CLIs, a turn that needs a tool, Linux.
 
 ## Pre-turn identity binding
 
@@ -169,7 +196,7 @@ synthesize a reply. Inspect the returned `cancellation` and subsequent status:
   because interruption does not resolve possible side effects.
 
 `native_supported` describes the admitted execution plan's running-turn support.
-Pi 1.4.0, OpenCode 1.19.5, Hermes 0.22.5 and OpenClaw 2026.10.9 newly admitted bindings support this confirmation. Other current providers
+Pi 1.4.0, OpenCode 1.19.5, Hermes 0.22.5 and OpenClaw 2026.10.9 newly admitted bindings support this confirmation, and so do Devin and agy (`native_supported` is declared, `session/cancel` is confirmed by the CLI's own `cancelled` stop reason; checked with a scripted agent and, for the CLIs themselves, only by the standalone ACP probe, not by an engine-driven cancel). Other current providers
 can record intent and cancel pre-launch work, but their running native stop paths
 remain unfinished. Do not treat an unsupported pending request as stopped.
 
@@ -226,7 +253,7 @@ Retained status is authorized by the original sender even when another owner
 later reuses the display name. Native stop/recovery for
 the other runtimes remains an incomplete part of the full plan.
 
-For Pi, OpenCode, Hermes and OpenClaw, `reconcile` can recover a lost stop confirmation after the execution child
+For Pi, OpenCode, Hermes, OpenClaw, Devin and agy, `reconcile` can recover a lost stop confirmation after the execution child
 has exited. Pi parses the retained native session header and final
 `agent_end` / `agent_settled(aborted=true)` pair; OpenCode parses its typed abort
 error or validated xsm observation. Hermes uses its typed admission/generation
