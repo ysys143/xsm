@@ -137,7 +137,7 @@ A team's plan can be kept as a WBS with `dag-manager`: one `wbs.json` (nodes,
 dependencies, status, owner, evidence) with two rendered views, `WBS.md` and
 `WBS.html`. xsm uses jstack's `dag-manager` when it is enabled in your config
 home, and otherwise the copy xsm bundles (dag-manager from jstack v0.0.8,
-unmodified); `status` names which as its `source`. xsm recommends it; your user
+unmodified); `status` names which on its dag-manager line (`source` in `--json`). xsm recommends it; your user
 decides. It never starts on its own. When `status` says it is not available,
 say nothing about it. "The lead" here is the team's lead (`xsm team show`), and only the
 lead writes the WBS.

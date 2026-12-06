@@ -8,7 +8,7 @@ allowed-tools: Bash(xsm send:*), Bash(xsm publish:*), Bash(xsm discover:*), Bash
 # xsm
 
 `xsm` provides organization-neutral messaging between ordinary sessions through native tools or the CLI.
-For team setup or role-based work, read [organization](references/organization.md); follow your user's chosen structure.
+For team setup, role-based work, review by sessions that did not write a document, or a team's WBS (`xsm wbs status`), read [organization](references/organization.md); follow your user's chosen structure.
 
 ## Called with a command
 

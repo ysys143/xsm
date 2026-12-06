@@ -71,7 +71,7 @@ decision rules in natural language and adapt the organization to the work.
 
 A **DM** addresses one or more sessions and asks someone to act or answer. A **team** is a list of sessions
 working together, with an optional lead. Its **board** holds the decisions, ownership and progress that
-apply to the whole team. These communication paths also work across machines through the opt-in P2P
+apply to the whole team (a team that adopts a WBS keeps ownership and progress in its `wbs.json` instead). These communication paths also work across machines through the opt-in P2P
 network.
 
 What xsm does not have:
