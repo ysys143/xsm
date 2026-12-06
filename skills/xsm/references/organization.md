@@ -102,10 +102,18 @@ a review in the author's own context is not one.
    ```
 2. **Read-alone check first.** One reviewer gets the document and, as text in
    its task, the brief of settled decisions and constraints; tell it to open no
-   code or other files. It
-   reports what it understood the document to require, which terms it could not
-   resolve and what it had to guess. A gap found here is a gap in the document:
-   report it to your user and revise with their choice before step 3.
+   code or other files. It reports what it understood the document to require,
+   which terms it could not resolve and what it had to guess. A gap found here is
+   a gap in the document: report it to your user and revise with their choice
+   before step 3.
+
+   **Option: the document alone.** When your user asks for it, or when the
+   document must stand on its own for readers who will never see the brief (a
+   published spec, a handover note), give this reviewer the document only: no
+   brief, no other files. Then everything it cannot resolve is missing from the
+   document itself; it may also reopen settled decisions, so report those as
+   "not stated in the document", not as reasons to change them. Say which of the
+   two you ran when you report.
 3. **One focus per reviewer, in parallel.** For example design soundness, fit with
    the existing code, and readiness to implement. A reviewer of the other runtime
    (a Codex reviewer for a document written in Claude, or the reverse, also on
