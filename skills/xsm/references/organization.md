@@ -142,14 +142,17 @@ lead writes the WBS.
 
 **When to check.** Right after you create a team, and right after a worker you
 started makes two of your workers running (yourself not counted), run `xsm wbs status --team <team>` (MCP:
-`xsm_wbs` with `action: "status"`). It prints the team and its lead, whether
-dag-manager is available to this session (with its `skill:` and `cli:` paths),
+`xsm_wbs` with `action: "status"`). It prints the team and its lead, the WBS
+location (team folder and `wbs.json`) with its canonical machine (the lead's)
+and this machine, whether dag-manager is available to this session (with its
+`skill:` and `cli:` paths),
 the team's `adoption` (`adopted`, `declined` or `unconfirmed`), how many of your
 workers are running, and a last line `recommend: yes|no - <reason>`.
 
 **When to recommend.** Only on `recommend: yes`: it means dag-manager is
 available, the team has no decision on record, a person is at this session, and
-the team was just formed or you run two workers or more. Then judge the work: recommend a WBS when two or more sessions work at once, or
+you founded the team or run two workers or more. An `unattended: unknown` means
+no recommendation. Then judge the work: recommend a WBS when two or more sessions work at once, or
 there are overlapping code areas or shared resources, a merge order, or long waits
 on approvals or other teams. Do not recommend it for a one- or two-step change,
 work one session does in order, exploratory debugging, or a review round whose
@@ -187,9 +190,10 @@ Your user's answer is the explicit request that skill needs.
 the board shows a change to a `handover/<name>` item (the note a handover writes
 on each team's board), the lead runs `xsm wbs check --team
 <team>` (MCP: `xsm_wbs` with `action: "check"`). It compares unfinished nodes
-with the team's actual members and their successors and prints each proposal
-with the `wbs.py update` arguments to apply it, and what it cannot settle; it
-changes nothing. Apply what it
+with the team's actual members and their successors (every handover hop must
+be finished and must have moved this team's seat) and prints each proposal as
+the full `wbs.py update` command to run, and what it cannot settle; it changes
+nothing. Apply what it
 proposes with `wbs.py update --owner`. Leave done and cancelled nodes as they
 are: their owner is history. Ask your user about what it flags: an owner it
 cannot tell apart, no record of who took over, or a successor who is that
