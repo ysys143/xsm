@@ -8,6 +8,9 @@ specify their direct collaboration and reporting relationships in ordinary text.
 Use a harness subagent for a one-off task, or a persistent worker for ongoing
 context and repeated collaboration. Choose actual model IDs and reasoning settings
 from the runtime's available choices; these recommendations do not change defaults.
+When a worker you start makes two of your workers running, run `xsm wbs status
+--team <team>` and
+follow [Tracking the work in a WBS](organization.md#tracking-the-work-in-a-wbs).
 
 ## Workers: starting a session to hand work to
 
@@ -34,7 +37,9 @@ xsm stop <worker>           # stop it; task history remains
 - `--task` sends the task as `--kind task` once the worker is up; the answer
   comes back to you as a reply. The first correlated reply closes its attempt
   record, including one without a final outcome; `--once` also stops the worker.
-  Use the board or a separate note for progress before that task answer. Put everything it needs in the task. For team work, include
+  Use the board or a separate note for progress before that task answer (in a
+  team that adopted a WBS, report progress to its lead, who keeps it in
+  `wbs.json`). Put everything it needs in the task. For team work, include
   its team and board, role, scope and inputs, completion criteria, reporting
   destination and collaborators as described in [organization](organization.md).
   Tell it which changes require coordination; creating a session alone does not

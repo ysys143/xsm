@@ -11,7 +11,7 @@ purpose; open another only when it sends you there.
 
 | You are about to | Read |
 |---|---|
-| organize, coordinate or take a role in a team, including a coordination team of leads | [organization](organization.md) |
+| organize, coordinate or take a role in a team, including a coordination team of leads; have a document reviewed by sessions that did not write it | [organization](organization.md) |
 | find a collaborator by work, connect to the one your user selected, ask and recover an answer | [messaging](messaging.md) |
 | identify yourself, inspect message history, list or address sessions, send, read what arrived, answer a task | [sessions](sessions.md) |
 | connect another folder or session (link, join, reach, block), or xsm says it needs your user's yes | [permissions](permissions.md) |
@@ -20,6 +20,7 @@ purpose; open another only when it sends you there.
 | add to a shared document | [docs](docs.md) |
 | reach a session on another machine, join or manage an xsm network | [network](network.md) |
 | start a session to hand work to | [workers](workers.md) |
+| check or adopt a WBS for a team's plan (`xsm wbs status`, `xsm wbs check`) | [organization](organization.md#tracking-the-work-in-a-wbs) |
 | act on a failure, a missing tool, or mixed xsm versions | [troubleshooting](troubleshooting.md) |
 
 ## What this does not do

@@ -103,6 +103,9 @@ its effort:
 For large, long-running parallel development, we **strongly recommend a capable lead with horizontal workers**.
 The lead maintains goals, the plan and progress, and integrates results. Workers execute their assigned
 scope autonomously and collaborate directly.
+We call this way of working, with the plan kept outside any one conversation, reviewers given the decisions
+but not the author's verdict, and seats handed over to fresh sessions, the **Elephant-Crow Model**
+([organization guide](skills/xsm/references/organization.md)).
 
 ![Recommended XSM organization: independent work teams with horizontal workers, whose leads also share a coordination team](docs/assets/xsm-organization.svg)
 

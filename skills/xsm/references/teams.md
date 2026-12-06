@@ -15,7 +15,10 @@ development roles and the context to give each worker.
   Asking a session to do work is `--kind task` (`xsm send api-worker --kind task
   --text "..."`), with everything it needs in the message.
 - A fact the whole team needs (a decision in force, who owns what, progress):
-  the board. Not also a DM.
+  the board. Not also a DM. In a team that adopted a WBS (`decision:
+  project-management` is "track in WBS"), who owns what and progress live in its
+  `wbs.json` instead, and the board keeps decisions and shared facts; see
+  [Tracking the work in a WBS](organization.md#tracking-the-work-in-a-wbs).
 - Never both. A DM that carries a team-wide fact names the board item instead
   ("set `decision: cache` on core's board"). When a DM brings you a decision
   that holds for the whole team, put it on the board and answer with where it is.
@@ -142,7 +145,17 @@ the same turn. Put this line at its top, once:
 
 The board is where agents read and write; the file is for people.
 
+A team that adopted a WBS already has its own views for people (`WBS.md`,
+`WBS.html`), rendered from `wbs.json`. Keep any other status file in step with
+the WBS for ownership and progress, and with the board for decisions, and make
+its top line name both: the WBS (`xsm wbs status --team <name>` gives where) and
+the board.
+
 ## Handing over
+
+In a team that adopted a WBS, the handover does not change `wbs.json`: its lead
+runs `xsm wbs check` and reassigns the unfinished nodes (see [Tracking the work
+in a WBS](organization.md#tracking-the-work-in-a-wbs)).
 
 When your user says to hand over to a session ("OO한테 인수인계해", "hand over
 to OO"), write the context summary first, to a file, then run `xsm handover <OO>

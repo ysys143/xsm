@@ -10,6 +10,11 @@ their command or messaging guide.
 
 Strongly recommend a lead with horizontal workers for large, long-running parallel
 development. The lead maintains the plan and progress; workers collaborate directly.
+Together with the parts below — a plan kept outside any one conversation (the
+board, or a WBS), context passed to a reviewer without the author's verdict,
+handover of a seat to a fresh session, and a reviewer from the other runtime —
+this is the **Elephant-Crow Model**. When your user asks for it by that name,
+follow this guide.
 
 | Role | Recommended model tier | Responsibility |
 |---|---|---|
@@ -46,8 +51,10 @@ initial worker task and later handovers so a worker need not discover its role.
 ## Act in your role
 
 - **Lead:** keep goals, completion criteria, ownership and current decisions on the
-  team board. Give workers sufficient context, track progress and blockers, and
-  revise assignments as needed. Continue independent work while waiting. Let
+  team board (in a team that adopted a WBS, ownership and progress live in its
+  `wbs.json`; see [Tracking the work in a WBS](#tracking-the-work-in-a-wbs)).
+  Give workers sufficient context, track progress and blockers, and revise
+  assignments as needed. Continue independent work while waiting. Let
   workers coordinate details directly; integrate results against the completion
   criteria and report actual outcomes, remaining work and decisions to the user.
 - **Primary worker:** execute and verify your assigned scope. Ask collaborators
@@ -68,6 +75,114 @@ Use a persistent worker for ongoing context and repeated collaboration. Prefer
 horizontal workers and shallow creation; deeper recursive delegation increases
 communication and tracking costs. Harness subagents and framework-created workers
 follow their own runtime limits; see [workers](workers.md) for XSM spawn limits.
+
+## Review by sessions that did not write the document
+
+Use this when a plan, spec or other document must hold up for readers who were
+not in the conversation that produced it. The author's session carries
+assumptions it no longer notices; a session that did not take part can see them.
+The review ends when your user approves the document or stops the review.
+
+The session that wrote the document does not review it. If you cannot start
+another session or harness subagent, tell your user the review did not happen;
+a review in the author's own context is not one.
+
+1. **Give each reviewer the context, not your verdict.** Use a harness subagent
+   or a one-shot worker. Pass what the conversation settled: the decisions your
+   user made, alternatives dropped and why, constraints, and the board items or
+   files that record them. A reviewer cut off from these reopens settled
+   questions and re-proposes rejected options. Withhold only your own answer to
+   what it is judging and the outcome you expect: a reviewer handed your
+   hypothesis tends to confirm it. Mark settled decisions as settled; a reviewer
+   that finds evidence against one reports it separately instead of reopening
+   it silently.
+
+   ```bash
+   xsm spawn codex --once --task "Review docs/plan/cache.md for fit with ./pkg. Settled by the user: write-through, no TTL (board item cache/decisions). Lead with what is wrong or missing, with file and line. Put long findings in review-fit.md in your folder and reply with its path."
+   ```
+2. **Read-alone check first.** One reviewer gets the document and, as text in
+   its task, the brief of settled decisions and constraints; tell it to open no
+   code or other files. It
+   reports what it understood the document to require, which terms it could not
+   resolve and what it had to guess. A gap found here is a gap in the document:
+   report it to your user and revise with their choice before step 3.
+3. **One focus per reviewer, in parallel.** For example design soundness, fit with
+   the existing code, and readiness to implement. A reviewer of the other runtime
+   (a Codex reviewer for a document written in Claude, or the reverse, also on
+   another machine) helps when blind spots shared by one model family are a
+   concern. xsm has not measured that difference; do not present it as proven.
+4. **Report the findings to your user.** The author reads the reviewers' files or
+   board items and reports the substance; if the author session is gone, the
+   session that started the reviewers does. Your user chooses: approve the
+   document, revise with the author, edit it themselves, or stop.
+5. **Re-review a revision once.** Give the revised document to new reviewers for
+   the same focus one time. Take whatever remains to your user; whether a finding
+   stays as an accepted trade-off is their decision, not yours to record.
+6. **Implement against the approved document.** Workers get it as task input; in
+   a team that adopted a WBS, it is the input of the plan's nodes. A
+   discovery during implementation that contradicts it goes back into the
+   document or the board before the next worker starts from it.
+
+## Tracking the work in a WBS
+
+When jstack's `dag-manager` is enabled in your config home, a team's plan can be
+kept as a WBS: one `wbs.json` (nodes, dependencies, status, owner, evidence) with
+two rendered views, `WBS.md` and `WBS.html`. xsm recommends it; your user decides.
+It never starts on its own. When `status` says it is not available, say nothing
+about it. "The lead" here is the team's lead (`xsm team show`), and only the
+lead writes the WBS.
+
+**When to check.** Right after you create a team, and right after a worker you
+started makes two of your workers running (yourself not counted), run `xsm wbs status --team <team>` (MCP:
+`xsm_wbs` with `action: "status"`). It says whether dag-manager is available here
+and where, whether the team already decided, who leads, and how many of your
+workers are running.
+
+**When to recommend.** Only when `status` says it is available, the team has no
+decision on record, and you are talking with your user (not an unattended worker).
+Then judge the work: recommend a WBS when two or more sessions work at once, or
+there are overlapping code areas or shared resources, a merge order, or long waits
+on approvals or other teams. Do not recommend it for a one- or two-step change,
+work one session does in order, exploratory debugging, or a review round whose
+one-shot reviewers are the only workers. If the session talking with your user is
+not the lead, it asks all the same; the lead sets the WBS up after the answer.
+
+**How to ask.** Ask once, naming the team:
+
+    xsm_decide(question="Track team core's work in a WBS? Files: wbs.json, WBS.md and WBS.html in the team folder (<path from status>), on the lead's machine. Only the lead writes them, with dag-manager's wbs.py. Ownership and progress move there; the board keeps decisions and shared facts.",
+               options=["track in WBS", "board only"], team="core",
+               item="decision: project-management")
+
+If the form comes back with no answer, say no decision was recorded and do not
+ask again in this conversation; never record silence as "board only". A team with
+no lead yet can decide (say "on the lead's machine, once a lead is chosen"); the
+lead your user then chooses sets the WBS up, since the lead is its only writer. With two or more workers and no team, suggest
+forming a team first: the decision and the WBS belong to a team.
+
+**After "track in WBS".** The lead reads dag-manager's `SKILL.md` at the path
+`status` gave and runs its `wbs.py` by that absolute path, in the team folder.
+Your user's answer is the explicit request that skill needs.
+
+- Only the lead writes `wbs.json`, always with `--render WBS.md --render-html
+  WBS.html` so the views stay current. Workers, including those on other
+  machines, report results, needed decisions and blockers to the lead in a DM.
+- Put one board item `plan: wbs` saying where the WBS is, on which machine, and
+  that ownership and progress live there. Move what existing `owner/...` and
+  progress items say into the WBS, then set each item's text to "moved to plan:
+  wbs", so the facts are kept in one place only.
+- Put the node ID in each task's text and record the task ID on the node. Retry
+  with `--retry-of <the earlier task id>`. A task answer is not completion: mark
+  a node done only after you have checked its result and its evidence.
+
+**After a handover.** Before assigning work, before marking a node done, and when
+the board shows a change to a `handover/<name>` item (the note a handover writes
+on each team's board), the lead runs `xsm wbs check --team
+<team>`. It compares unfinished nodes with the team's actual members and their
+successors and proposes reassignments; it changes nothing. Apply what it
+proposes with `wbs.py update --owner`. Leave done and cancelled nodes as they
+are: their owner is history. Ask your user about what it flags: an owner it
+cannot tell apart, no record of who took over, or a successor who is that
+node's verifier (a node cannot be verified by its own owner).
 
 ## Multiple teams and a channel among leads
 
