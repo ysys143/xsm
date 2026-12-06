@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-06",
+ "platform": "macOS (Darwin 25.5.0)",
+ "devin": "3000.15.14",
+ "agy": "1.5.24",
+ "preregistration": "docs/plan/runtime-protocol/devin-agy-probes.md (commit 3c02aa6)",
+ "isolation": {
+  "agy": "disposable HOME, signed in through the CLI's own Google OAuth flow",
+  "devin": "disposable HOME and XDG_CONFIG_HOME/XDG_DATA_HOME/XDG_CACHE_HOME, signed in through `devin auth login`",
+  "xsm": "disposable XSM_HOME; nothing was written under it",
+  "tmux": "private server socket with CLAUDE*/CODEX*/ORCA* removed from the environment"
+ },
+ "results": {
+  "P0-1": {
+   "branch": "D-B",
+   "devin_in_process": "TUI `devin` spawns `devin acp`; hook commands and MCP children are children of that `devin acp` process; one session per process",
+   "devin_daemon": "one `devin daemon run` hosts every session; hooks and MCP children are its children; one set of MCP children per session",
+   "discriminator": "DEVIN_TRACEPARENT is identical in a session's MCP children and all of its hooks, and differs between sessions (2 concurrent sessions, 4 turns); after /clear the new session has no DEVIN_TRACEPARENT in either",
+   "mcp_meta": "tools/call _meta carries only progressToken",
+   "evidence": [
+    "devin-inprocess-summary.json",
+    "devin-daemon-summary.json",
+    "devin-precedence-clear-summary.json"
+   ]
+  },
+  "P0-2": {
+   "branch": "D-A",
+   "agy": "hook commands and MCP children are children of the `agy` CLI process; one MCP child per process, started before any conversation; hooks carry ANTIGRAVITY_CONVERSATION_ID, MCP children do not; MCP child cwd is the plugin folder",
+   "evidence": [
+    "agy-summary.json"
+   ]
+  },
+  "P0-3": {
+   "devin": "SessionStart at TUI start: session_id, source; no cwd in the payload, DEVIN_PROJECT_DIR and CLAUDE_PROJECT_DIR in the environment; MCP initialize precedes SessionStart by seconds",
+   "agy": "SessionStart at the first prompt of a conversation with conversationId, rootConversationId, cwd, workspacePaths, transcriptPath; PreInvocation and PostInvocation once per model call; MCP starts at CLI start, long before"
+  },
+  "P0-4": {
+   "branch": {
+    "devin": "E-A",
+    "agy": "E-A"
+   },
+   "devin": "UserPromptSubmit and PostToolUse additionalContext reach the model (mid-turn for PostToolUse); stored at once in sessions.db message_nodes as role system with telemetry source hooks; a mode=ro read left db, -shm and -wal mtimes unchanged while Devin had it open; 32 KB accepted; not shown in the TUI",
+   "agy": "PreInvocation userMessage reaches the model, is shown in the TUI, and is in transcriptPath as SYSTEM_SDK USER_INPUT; plain systemMessage reaches the model, is in transcriptPath as SYSTEM_SDK SYSTEM_MESSAGE 6 ms after the hook, and is not shown; systemMessage with metadata.user_markdown as a string made the hook panic and the turn went on without it; PostInvocation injection is stored but not answered in that turn; 32 KB accepted",
+   "agy_role": "userMessage (pre-registered rule)"
+  },
+  "P0-5": {
+   "devin": "Stop decision block re-enters with the reason; stop_hook_active is true on the following Stops; a double Escape cancel fires no Stop hook",
+   "agy": "Stop decision continue re-enters with the reason as a system message; continuationActive stays false, executionNum counts up, so the guard must be executionNum == 0; an Escape cancel fires no Stop and no PostInvocation",
+   "branch": "Stop catch kept for both; agy guarded by executionNum"
+  },
+  "P0-6": {
+   "branch": {
+    "agy": "W-C",
+    "devin": "unsupported"
+   },
+   "agy": "`agy agentapi send-message` from another shell fails with `ANTIGRAVITY_LS_ADDRESS is not set`; neither hooks nor MCP children are given that variable",
+   "devin": "no session-input command in `devin daemon` or the CLI help; an ACP client attaching to the daemon was not tried and would be a user-attributed prompt"
+  },
+  "P0-7": {
+   "branch": {
+    "devin": "Q-B",
+    "agy": "Q-B"
+   },
+   "devin": "elicitation.form advertised; elicitation/create returned action decline at once with nothing shown",
+   "agy": "elicitation form and url advertised; elicitation/create returned action cancel at once with nothing shown",
+   "approval": "both ask before each MCP tool call; the agy prompt was still waiting after 150 s; both offer a persistent allow (agy settings.json, Devin global config.json)"
+  },
+  "P0-8": {
+   "devin": "a server named xsm in <config>/mcp_config.json replaces the one imported from ~/.claude.json (the imported one is not started); hooks in ~/.claude.json do run; a user-level hooks.v1.json is not read; tool names are mcp__<server>__<tool>",
+   "agy": "a plugin folder placed by hand under <config>/plugins is loaded with plugin.json {name} only, hooks and MCP included; tool names are <plugin>_<server>/<tool>"
+  },
+  "P0-9": {
+   "devin": "exit 1 and a 10 s timeout show `Hook failed` and the turn goes on (after the timeout); garbage stdout is ignored",
+   "agy": "exit 1, exit 2, garbage stdout, empty stdout and a timeout all let the turn go on (after the timeout)"
+  },
+  "P0-10": {
+   "devin": "/exit fires SessionEnd prompt_input_exit in both models and the MCP child gets EOF in-process; in-process /clear fires SessionEnd clear and starts a new `devin acp` with new MCP children; in the daemon kill -9 of a client fires nothing and the session stays, a resumed session keeps its hooks and tool calls on the original MCP child, and /clear fires no SessionEnd for the old session",
+   "agy": "/clear gives a new conversationId with SessionStart at the next prompt in the same process and MCP child; exit gives MCP EOF; there is no end event"
+  },
+  "P0-11": {
+   "devin": "a subagent fires no hooks of its own and starts no MCP child; only the parent's PostToolUse for run_subagent",
+   "agy": "a subagent has its own conversationId and its own SessionStart/PreInvocation/Stop hooks with rootConversationId set to the root; the direct parent is not given",
+   "branch": "children are not opened as participants"
+  },
+  "P0-12": {
+   "devin": "credentials, sessions.db, session locks, logs and trusted_workspaces.json all went under the disposable XDG_DATA_HOME; hooks and MCP children see the same XDG_* and XSM_HOME",
+   "agy": "all state went under the disposable HOME; trust is asked once per workspace; the global plugin's MCP child started before trust was answered",
+   "real_profile": "no file of the real Devin config, credentials or session db changed; the real sessions.db-shm mtime moves about once a minute with no probe running"
+  },
+  "P0-13": {
+   "branch": "ACP frontend",
+   "devin": "`devin acp --process-model=in-process`: session/new returned the session id 1.0-1.8 s in, before any prompt; the MCP server passed in session/new was started; hooks fired with the same session id; session/cancel ended the prompt with stopReason cancelled",
+   "agy": "`agy acp`: session/new returned the conversation id 4-5 s in; the passed MCP server was started; hooks fired with the same id; session/cancel gave stopReason cancelled",
+   "evidence": [
+    "acp-summary.json"
+   ]
+  },
+  "P0-14": {
+   "branch": "no skill link",
+   "reason": "the shell xsm caller is resolved only through a Claude or Codex ancestor (xsm/registry.py), so the second pre-registered condition cannot hold; not run live"
+  }
+ }
+}

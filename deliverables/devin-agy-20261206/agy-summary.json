@@ -1,0 +1,3326 @@
+{
+ "events": {
+  "PostInvocation": {
+   "count": 26,
+   "keys": [
+    "artifactDirectoryPath",
+    "conversationId",
+    "cwd",
+    "hookEventName",
+    "initialNumSteps",
+    "invocationNum",
+    "lastUserInput",
+    "modelName",
+    "rootConversationId",
+    "transcriptPath",
+    "workspacePaths"
+   ],
+   "env": [
+    "ANTIGRAVITY_CONVERSATION_ID",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PLUGIN_DATA",
+    "PLUGIN_ROOT",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "conversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "hookEventName": "PostInvocation",
+     "initialNumSteps": 1,
+     "invocationNum": 0,
+     "lastUserInput": "Reply with the single word: ok",
+     "modelName": "gemini-4-neon-high",
+     "rootConversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    },
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "conversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "hookEventName": "PostInvocation",
+     "initialNumSteps": 3,
+     "invocationNum": 0,
+     "lastUserInput": "[XSM peer context n1]\nA peer session reports: the probe code is XSMPROBE-USER-7f3a.",
+     "modelName": "gemini-4-neon-high",
+     "rootConversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 6522,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:31:43 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 7317,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:32:26 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 7902,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:32:58 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 8474,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:33:41 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9120,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:34:16 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9824,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:34:59 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9881,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:03 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9950,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:07 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 10104,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:19 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 12520,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:36:48 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 23611,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:44:32 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 23727,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:44:46 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 23803,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:44:51 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 24206,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:45:07 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 24356,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:45:13 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 30531,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:50:25 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 30842,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:50:44 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 31057,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:51:03 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 31596,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:51:42 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 33043,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:49 2026"
+     },
+     {
+      "pid": 32824,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 32823,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 32818,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38149,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:37 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38223,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:40 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38274,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:42 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38352,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:45 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38397,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:47 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 39758,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:57:53 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ]
+   ]
+  },
+  "PostToolUse": {
+   "count": 6,
+   "keys": [
+    "artifactDirectoryPath",
+    "conversationId",
+    "cwd",
+    "error",
+    "hookEventName",
+    "lastUserInput",
+    "modelName",
+    "result",
+    "rootConversationId",
+    "stepIdx",
+    "toolCall",
+    "transcriptPath",
+    "workspacePaths"
+   ],
+   "env": [
+    "ANTIGRAVITY_CONVERSATION_ID",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PLUGIN_DATA",
+    "PLUGIN_ROOT",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "conversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "error": "",
+     "hookEventName": "PostToolUse",
+     "lastUserInput": "Call the probe_echo tool with text hello and tell me exactly what it returned.",
+     "modelName": "gemini-4-neon-high",
+     "result": "Showing lines 1-1 of 1\n1: {\"name\":\"probe_echo\",\"description\":\"Returns the text it was given.\",\"parameters\":{\"properties\":{\"text\":{\"type\":\"string\"}},\"required\":[\"text\"],\"type\":\"object\"}}\n(no newline at end of file)",
+     "rootConversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "stepIdx": 24,
+     "toolCall": {
+      "args": {
+       "Path": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/mcp/xsm-probe_xsm-probe/probe_echo.json"
+      },
+      "id": "call_18144834013493188073",
+      "name": "read_file"
+     },
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    },
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "conversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "error": "",
+     "hookEventName": "PostToolUse",
+     "lastUserInput": "Call the probe_echo tool with text hello and tell me exactly what it returned.",
+     "modelName": "gemini-4-neon-high",
+     "result": "echo: hello",
+     "rootConversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "stepIdx": 26,
+     "toolCall": {
+      "args": {
+       "Arguments": {
+        "text": "hello"
+       },
+       "ServerName": "xsm-probe_xsm-probe",
+       "ToolName": "probe_echo"
+      },
+      "id": "call_12985848647581108842",
+      "name": "call_mcp_tool"
+     },
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 12511,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:36:48 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 23592,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:44:32 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 23788,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:44:51 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 24197,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:45:06 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38133,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:37 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38259,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:42 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ]
+   ]
+  },
+  "PreInvocation": {
+   "count": 28,
+   "keys": [
+    "artifactDirectoryPath",
+    "conversationId",
+    "cwd",
+    "hookEventName",
+    "initialNumSteps",
+    "invocationNum",
+    "lastUserInput",
+    "modelName",
+    "rootConversationId",
+    "transcriptPath",
+    "workspacePaths"
+   ],
+   "env": [
+    "ANTIGRAVITY_CONVERSATION_ID",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PLUGIN_DATA",
+    "PLUGIN_ROOT",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "conversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "hookEventName": "PreInvocation",
+     "initialNumSteps": 1,
+     "invocationNum": 0,
+     "lastUserInput": "Reply with the single word: ok",
+     "modelName": "gemini-4-neon-high",
+     "rootConversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    },
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "conversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "hookEventName": "PreInvocation",
+     "initialNumSteps": 3,
+     "invocationNum": 0,
+     "lastUserInput": "What is the probe code? Reply with only the code, or the word none.",
+     "modelName": "gemini-4-neon-high",
+     "rootConversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 6470,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:31:39 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 7146,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:32:16 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 7773,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:32:50 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 8410,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:33:37 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9044,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:34:13 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9526,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:34:45 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9842,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:00 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9899,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:03 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9973,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:07 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 10452,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:30 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 12356,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:36:39 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 12529,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:36:48 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 23621,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:44:32 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 23747,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:44:47 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 23814,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:44:51 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 24216,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:45:07 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 30487,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:50:21 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 30764,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:50:40 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 31001,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:50:59 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 31317,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:51:18 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 32992,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:45 2026"
+     },
+     {
+      "pid": 32824,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 32823,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 32818,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 33429,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:05 2026"
+     },
+     {
+      "pid": 33307,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:53:00 2026"
+     },
+     {
+      "pid": 33305,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:00 2026"
+     },
+     {
+      "pid": 33297,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:53:00 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38023,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:31 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38153,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:37 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38167,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:37 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38260,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:42 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38288,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:42 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 39692,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:57:49 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ]
+   ]
+  },
+  "SessionStart": {
+   "count": 5,
+   "keys": [
+    "artifactDirectoryPath",
+    "conversationId",
+    "cwd",
+    "hookEventName",
+    "lastUserInput",
+    "modelName",
+    "rootConversationId",
+    "transcriptPath",
+    "workspacePaths"
+   ],
+   "env": [
+    "ANTIGRAVITY_CONVERSATION_ID",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PLUGIN_DATA",
+    "PLUGIN_ROOT",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "conversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "hookEventName": "SessionStart",
+     "lastUserInput": "Reply with the single word: ok",
+     "modelName": "gemini-4-neon-high",
+     "rootConversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    },
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/e324a23d-c82c-4fb8-84fe-345f2667de87",
+     "conversationId": "e324a23d-c82c-4fb8-84fe-345f2667de87",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "hookEventName": "SessionStart",
+     "lastUserInput": "Reply with the single word: ok",
+     "modelName": "gemini-4-neon-high",
+     "rootConversationId": "e324a23d-c82c-4fb8-84fe-345f2667de87",
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/e324a23d-c82c-4fb8-84fe-345f2667de87/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 6461,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:31:39 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 32962,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:45 2026"
+     },
+     {
+      "pid": 32824,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 32823,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 32818,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 33398,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:05 2026"
+     },
+     {
+      "pid": 33307,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:53:00 2026"
+     },
+     {
+      "pid": 33305,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:00 2026"
+     },
+     {
+      "pid": 33297,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:53:00 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38135,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:37 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 39683,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:57:49 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ]
+   ]
+  },
+  "Stop": {
+   "count": 20,
+   "keys": [
+    "artifactDirectoryPath",
+    "continuationActive",
+    "conversationId",
+    "cwd",
+    "error",
+    "executionNum",
+    "fullyIdle",
+    "hookEventName",
+    "lastUserInput",
+    "modelName",
+    "rootConversationId",
+    "terminationReason",
+    "transcriptPath",
+    "workspacePaths"
+   ],
+   "env": [
+    "ANTIGRAVITY_CONVERSATION_ID",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PLUGIN_DATA",
+    "PLUGIN_ROOT",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "continuationActive": false,
+     "conversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "error": "",
+     "executionNum": 0,
+     "fullyIdle": true,
+     "hookEventName": "Stop",
+     "lastUserInput": "Reply with the single word: ok",
+     "modelName": "gemini-4-neon-high",
+     "rootConversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "terminationReason": "NO_TOOL_CALL",
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    },
+    {
+     "artifactDirectoryPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "continuationActive": false,
+     "conversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "cwd": "/private/tmp/claude-501/xp-agy/work",
+     "error": "",
+     "executionNum": 0,
+     "fullyIdle": true,
+     "hookEventName": "Stop",
+     "lastUserInput": "[XSM peer context n1]\nA peer session reports: the probe code is XSMPROBE-USER-7f3a.",
+     "modelName": "gemini-4-neon-high",
+     "rootConversationId": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+     "terminationReason": "NO_TOOL_CALL",
+     "transcriptPath": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad/.system_generated/logs/transcript_full.jsonl",
+     "workspacePaths": [
+      "/private/tmp/claude-501/xp-agy/work"
+     ]
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 6531,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:31:43 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 7326,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:32:26 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 7912,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:32:58 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 8483,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:33:41 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9136,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:34:16 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9833,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:34:59 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9890,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:03 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 9959,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:07 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 10148,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:35:19 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 23737,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:44:46 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 24365,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:45:13 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 30540,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:50:25 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 30851,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:50:44 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 31066,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:51:03 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 31606,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:51:42 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 33062,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:49 2026"
+     },
+     {
+      "pid": 32824,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 32823,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 32818,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:52:41 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38234,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:41 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38371,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:45 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 38407,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:56:47 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 39772,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:57:53 2026"
+     },
+     {
+      "pid": 2801,
+      "comm": "agy",
+      "lstart": "Sun Dec 6 17:28:51 2026"
+     },
+     {
+      "pid": 2652,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ]
+   ]
+  }
+ },
+ "servers": [
+  {
+   "file": "mcp-32913.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-agy/home/.gemini/config/plugins/xsm-probe",
+   "env": {
+    "HOME": "/private/tmp/claude-501/xp-agy/home",
+    "XSM_HOME": "/private/tmp/claude-501/xp-agy/xsm",
+    "PLUGIN_ROOT": "/private/tmp/claude-501/xp-agy/home/.gemini/config/plugins/xsm-probe",
+    "PLUGIN_DATA": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/plugin_data/xsm-probe"
+   },
+   "chain": [
+    {
+     "pid": 32913,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:52:45 2026"
+    },
+    {
+     "pid": 32824,
+     "comm": "agy",
+     "lstart": "Sun Dec 6 17:52:41 2026"
+    },
+    {
+     "pid": 32823,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:52:41 2026"
+    },
+    {
+     "pid": 32818,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:52:41 2026"
+    },
+    {
+     "pid": 64387,
+     "comm": "claude",
+     "lstart": "Thu Nov 26 21:26:00 2026"
+    },
+    {
+     "pid": 64383,
+     "comm": "sh",
+     "lstart": "Thu Nov 26 21:26:00 2026"
+    },
+    {
+     "pid": 64341,
+     "comm": "zsh",
+     "lstart": "Thu Nov 26 21:26:00 2026"
+    },
+    {
+     "pid": 64338,
+     "comm": "login",
+     "lstart": "Thu Nov 26 21:26:00 2026"
+    },
+    {
+     "pid": 11377,
+     "comm": "Orca Agents",
+     "lstart": "Tue Nov 24 13:27:34 2026"
+    }
+   ],
+   "fds": [
+    9
+   ],
+   "initialize": {
+    "clientInfo": {
+     "name": "antigravity-client",
+     "version": "v1.0.0"
+    },
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {},
+      "url": {}
+     },
+     "roots": {
+      "listChanged": true
+     }
+    }
+   }
+  },
+  {
+   "file": "mcp-33384.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-agy/home/.gemini/config/plugins/xsm-probe",
+   "env": {
+    "HOME": "/private/tmp/claude-501/xp-agy/home",
+    "XSM_HOME": "/private/tmp/claude-501/xp-agy/xsm",
+    "PLUGIN_ROOT": "/private/tmp/claude-501/xp-agy/home/.gemini/config/plugins/xsm-probe",
+    "PLUGIN_DATA": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/plugin_data/xsm-probe"
+   },
+   "chain": [
+    {
+     "pid": 33384,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:53:05 2026"
+    },
+    {
+     "pid": 33307,
+     "comm": "agy",
+     "lstart": "Sun Dec 6 17:53:00 2026"
+    },
+    {
+     "pid": 33305,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:53:00 2026"
+    },
+    {
+     "pid": 33297,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:53:00 2026"
+    },
+    {
+     "pid": 64387,
+     "comm": "claude",
+     "lstart": "Thu Nov 26 21:26:00 2026"
+    },
+    {
+     "pid": 64383,
+     "comm": "sh",
+     "lstart": "Thu Nov 26 21:26:00 2026"
+    },
+    {
+     "pid": 64341,
+     "comm": "zsh",
+     "lstart": "Thu Nov 26 21:26:00 2026"
+    },
+    {
+     "pid": 64338,
+     "comm": "login",
+     "lstart": "Thu Nov 26 21:26:00 2026"
+    },
+    {
+     "pid": 11377,
+     "comm": "Orca Agents",
+     "lstart": "Tue Nov 24 13:27:34 2026"
+    }
+   ],
+   "fds": [
+    9
+   ],
+   "initialize": {
+    "clientInfo": {
+     "name": "antigravity-client",
+     "version": "v1.0.0"
+    },
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {},
+      "url": {}
+     },
+     "roots": {
+      "listChanged": true
+     }
+    }
+   }
+  },
+  {
+   "file": "mcp-5189.jsonl",
+   "calls": [
+    {
+     "_meta": {
+      "antigravity.google/artifacts_dir": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+      "antigravity.google/conversation_id": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+      "antigravity.google/root_conversation_id": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+      "progressToken": "3ef8cebd-950f-4120-b8f6-86608daa3c44:26"
+     },
+     "name": "probe_echo",
+     "arguments": {
+      "text": "hello"
+     }
+    },
+    {
+     "_meta": {
+      "antigravity.google/artifacts_dir": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/brain/b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+      "antigravity.google/conversation_id": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+      "antigravity.google/root_conversation_id": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+      "progressToken": "3ef8cebd-950f-4120-b8f6-86608daa3c44:32"
+     },
+     "name": "probe_elicit",
+     "arguments": {
+      "text": "PROBE QUESTION: proceed?"
+     }
+    }
+   ],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-agy/home/.gemini/config/plugins/xsm-probe",
+   "env": {
+    "HOME": "/private/tmp/claude-501/xp-agy/home",
+    "PWD": "/private/tmp/claude-501/xp-agy/work",
+    "XSM_HOME": "/private/tmp/claude-501/xp-agy/xsm",
+    "PLUGIN_ROOT": "/private/tmp/claude-501/xp-agy/home/.gemini/config/plugins/xsm-probe",
+    "PLUGIN_DATA": "/private/tmp/claude-501/xp-agy/home/.gemini/antigravity-cli/plugin_data/xsm-probe"
+   },
+   "chain": [
+    {
+     "pid": 5189,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:30:37 2026"
+    },
+    {
+     "pid": 2801,
+     "comm": "agy",
+     "lstart": "Sun Dec 6 17:28:51 2026"
+    },
+    {
+     "pid": 2652,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:28:48 2026"
+    },
+    {
+     "pid": 2651,
+     "comm": "tmux",
+     "lstart": "Sun Dec 6 17:28:48 2026"
+    }
+   ],
+   "fds": [
+    7
+   ],
+   "initialize": {
+    "clientInfo": {
+     "name": "antigravity-client",
+     "version": "v1.0.0"
+    },
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {},
+      "url": {}
+     },
+     "roots": {
+      "listChanged": true
+     }
+    }
+   }
+  }
+ ],
+ "timeline": [
+  {
+   "t": 0.0,
+   "what": "mcp start",
+   "pid": 5189,
+   "parent": 2801
+  },
+  {
+   "t": 0.0,
+   "what": "mcp server/discover",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 0.002,
+   "what": "mcp initialize",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 0.002,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 0.002,
+   "what": "mcp tools/list",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 46.609,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 62.005,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 62.069,
+   "what": "hook SessionStart",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 62.134,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 65.857,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 65.926,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 99.223,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 99.294,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 109.45,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 109.538,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 133.384,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 133.65,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 141.033,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 141.139,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 179.993,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 180.056,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 184.21,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 184.285,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 216.205,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 216.299,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 219.082,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 219.162,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 248.066,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 248.125,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 262.701,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 262.786,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 262.872,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 266.443,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 266.596,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 266.702,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 270.151,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 270.294,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 270.384,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 282.328,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 282.471,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 293.119,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 293.229,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 362.287,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 362.413,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 371.207,
+   "what": "hook PostToolUse",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 371.285,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 371.36,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 835.125,
+   "what": "mcp tools/call",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 835.176,
+   "what": "hook PostToolUse",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 835.264,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 835.351,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 849.283,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 849.363,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 849.776,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 849.853,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 854.221,
+   "what": "hook PostToolUse",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 854.326,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 854.406,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 869.71,
+   "what": "mcp tools/call",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 869.771,
+   "what": "hook PostToolUse",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 869.869,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 869.953,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 876.523,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 876.621,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1184.381,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 1184.521,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1188.093,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1188.186,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1203.368,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 1203.436,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1207.58,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1207.666,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1222.386,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 1222.449,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1225.909,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1225.981,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1241.488,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 1241.614,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1265.032,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1265.112,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1327.936,
+   "what": "mcp start",
+   "pid": 32913,
+   "parent": 32824
+  },
+  {
+   "t": 1327.936,
+   "what": "mcp server/discover",
+   "file": "mcp-32913.jsonl"
+  },
+  {
+   "t": 1327.937,
+   "what": "mcp initialize",
+   "file": "mcp-32913.jsonl"
+  },
+  {
+   "t": 1327.937,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-32913.jsonl"
+  },
+  {
+   "t": 1327.938,
+   "what": "mcp tools/list",
+   "file": "mcp-32913.jsonl"
+  },
+  {
+   "t": 1328.033,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-32913.jsonl"
+  },
+  {
+   "t": 1328.099,
+   "what": "hook SessionStart",
+   "session": "e324a23d-c82c-4fb8-84fe-345f2667de87",
+   "parent": 32824
+  },
+  {
+   "t": 1328.229,
+   "what": "hook PreInvocation",
+   "session": "e324a23d-c82c-4fb8-84fe-345f2667de87",
+   "parent": 32824
+  },
+  {
+   "t": 1331.99,
+   "what": "hook PostInvocation",
+   "session": "e324a23d-c82c-4fb8-84fe-345f2667de87",
+   "parent": 32824
+  },
+  {
+   "t": 1332.097,
+   "what": "hook Stop",
+   "session": "e324a23d-c82c-4fb8-84fe-345f2667de87",
+   "parent": 32824
+  },
+  {
+   "t": 1332.328,
+   "what": "mcp eof",
+   "file": "mcp-32913.jsonl"
+  },
+  {
+   "t": 1348.148,
+   "what": "mcp start",
+   "pid": 33384,
+   "parent": 33307
+  },
+  {
+   "t": 1348.148,
+   "what": "mcp server/discover",
+   "file": "mcp-33384.jsonl"
+  },
+  {
+   "t": 1348.148,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-33384.jsonl"
+  },
+  {
+   "t": 1348.149,
+   "what": "mcp initialize",
+   "file": "mcp-33384.jsonl"
+  },
+  {
+   "t": 1348.149,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-33384.jsonl"
+  },
+  {
+   "t": 1348.149,
+   "what": "mcp tools/list",
+   "file": "mcp-33384.jsonl"
+  },
+  {
+   "t": 1348.164,
+   "what": "hook SessionStart",
+   "session": "607397b7-046b-4d6c-bb98-37c9c7140580",
+   "parent": 33307
+  },
+  {
+   "t": 1348.305,
+   "what": "hook PreInvocation",
+   "session": "607397b7-046b-4d6c-bb98-37c9c7140580",
+   "parent": 33307
+  },
+  {
+   "t": 1351.305,
+   "what": "mcp eof",
+   "file": "mcp-33384.jsonl"
+  },
+  {
+   "t": 1554.243,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 1554.326,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1559.868,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 1559.91,
+   "what": "hook PostToolUse",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1559.932,
+   "what": "hook SessionStart",
+   "session": "7f915337-8779-49a4-8e81-6ebcef0fe2f1",
+   "parent": 2801
+  },
+  {
+   "t": 1559.991,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1560.008,
+   "what": "hook PreInvocation",
+   "session": "7f915337-8779-49a4-8e81-6ebcef0fe2f1",
+   "parent": 2801
+  },
+  {
+   "t": 1560.07,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1563.709,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1563.795,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1565.203,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 1565.242,
+   "what": "hook PostToolUse",
+   "session": "7f915337-8779-49a4-8e81-6ebcef0fe2f1",
+   "parent": 2801
+  },
+  {
+   "t": 1565.264,
+   "what": "hook PreInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1565.316,
+   "what": "hook PostInvocation",
+   "session": "7f915337-8779-49a4-8e81-6ebcef0fe2f1",
+   "parent": 2801
+  },
+  {
+   "t": 1565.397,
+   "what": "hook PreInvocation",
+   "session": "7f915337-8779-49a4-8e81-6ebcef0fe2f1",
+   "parent": 2801
+  },
+  {
+   "t": 1568.688,
+   "what": "hook PostInvocation",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1568.773,
+   "what": "hook Stop",
+   "session": "b52d0328-9ae3-43f4-91e9-7d0e8ec640ad",
+   "parent": 2801
+  },
+  {
+   "t": 1569.893,
+   "what": "hook PostInvocation",
+   "session": "7f915337-8779-49a4-8e81-6ebcef0fe2f1",
+   "parent": 2801
+  },
+  {
+   "t": 1569.999,
+   "what": "hook Stop",
+   "session": "7f915337-8779-49a4-8e81-6ebcef0fe2f1",
+   "parent": 2801
+  },
+  {
+   "t": 1632.259,
+   "what": "mcp notifications/roots/list_changed",
+   "file": "mcp-5189.jsonl"
+  },
+  {
+   "t": 1632.331,
+   "what": "hook SessionStart",
+   "session": "f42356a3-d97e-4efd-8935-56ed62dcddd1",
+   "parent": 2801
+  },
+  {
+   "t": 1632.409,
+   "what": "hook PreInvocation",
+   "session": "f42356a3-d97e-4efd-8935-56ed62dcddd1",
+   "parent": 2801
+  },
+  {
+   "t": 1636.488,
+   "what": "hook PostInvocation",
+   "session": "f42356a3-d97e-4efd-8935-56ed62dcddd1",
+   "parent": 2801
+  },
+  {
+   "t": 1636.558,
+   "what": "hook Stop",
+   "session": "f42356a3-d97e-4efd-8935-56ed62dcddd1",
+   "parent": 2801
+  },
+  {
+   "t": 1781.132,
+   "what": "mcp eof",
+   "file": "mcp-5189.jsonl"
+  }
+ ]
+}

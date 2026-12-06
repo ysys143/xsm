@@ -1,0 +1,1268 @@
+{
+ "events": {
+  "PostToolUse": {
+   "count": 1,
+   "keys": [
+    "hook_event_name",
+    "prompt_id",
+    "session_id",
+    "tool_input",
+    "tool_name",
+    "tool_response",
+    "tool_use_id"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "PostToolUse",
+     "prompt_id": "11a9c4f6-f9cd-46ab-a49d-556399983160",
+     "session_id": "absorbing-clownfish",
+     "tool_input": {
+      "is_background": false,
+      "profile": "subagent_explore",
+      "task": "Reply with the single word \"pong\" and nothing else.",
+      "title": "Ping test"
+     },
+     "tool_name": "run_subagent",
+     "tool_response": {
+      "error": null,
+      "output": "Subagent agent_id=85f3f150 completed successfully:\n\npong",
+      "success": true
+     },
+     "tool_use_id": "run_subagent:0#8c248013a55946beb67529a181d475a8"
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 37475,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:55:50 2026"
+     },
+     {
+      "pid": 36403,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:19 2026"
+     },
+     {
+      "pid": 36402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:18 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ]
+   ]
+  },
+  "SessionEnd": {
+   "count": 4,
+   "keys": [
+    "hook_event_name",
+    "prompt_id",
+    "reason",
+    "session_id"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "SessionEnd",
+     "prompt_id": "11a9c4f6-f9cd-46ab-a49d-556399983160",
+     "reason": "clear",
+     "session_id": "absorbing-clownfish"
+    },
+    {
+     "hook_event_name": "SessionEnd",
+     "prompt_id": "863c83ff-25eb-41ca-a5b8-edeb3addb0af",
+     "reason": "prompt_input_exit",
+     "session_id": "fate-twin"
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 40376,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:58:24 2026"
+     },
+     {
+      "pid": 36403,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:19 2026"
+     },
+     {
+      "pid": 36402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:18 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 42427,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 18:00:19 2026"
+     },
+     {
+      "pid": 40402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:58:24 2026"
+     },
+     {
+      "pid": 36402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:18 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 42502,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 18:00:20 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     }
+    ],
+    [
+     {
+      "pid": 42582,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 18:00:24 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     }
+    ]
+   ]
+  },
+  "SessionStart": {
+   "count": 4,
+   "keys": [
+    "hook_event_name",
+    "session_id",
+    "source"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "SessionStart",
+     "session_id": "absorbing-clownfish",
+     "source": "startup"
+    },
+    {
+     "hook_event_name": "SessionStart",
+     "session_id": "fate-twin",
+     "source": "startup"
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 36472,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:55:19 2026"
+     },
+     {
+      "pid": 36403,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:19 2026"
+     },
+     {
+      "pid": 36402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:18 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 40462,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:58:25 2026"
+     },
+     {
+      "pid": 40402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:58:24 2026"
+     },
+     {
+      "pid": 36402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:18 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 41004,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:58:59 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     }
+    ],
+    [
+     {
+      "pid": 41315,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:59:22 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     }
+    ]
+   ]
+  },
+  "Stop": {
+   "count": 4,
+   "keys": [
+    "hook_event_name",
+    "last_assistant_message",
+    "prompt_id",
+    "session_id",
+    "stop_hook_active"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "Stop",
+     "last_assistant_message": "It said: `pong`",
+     "prompt_id": "11a9c4f6-f9cd-46ab-a49d-556399983160",
+     "session_id": "absorbing-clownfish",
+     "stop_hook_active": false
+    },
+    {
+     "hook_event_name": "Stop",
+     "last_assistant_message": "XSMPROBE-DBIG-32k",
+     "prompt_id": "863c83ff-25eb-41ca-a5b8-edeb3addb0af",
+     "session_id": "fate-twin",
+     "stop_hook_active": false
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 37492,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:55:52 2026"
+     },
+     {
+      "pid": 36403,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:19 2026"
+     },
+     {
+      "pid": 36402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:18 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 40550,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:58:32 2026"
+     },
+     {
+      "pid": 40402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:58:24 2026"
+     },
+     {
+      "pid": 36402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:18 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 41163,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:59:14 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     }
+    ],
+    [
+     {
+      "pid": 41410,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:59:30 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     }
+    ]
+   ]
+  },
+  "UserPromptSubmit": {
+   "count": 4,
+   "keys": [
+    "hook_event_name",
+    "prompt",
+    "prompt_id",
+    "session_id",
+    "source"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "UserPromptSubmit",
+     "prompt": "Use the run_subagent tool once (foreground) with the task: reply with the single word pong. Then tell me what it said.\n",
+     "prompt_id": "11a9c4f6-f9cd-46ab-a49d-556399983160",
+     "session_id": "absorbing-clownfish",
+     "source": "user"
+    },
+    {
+     "hook_event_name": "UserPromptSubmit",
+     "prompt": "What is the size probe code? Reply with only the code, or the word none.",
+     "prompt_id": "863c83ff-25eb-41ca-a5b8-edeb3addb0af",
+     "session_id": "fate-twin",
+     "source": "user"
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 37282,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:55:41 2026"
+     },
+     {
+      "pid": 36403,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:19 2026"
+     },
+     {
+      "pid": 36402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:18 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 40525,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:58:29 2026"
+     },
+     {
+      "pid": 40402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:58:24 2026"
+     },
+     {
+      "pid": 36402,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:55:18 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 41136,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:59:12 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     }
+    ],
+    [
+     {
+      "pid": 41395,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:59:28 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     }
+    ]
+   ]
+  }
+ },
+ "servers": [
+  {
+   "file": "mcp-36427.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "DEVIN_TRACEPARENT": "00-ff50e209526ee2de66aa09e26dd419f1-b7558c475f2d36df-01",
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 36427,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:55:19 2026"
+    },
+    {
+     "pid": 36403,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:55:19 2026"
+    },
+    {
+     "pid": 36402,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:55:18 2026"
+    },
+    {
+     "pid": 13429,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:37:16 2026"
+    },
+    {
+     "pid": 2651,
+     "comm": "tmux",
+     "lstart": "Sun Dec 6 17:28:48 2026"
+    }
+   ],
+   "fds": [
+    18
+   ],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  },
+  {
+   "file": "mcp-36428.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "DEVIN_TRACEPARENT": "00-ff50e209526ee2de66aa09e26dd419f1-b7558c475f2d36df-01",
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 36428,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:55:19 2026"
+    },
+    {
+     "pid": 36403,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:55:19 2026"
+    },
+    {
+     "pid": 36402,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:55:18 2026"
+    },
+    {
+     "pid": 13429,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:37:16 2026"
+    },
+    {
+     "pid": 2651,
+     "comm": "tmux",
+     "lstart": "Sun Dec 6 17:28:48 2026"
+    }
+   ],
+   "fds": [
+    18
+   ],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  },
+  {
+   "file": "mcp-40422.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 40422,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:58:24 2026"
+    },
+    {
+     "pid": 40402,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:58:24 2026"
+    },
+    {
+     "pid": 36402,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:55:18 2026"
+    },
+    {
+     "pid": 13429,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:37:16 2026"
+    },
+    {
+     "pid": 2651,
+     "comm": "tmux",
+     "lstart": "Sun Dec 6 17:28:48 2026"
+    }
+   ],
+   "fds": [
+    18
+   ],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  },
+  {
+   "file": "mcp-40423.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 40423,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:58:24 2026"
+    },
+    {
+     "pid": 40402,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:58:24 2026"
+    },
+    {
+     "pid": 36402,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:55:18 2026"
+    },
+    {
+     "pid": 13429,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:37:16 2026"
+    },
+    {
+     "pid": 2651,
+     "comm": "tmux",
+     "lstart": "Sun Dec 6 17:28:48 2026"
+    }
+   ],
+   "fds": [
+    18
+   ],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  },
+  {
+   "file": "mcp-40978.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "DEVIN_TRACEPARENT": "00-7c5988e580f740c32d298855aaa22d0c-95c0b2b17655754f-01",
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 40978,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:58:59 2026"
+    },
+    {
+     "pid": 25472,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    }
+   ],
+   "fds": [],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  },
+  {
+   "file": "mcp-40979.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "DEVIN_TRACEPARENT": "00-7c5988e580f740c32d298855aaa22d0c-95c0b2b17655754f-01",
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 40979,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:58:59 2026"
+    },
+    {
+     "pid": 25472,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    }
+   ],
+   "fds": [],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  },
+  {
+   "file": "mcp-41299.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 41299,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:59:22 2026"
+    },
+    {
+     "pid": 25472,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    }
+   ],
+   "fds": [],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  },
+  {
+   "file": "mcp-41300.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 41300,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:59:22 2026"
+    },
+    {
+     "pid": 25472,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    }
+   ],
+   "fds": [],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  }
+ ],
+ "timeline": [
+  {
+   "t": 0.0,
+   "what": "mcp start",
+   "pid": 36427,
+   "parent": 36403
+  },
+  {
+   "t": 0.0,
+   "what": "mcp start",
+   "pid": 36428,
+   "parent": 36403
+  },
+  {
+   "t": 0.0,
+   "what": "mcp server/discover",
+   "file": "mcp-36427.jsonl"
+  },
+  {
+   "t": 0.0,
+   "what": "mcp server/discover",
+   "file": "mcp-36428.jsonl"
+  },
+  {
+   "t": 0.001,
+   "what": "mcp initialize",
+   "file": "mcp-36428.jsonl"
+  },
+  {
+   "t": 0.001,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-36428.jsonl"
+  },
+  {
+   "t": 0.001,
+   "what": "mcp initialize",
+   "file": "mcp-36427.jsonl"
+  },
+  {
+   "t": 0.001,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-36427.jsonl"
+  },
+  {
+   "t": 0.625,
+   "what": "hook SessionStart",
+   "session": "absorbing-clownfish",
+   "parent": 36403
+  },
+  {
+   "t": 22.223,
+   "what": "hook UserPromptSubmit",
+   "session": "absorbing-clownfish",
+   "parent": 36403
+  },
+  {
+   "t": 32.012,
+   "what": "hook PostToolUse",
+   "session": "absorbing-clownfish",
+   "parent": 36403
+  },
+  {
+   "t": 33.229,
+   "what": "hook Stop",
+   "session": "absorbing-clownfish",
+   "parent": 36403
+  },
+  {
+   "t": 185.319,
+   "what": "hook SessionEnd",
+   "session": "absorbing-clownfish",
+   "parent": 36403
+  },
+  {
+   "t": 185.423,
+   "what": "mcp eof",
+   "file": "mcp-36427.jsonl"
+  },
+  {
+   "t": 185.43,
+   "what": "mcp eof",
+   "file": "mcp-36428.jsonl"
+  },
+  {
+   "t": 185.538,
+   "what": "mcp start",
+   "pid": 40422,
+   "parent": 40402
+  },
+  {
+   "t": 185.539,
+   "what": "mcp start",
+   "pid": 40423,
+   "parent": 40402
+  },
+  {
+   "t": 185.539,
+   "what": "mcp server/discover",
+   "file": "mcp-40422.jsonl"
+  },
+  {
+   "t": 185.539,
+   "what": "mcp server/discover",
+   "file": "mcp-40423.jsonl"
+  },
+  {
+   "t": 185.539,
+   "what": "mcp initialize",
+   "file": "mcp-40422.jsonl"
+  },
+  {
+   "t": 185.539,
+   "what": "mcp initialize",
+   "file": "mcp-40423.jsonl"
+  },
+  {
+   "t": 185.539,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-40422.jsonl"
+  },
+  {
+   "t": 185.539,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-40423.jsonl"
+  },
+  {
+   "t": 186.526,
+   "what": "hook SessionStart",
+   "session": "fate-twin",
+   "parent": 40402
+  },
+  {
+   "t": 190.378,
+   "what": "hook UserPromptSubmit",
+   "session": "fate-twin",
+   "parent": 40402
+  },
+  {
+   "t": 193.145,
+   "what": "hook Stop",
+   "session": "fate-twin",
+   "parent": 40402
+  },
+  {
+   "t": 220.041,
+   "what": "mcp start",
+   "pid": 40979,
+   "parent": 25472
+  },
+  {
+   "t": 220.041,
+   "what": "mcp server/discover",
+   "file": "mcp-40979.jsonl"
+  },
+  {
+   "t": 220.046,
+   "what": "mcp start",
+   "pid": 40978,
+   "parent": 25472
+  },
+  {
+   "t": 220.046,
+   "what": "mcp server/discover",
+   "file": "mcp-40978.jsonl"
+  },
+  {
+   "t": 220.046,
+   "what": "mcp initialize",
+   "file": "mcp-40979.jsonl"
+  },
+  {
+   "t": 220.049,
+   "what": "mcp initialize",
+   "file": "mcp-40978.jsonl"
+  },
+  {
+   "t": 220.05,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-40979.jsonl"
+  },
+  {
+   "t": 220.05,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-40978.jsonl"
+  },
+  {
+   "t": 220.413,
+   "what": "hook SessionStart",
+   "session": "probable-wheel",
+   "parent": 25472
+  },
+  {
+   "t": 233.158,
+   "what": "hook UserPromptSubmit",
+   "session": "probable-wheel",
+   "parent": 25472
+  },
+  {
+   "t": 235.202,
+   "what": "hook Stop",
+   "session": "probable-wheel",
+   "parent": 25472
+  },
+  {
+   "t": 243.134,
+   "what": "mcp start",
+   "pid": 41300,
+   "parent": 25472
+  },
+  {
+   "t": 243.134,
+   "what": "mcp start",
+   "pid": 41299,
+   "parent": 25472
+  },
+  {
+   "t": 243.134,
+   "what": "mcp server/discover",
+   "file": "mcp-41300.jsonl"
+  },
+  {
+   "t": 243.134,
+   "what": "mcp server/discover",
+   "file": "mcp-41299.jsonl"
+  },
+  {
+   "t": 243.134,
+   "what": "mcp initialize",
+   "file": "mcp-41299.jsonl"
+  },
+  {
+   "t": 243.134,
+   "what": "mcp initialize",
+   "file": "mcp-41300.jsonl"
+  },
+  {
+   "t": 243.134,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-41299.jsonl"
+  },
+  {
+   "t": 243.134,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-41300.jsonl"
+  },
+  {
+   "t": 243.519,
+   "what": "hook SessionStart",
+   "session": "wealthy-sunstone",
+   "parent": 25472
+  },
+  {
+   "t": 249.13,
+   "what": "hook UserPromptSubmit",
+   "session": "wealthy-sunstone",
+   "parent": 25472
+  },
+  {
+   "t": 251.333,
+   "what": "hook Stop",
+   "session": "wealthy-sunstone",
+   "parent": 25472
+  },
+  {
+   "t": 300.175,
+   "what": "hook SessionEnd",
+   "session": "fate-twin",
+   "parent": 40402
+  },
+  {
+   "t": 300.262,
+   "what": "mcp eof",
+   "file": "mcp-40423.jsonl"
+  },
+  {
+   "t": 300.263,
+   "what": "mcp eof",
+   "file": "mcp-40422.jsonl"
+  },
+  {
+   "t": 301.177,
+   "what": "hook SessionEnd",
+   "session": "wealthy-sunstone",
+   "parent": 25472
+  },
+  {
+   "t": 301.227,
+   "what": "mcp eof",
+   "file": "mcp-41300.jsonl"
+  },
+  {
+   "t": 301.227,
+   "what": "mcp eof",
+   "file": "mcp-41299.jsonl"
+  },
+  {
+   "t": 305.255,
+   "what": "hook SessionEnd",
+   "session": "probable-wheel",
+   "parent": 25472
+  },
+  {
+   "t": 305.306,
+   "what": "mcp eof",
+   "file": "mcp-40978.jsonl"
+  },
+  {
+   "t": 305.306,
+   "what": "mcp eof",
+   "file": "mcp-40979.jsonl"
+  }
+ ]
+}

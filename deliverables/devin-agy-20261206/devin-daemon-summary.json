@@ -1,0 +1,1658 @@
+{
+ "events": {
+  "PostToolUse": {
+   "count": 2,
+   "keys": [
+    "hook_event_name",
+    "prompt_id",
+    "session_id",
+    "tool_input",
+    "tool_name",
+    "tool_response",
+    "tool_use_id"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "PostToolUse",
+     "prompt_id": "6fb91ba2-e553-4107-8b28-474c5958d4d1",
+     "session_id": "curious-shawl",
+     "tool_input": {
+      "server_name": "xsm-probe"
+     },
+     "tool_name": "mcp_list_tools",
+     "tool_response": {
+      "error": null,
+      "output": "[\n  {\n    \"server_name\": \"xsm-probe\",\n    \"tools\": [\n      {\n        \"name\": \"probe_echo\",\n        \"description\": \"Returns the text it was given.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"text\": {\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\n            \"text\"\n          ]\n        }\n      },\n      {\n        \"name\": \"probe_slow\",\n        \"description\": \"Waits the given seconds, then returns.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"seconds\": {\n              \"type\": \"number\"\n            }\n          },\n          \"required\": [\n            \"seconds\"\n          ]\n        }\n      },\n      {\n        \"name\": \"probe_elicit\",\n        \"description\": \"Asks the person a question through the client.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"text\": {\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\n            \"text\"\n          ]\n        }\n      }\n    ],\n    \"resources\": []\n  }\n]",
+      "success": true
+     },
+     "tool_use_id": "mcp_list_tools:0#e80254b06424422bbc1b1f1ac84d13e6"
+    },
+    {
+     "hook_event_name": "PostToolUse",
+     "prompt_id": "6fb91ba2-e553-4107-8b28-474c5958d4d1",
+     "session_id": "curious-shawl",
+     "tool_input": {
+      "text": "again"
+     },
+     "tool_name": "mcp__xsm-probe__probe_echo",
+     "tool_response": {
+      "error": null,
+      "output": "echo: again",
+      "success": true
+     },
+     "tool_use_id": "mcp_call_tool:1#de1e7dbf4b7542f9ac51506259ae9c20"
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 28942,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:48:30 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 29049,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:48:38 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ]
+   ]
+  },
+  "SessionEnd": {
+   "count": 4,
+   "keys": [
+    "hook_event_name",
+    "prompt_id",
+    "reason",
+    "session_id"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "SessionEnd",
+     "prompt_id": "7c6d0768-7592-4f38-95ea-699c7cbf2490",
+     "reason": "other",
+     "session_id": "melted-fahrenheit"
+    },
+    {
+     "hook_event_name": "SessionEnd",
+     "prompt_id": "6dcd6afe-b6f2-40e6-9869-851bd7b560bd",
+     "reason": "other",
+     "session_id": "sideways-brake"
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 32434,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:24 2026"
+     },
+     {
+      "pid": 32301,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 32293,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 32288,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 33724,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:13 2026"
+     },
+     {
+      "pid": 33605,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:53:08 2026"
+     },
+     {
+      "pid": 33604,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:08 2026"
+     },
+     {
+      "pid": 33297,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:53:00 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 35853,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:55:01 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 35911,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:55:02 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     }
+    ]
+   ]
+  },
+  "SessionStart": {
+   "count": 4,
+   "keys": [
+    "hook_event_name",
+    "session_id",
+    "source"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "SessionStart",
+     "session_id": "deserted-motorcycle",
+     "source": "startup"
+    },
+    {
+     "hook_event_name": "SessionStart",
+     "session_id": "curious-shawl",
+     "source": "startup"
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 25534,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:45:57 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 25767,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:46:06 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 32337,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:22 2026"
+     },
+     {
+      "pid": 32301,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 32293,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 32288,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 33624,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:09 2026"
+     },
+     {
+      "pid": 33605,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:53:08 2026"
+     },
+     {
+      "pid": 33604,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:08 2026"
+     },
+     {
+      "pid": 33297,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:53:00 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ]
+   ]
+  },
+  "Stop": {
+   "count": 10,
+   "keys": [
+    "hook_event_name",
+    "last_assistant_message",
+    "prompt_id",
+    "session_id",
+    "stop_hook_active"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "Stop",
+     "last_assistant_message": "ok",
+     "prompt_id": "a7f0ccb2-6786-4203-9a62-284f71c63cf5",
+     "session_id": "curious-shawl",
+     "stop_hook_active": false
+    },
+    {
+     "hook_event_name": "Stop",
+     "last_assistant_message": "ok",
+     "prompt_id": "1048b1c2-9c5b-4306-a767-0399ee0364d7",
+     "session_id": "curious-shawl",
+     "stop_hook_active": false
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 26541,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:46:50 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 26701,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:46:59 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 26975,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:47:09 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 27562,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:47:32 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 28653,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:48:12 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 29085,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:48:38 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 29561,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:49:12 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 29747,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:49:33 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 30150,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:50:05 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 32415,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:24 2026"
+     },
+     {
+      "pid": 32301,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 32293,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 32288,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ]
+   ]
+  },
+  "UserPromptSubmit": {
+   "count": 11,
+   "keys": [
+    "hook_event_name",
+    "prompt",
+    "prompt_id",
+    "session_id",
+    "source"
+   ],
+   "env": [
+    "CLAUDE_PROJECT_DIR",
+    "DEVIN_PROJECT_DIR",
+    "DEVIN_TRACEPARENT",
+    "HOME",
+    "LANG",
+    "PATH",
+    "PWD",
+    "SHELL",
+    "TERM",
+    "TMPDIR",
+    "TMUX",
+    "TMUX_PANE",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XSM_HOME"
+   ],
+   "samples": [
+    {
+     "hook_event_name": "UserPromptSubmit",
+     "prompt": "Reply with the single word: ok",
+     "prompt_id": "a7f0ccb2-6786-4203-9a62-284f71c63cf5",
+     "session_id": "curious-shawl",
+     "source": "user"
+    },
+    {
+     "hook_event_name": "UserPromptSubmit",
+     "prompt": "Reply with the single word: ok",
+     "prompt_id": "1048b1c2-9c5b-4306-a767-0399ee0364d7",
+     "session_id": "curious-shawl",
+     "source": "user"
+    }
+   ],
+   "chains": [
+    [
+     {
+      "pid": 26490,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:46:48 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 26658,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:46:58 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 26945,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:47:08 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 27528,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:47:30 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 28635,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:48:11 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 28901,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:48:28 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 29528,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:49:11 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 29723,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:49:32 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 29995,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:49:53 2026"
+     },
+     {
+      "pid": 25472,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 25469,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:45:56 2026"
+     },
+     {
+      "pid": 13429,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:37:16 2026"
+     },
+     {
+      "pid": 2651,
+      "comm": "tmux",
+      "lstart": "Sun Dec 6 17:28:48 2026"
+     }
+    ],
+    [
+     {
+      "pid": 32380,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:22 2026"
+     },
+     {
+      "pid": 32301,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 32293,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 32288,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:52:20 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ],
+    [
+     {
+      "pid": 33649,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:09 2026"
+     },
+     {
+      "pid": 33605,
+      "comm": "devin",
+      "lstart": "Sun Dec 6 17:53:08 2026"
+     },
+     {
+      "pid": 33604,
+      "comm": "Python",
+      "lstart": "Sun Dec 6 17:53:08 2026"
+     },
+     {
+      "pid": 33297,
+      "comm": "zsh",
+      "lstart": "Sun Dec 6 17:53:00 2026"
+     },
+     {
+      "pid": 64387,
+      "comm": "claude",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64383,
+      "comm": "sh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64341,
+      "comm": "zsh",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 64338,
+      "comm": "login",
+      "lstart": "Thu Nov 26 21:26:00 2026"
+     },
+     {
+      "pid": 11377,
+      "comm": "Orca Agents",
+      "lstart": "Tue Nov 24 13:27:34 2026"
+     }
+    ]
+   ]
+  }
+ },
+ "servers": [
+  {
+   "file": "mcp-25506.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "DEVIN_TRACEPARENT": "00-bf9142675d0591b55cf9dbb4268490ba-da1ca72bb51e74c4-01",
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 25506,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    },
+    {
+     "pid": 25472,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    },
+    {
+     "pid": 25469,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    },
+    {
+     "pid": 13429,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:37:16 2026"
+    },
+    {
+     "pid": 2651,
+     "comm": "tmux",
+     "lstart": "Sun Dec 6 17:28:48 2026"
+    }
+   ],
+   "fds": [],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  },
+  {
+   "file": "mcp-25745.jsonl",
+   "calls": [
+    {
+     "_meta": {
+      "progressToken": 1
+     },
+     "name": "probe_echo",
+     "arguments": {
+      "text": "again"
+     }
+    }
+   ],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "DEVIN_TRACEPARENT": "00-98ef48b36cf57894bbc2e2fd7ad9b671-e75a755f26bf8f76-01",
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 25745,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:46:06 2026"
+    },
+    {
+     "pid": 25472,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    },
+    {
+     "pid": 25469,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    },
+    {
+     "pid": 13429,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:37:16 2026"
+    },
+    {
+     "pid": 2651,
+     "comm": "tmux",
+     "lstart": "Sun Dec 6 17:28:48 2026"
+    }
+   ],
+   "fds": [],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  },
+  {
+   "file": "mcp-28274.jsonl",
+   "calls": [],
+   "eof": true,
+   "cwd": "/private/tmp/claude-501/xp-devin/work",
+   "env": {
+    "DEVIN_TRACEPARENT": "00-3aad105aef11f583e160f6b280f049c2-ce14d65aab8278cf-01",
+    "HOME": "/private/tmp/claude-501/xp-devin/home",
+    "PWD": "/private/tmp/claude-501/xp-devin/work",
+    "XDG_CACHE_HOME": "/private/tmp/claude-501/xp-devin/cache",
+    "XDG_CONFIG_HOME": "/private/tmp/claude-501/xp-devin/config",
+    "XDG_DATA_HOME": "/private/tmp/claude-501/xp-devin/data",
+    "XSM_HOME": "/private/tmp/claude-501/xp-devin/xsm"
+   },
+   "chain": [
+    {
+     "pid": 28274,
+     "comm": "Python",
+     "lstart": "Sun Dec 6 17:47:52 2026"
+    },
+    {
+     "pid": 25472,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    },
+    {
+     "pid": 25469,
+     "comm": "devin",
+     "lstart": "Sun Dec 6 17:45:56 2026"
+    },
+    {
+     "pid": 13429,
+     "comm": "zsh",
+     "lstart": "Sun Dec 6 17:37:16 2026"
+    },
+    {
+     "pid": 2651,
+     "comm": "tmux",
+     "lstart": "Sun Dec 6 17:28:48 2026"
+    }
+   ],
+   "fds": [],
+   "initialize": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "elicitation": {
+      "form": {}
+     }
+    },
+    "clientInfo": {
+     "name": "rmcp",
+     "version": "3.2.0"
+    }
+   }
+  }
+ ],
+ "timeline": [
+  {
+   "t": 0.0,
+   "what": "mcp start",
+   "pid": 25506,
+   "parent": 25472
+  },
+  {
+   "t": 0.0,
+   "what": "mcp server/discover",
+   "file": "mcp-25506.jsonl"
+  },
+  {
+   "t": 0.002,
+   "what": "mcp initialize",
+   "file": "mcp-25506.jsonl"
+  },
+  {
+   "t": 0.002,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-25506.jsonl"
+  },
+  {
+   "t": 0.594,
+   "what": "hook SessionStart",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 9.834,
+   "what": "mcp start",
+   "pid": 25745,
+   "parent": 25472
+  },
+  {
+   "t": 9.834,
+   "what": "mcp server/discover",
+   "file": "mcp-25745.jsonl"
+  },
+  {
+   "t": 9.835,
+   "what": "mcp initialize",
+   "file": "mcp-25745.jsonl"
+  },
+  {
+   "t": 9.835,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-25745.jsonl"
+  },
+  {
+   "t": 10.164,
+   "what": "hook SessionStart",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 51.556,
+   "what": "hook UserPromptSubmit",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 53.422,
+   "what": "hook Stop",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 61.591,
+   "what": "hook UserPromptSubmit",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 62.923,
+   "what": "hook Stop",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 71.811,
+   "what": "hook UserPromptSubmit",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 73.365,
+   "what": "hook Stop",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 93.36,
+   "what": "hook UserPromptSubmit",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 95.405,
+   "what": "hook Stop",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 115.669,
+   "what": "mcp start",
+   "pid": 28274,
+   "parent": 25472
+  },
+  {
+   "t": 115.669,
+   "what": "mcp server/discover",
+   "file": "mcp-28274.jsonl"
+  },
+  {
+   "t": 115.669,
+   "what": "mcp initialize",
+   "file": "mcp-28274.jsonl"
+  },
+  {
+   "t": 115.669,
+   "what": "mcp notifications/initialized",
+   "file": "mcp-28274.jsonl"
+  },
+  {
+   "t": 135.095,
+   "what": "hook UserPromptSubmit",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 136.042,
+   "what": "hook Stop",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 152.281,
+   "what": "hook UserPromptSubmit",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 154.02,
+   "what": "mcp tools/list",
+   "file": "mcp-25745.jsonl"
+  },
+  {
+   "t": 154.077,
+   "what": "hook PostToolUse",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 161.231,
+   "what": "mcp tools/call",
+   "file": "mcp-25745.jsonl"
+  },
+  {
+   "t": 161.285,
+   "what": "hook PostToolUse",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 162.07,
+   "what": "hook Stop",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 194.292,
+   "what": "hook UserPromptSubmit",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 195.603,
+   "what": "hook Stop",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 215.374,
+   "what": "hook UserPromptSubmit",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 216.612,
+   "what": "hook Stop",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 236.511,
+   "what": "hook UserPromptSubmit",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 248.738,
+   "what": "hook Stop",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 385.63,
+   "what": "hook SessionStart",
+   "session": "melted-fahrenheit",
+   "parent": 32301
+  },
+  {
+   "t": 385.766,
+   "what": "hook UserPromptSubmit",
+   "session": "melted-fahrenheit",
+   "parent": 32301
+  },
+  {
+   "t": 387.706,
+   "what": "hook Stop",
+   "session": "melted-fahrenheit",
+   "parent": 32301
+  },
+  {
+   "t": 387.838,
+   "what": "hook SessionEnd",
+   "session": "melted-fahrenheit",
+   "parent": 32301
+  },
+  {
+   "t": 433.094,
+   "what": "hook SessionStart",
+   "session": "sideways-brake",
+   "parent": 33605
+  },
+  {
+   "t": 433.201,
+   "what": "hook UserPromptSubmit",
+   "session": "sideways-brake",
+   "parent": 33605
+  },
+  {
+   "t": 436.265,
+   "what": "hook SessionEnd",
+   "session": "sideways-brake",
+   "parent": 33605
+  },
+  {
+   "t": 544.846,
+   "what": "hook SessionEnd",
+   "session": "deserted-motorcycle",
+   "parent": 25472
+  },
+  {
+   "t": 545.002,
+   "what": "mcp eof",
+   "file": "mcp-25506.jsonl"
+  },
+  {
+   "t": 545.855,
+   "what": "hook SessionEnd",
+   "session": "curious-shawl",
+   "parent": 25472
+  },
+  {
+   "t": 545.898,
+   "what": "mcp eof",
+   "file": "mcp-25745.jsonl"
+  },
+  {
+   "t": 545.902,
+   "what": "mcp eof",
+   "file": "mcp-28274.jsonl"
+  }
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "devin_prompt": {
+  "command": [
+   "acp",
+   "--process-model=in-process"
+  ],
+  "agentCapabilities": [
+   "_meta",
+   "auth",
+   "loadSession",
+   "mcpCapabilities",
+   "promptCapabilities",
+   "sessionCapabilities"
+  ],
+  "sessionId": "melted-fahrenheit",
+  "session_new_at_seconds": 1.756,
+  "prompt_result": {
+   "stopReason": "end_turn",
+   "usage": {
+    "totalTokens": 11385,
+    "inputTokens": 11347,
+    "outputTokens": 38
+   },
+   "_meta": {
+    "cognition.ai/userMessageId": "0d0fd826-1b5a-4dac-8ad1-9ac2221e7e58"
+   }
+  },
+  "exit": 0,
+  "notifications": {
+   "_cognition.ai/mcp/serversChanged:": 4,
+   "_cognition.ai/output:": 3,
+   "session/update:config_option_update": 1,
+   "session/update:current_mode_update": 1,
+   "session/update:available_commands_update": 1,
+   "session/update:session_info_update": 2,
+   "session/update:agent_thought_chunk": 1,
+   "session/update:agent_message_chunk": 1,
+   "_cognition.ai/thinking_complete:": 1,
+   "session/update:usage_update": 2,
+   "_cognition.ai/turn_stats:": 1,
+   "_cognition.ai/agent_stopped:": 1
+  }
+ },
+ "devin_cancel": {
+  "command": [
+   "acp",
+   "--process-model=in-process"
+  ],
+  "agentCapabilities": [
+   "_meta",
+   "auth",
+   "loadSession",
+   "mcpCapabilities",
+   "promptCapabilities",
+   "sessionCapabilities"
+  ],
+  "sessionId": "sideways-brake",
+  "session_new_at_seconds": 0.957,
+  "prompt_result": {
+   "stopReason": "cancelled",
+   "usage": {
+    "totalTokens": 0,
+    "inputTokens": 0,
+    "outputTokens": 0
+   },
+   "_meta": {
+    "cognition.ai/userMessageId": "18017418-b975-4af9-90e3-d672fbef654f"
+   }
+  },
+  "exit": 0,
+  "notifications": {
+   "_cognition.ai/mcp/serversChanged:": 2,
+   "session/update:config_option_update": 1,
+   "session/update:current_mode_update": 1,
+   "session/update:available_commands_update": 1,
+   "session/update:session_info_update": 2,
+   "session/update:agent_thought_chunk": 1,
+   "session/update:agent_message_chunk": 52,
+   "_cognition.ai/thinking_complete:": 1,
+   "_cognition.ai/turn_stats:": 1,
+   "_cognition.ai/agent_stopped:": 1
+  }
+ },
+ "agy_prompt": {
+  "command": [
+   "/Users/jaesolshin/.local/bin/agy",
+   "acp"
+  ],
+  "agentCapabilities": [
+   "_meta",
+   "auth",
+   "loadSession",
+   "load_session",
+   "promptCapabilities",
+   "sessionCapabilities",
+   "session_capabilities"
+  ],
+  "sessionId": "e324a23d-c82c-4fb8-84fe-345f2667de87",
+  "session_new_at_seconds": 4.031,
+  "prompt_result": {
+   "stopReason": "end_turn",
+   "usage": {
+    "inputTokens": 10085,
+    "outputTokens": 23,
+    "cachedReadTokens": 0,
+    "cachedWriteTokens": 0,
+    "thoughtTokens": 21,
+    "totalTokens": 10108
+   }
+  },
+  "exit": 0,
+  "notifications": {
+   "session/update:available_commands_update": 1,
+   "session/update:usage_update": 2,
+   "session/update:session_info_update": 1,
+   "session/update:agent_message_chunk": 1
+  }
+ },
+ "agy_cancel": {
+  "command": [
+   "/Users/jaesolshin/.local/bin/agy",
+   "acp"
+  ],
+  "agentCapabilities": [
+   "_meta",
+   "auth",
+   "loadSession",
+   "load_session",
+   "promptCapabilities",
+   "sessionCapabilities",
+   "session_capabilities"
+  ],
+  "sessionId": "607397b7-046b-4d6c-bb98-37c9c7140580",
+  "session_new_at_seconds": 5.207,
+  "prompt_result": {
+   "stopReason": "cancelled"
+  },
+  "exit": 0,
+  "notifications": {
+   "session/update:available_commands_update": 1,
+   "session/update:usage_update": 1,
+   "session/update:session_info_update": 1
+  }
+ }
+}

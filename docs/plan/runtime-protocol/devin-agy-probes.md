@@ -157,4 +157,52 @@
 
 ## 결과
 
-(실측 뒤에 채운다.)
+2026-12-06, macOS. 원자료 요약은 `deliverables/devin-agy-20261206/`에 있다(`probes.json`이 항목별
+결과, `*-summary.json`이 계측기 요약, `acp-summary.json`이 ACP 실측). 일회용 프로필은 agy가
+Google OAuth, Devin이 `devin auth login`으로 로그인했다. 격리된 `XSM_HOME`에는 아무것도 쓰이지 않았다.
+
+| # | 분기 | 본 것 |
+|---|---|---|
+| P0-1 | **D-B** | Devin `in-process`: TUI가 `devin acp` 자식을 띄우고 훅·MCP 자식이 그 아래다. `daemon`: `devin daemon run` 하나가 모든 세션의 훅·MCP 자식을 품는다. 두 모델 모두 MCP 자식은 세션마다 따로 뜬다. `DEVIN_TRACEPARENT`가 한 세션의 MCP 자식과 모든 훅에서 같고 세션끼리 다르다(동시 세션 2개, 4턴). `/clear`로 생긴 세션에는 이 변수가 훅과 MCP 자식 모두에 없다. MCP `tools/call`의 `_meta`에는 `progressToken`만 있다. |
+| P0-2 | **D-A** | agy: 훅과 MCP 자식이 `agy` CLI 프로세스의 자식이다. MCP 자식은 프로세스당 하나이고 대화가 생기기 전에 뜬다. 훅에는 `ANTIGRAVITY_CONVERSATION_ID`가 있고 MCP 자식에는 없다. MCP 자식의 cwd는 플러그인 폴더다. |
+| P0-3 | — | Devin SessionStart는 TUI 시작 때 뜨고 `session_id`·`source`만 준다. cwd는 환경변수 `DEVIN_PROJECT_DIR`에 있다. agy SessionStart는 대화의 첫 프롬프트 때 뜨고 `conversationId`·`rootConversationId`·`cwd`·`transcriptPath`를 준다(문서와 달리 cwd가 있다). 두 CLI 모두 MCP `initialize`가 SessionStart보다 먼저다. |
+| P0-4 | **E-A** (둘 다) | Devin: UserPromptSubmit·PostToolUse의 `additionalContext`가 모델에 닿고(PostToolUse는 같은 턴 안에서), `sessions.db`의 `message_nodes`에 `role: system`, `telemetry.source: hooks`로 바로 남는다. Devin이 DB를 연 상태에서 `mode=ro` 조회는 `db`·`-shm`·`-wal`의 수정 시각을 바꾸지 않았다. TUI에는 보이지 않는다. agy: PreInvocation의 `userMessage`가 모델에 닿고 TUI에 보이며 transcript에 `SYSTEM_SDK`/`USER_INPUT`으로 남는다. 평문 `systemMessage`도 닿고 훅 뒤 6ms에 transcript에 남지만 TUI에 보이지 않는다. PostInvocation 주입은 남기만 하고 그 턴에서 답하지 않는다. 32KB 주입은 둘 다 닿았다. |
+| P0-5 | 유지 (둘 다) | Devin: Stop `block`이 사유와 함께 루프를 다시 열고, 이어지는 Stop의 `stop_hook_active`가 참이다. agy: Stop `continue`가 사유를 시스템 메시지로 넣고 루프를 다시 연다. `continuationActive`는 문서와 달리 계속 거짓이고 `executionNum`이 올라간다. 두 CLI 모두 사용자가 Esc로 끊으면 Stop 훅이 뜨지 않는다. |
+| P0-6 | **W-C** / 미지원 | agy: 다른 셸의 `agy agentapi send-message`는 `ANTIGRAVITY_LS_ADDRESS is not set`으로 실패한다. 이 변수는 훅과 MCP 자식에 주어지지 않는다. Devin: 세션에 입력을 넣는 명령이 없다. |
+| P0-7 | **Q-B** (둘 다) | 둘 다 `elicitation`을 광고하지만 `elicitation/create`는 화면에 아무것도 보이지 않고 즉시 Devin `decline`, agy `cancel`을 돌려준다. 둘 다 MCP 도구 호출마다 승인을 묻는다. agy의 프롬프트는 150초 뒤에도 기다리고 있었다. 둘 다 영구 허용 선택지가 있다. |
+| P0-8 | 서버 키 `xsm` | Devin: `<config>/mcp_config.json`의 `xsm`이 `~/.claude.json`에서 가져온 `xsm`을 대체한다(가져온 쪽은 뜨지 않는다). `~/.claude.json`의 훅은 Devin에서 실제로 돈다. 사용자 수준 `hooks.v1.json`은 읽히지 않는다. 도구 이름은 `mcp__<server>__<tool>`. agy: `<config>/plugins/` 아래 손으로 둔 폴더가 `plugin.json`의 `name`만으로 읽힌다. 도구 이름은 `<plugin>_<server>/<tool>`. |
+| P0-9 | 출력 없이 exit 0 | Devin: exit 1과 타임아웃은 화면에 `Hook failed`를 보이고 턴을 진행한다(타임아웃은 그만큼 늦는다). 깨진 stdout은 무시된다. agy: exit 1·exit 2·깨진 stdout·빈 stdout·타임아웃 모두 턴을 진행한다. |
+| P0-10 | 아래 | Devin: `/exit`은 두 모델 모두 SessionEnd를 낸다. `in-process`의 `/clear`는 SessionEnd(`clear`) 뒤 새 `devin acp`와 새 MCP 자식을 띄운다. 데몬에서는 클라이언트를 `kill -9` 해도 훅이 없고 세션이 남으며, 다시 연 세션의 훅과 도구 호출은 원래 MCP 자식으로 간다. 데몬의 `/clear`는 옛 세션의 SessionEnd를 내지 않는다. agy: `/clear`는 같은 프로세스·같은 MCP 자식에서 새 `conversationId`를 만들고 다음 프롬프트에 SessionStart가 뜬다. 종료 이벤트는 없고 종료 때 MCP 자식이 EOF를 받는다. |
+| P0-11 | 자식 미참여 | Devin 서브에이전트는 자기 훅도 MCP 자식도 없다. agy 서브에이전트는 자기 `conversationId`로 훅이 뜨고 `rootConversationId`가 루트를 가리킨다. 직접 부모는 주어지지 않는다. |
+| P0-12 | — | Devin의 자격 증명·세션 DB·잠금·신뢰 기록은 일회용 `XDG_DATA_HOME`에, agy의 상태는 일회용 `HOME`에 생겼다. 실제 Devin 설정·자격 증명·세션 DB는 바뀌지 않았다. 실제 `sessions.db-shm`의 수정 시각은 실측과 무관하게 1분쯤마다 바뀐다. |
+| P0-13 | **ACP 프런트엔드** | 두 CLI의 `acp` 모드 모두 `session/new`가 프롬프트 전에 세션 ID를 돌려주고, 그때 준 MCP 서버를 띄우고, 훅이 같은 ID로 뜬다. `session/cancel`은 `stopReason: cancelled`로 끝난다. |
+| P0-14 | 링크 안 함 | 셸 `xsm`의 호출자는 Claude·Codex 조상으로만 풀린다(`xsm/registry.py`). 둘째 조건이 성립할 수 없어 실측하지 않았다. |
+
+### 설계에 주는 결론
+
+- **Devin 짝짓기.** 훅과 브리지는 (부모 pid, `DEVIN_TRACEPARENT`)로 짝짓는다. 둘 다 이 변수가 없을
+  때는 그 부모 아래 아직 짝이 없는 브리지 묶음이 정확히 하나일 때만 짝짓는다. 둘 이상이면 짝짓지
+  않는다. 이 변수는 문서에 없는 원격 측정용 값이다. 문서에 적는다.
+- **agy 짝짓기.** 부모 pid와 시작 시각으로 짝짓는다. 루트 대화(`conversationId ==
+  rootConversationId`)만 참여자다. 다른 루트 ID의 SessionStart가 오면 앞의 참여를 닫고 새로 연다.
+- **전달.** Devin은 UserPromptSubmit·PostToolUse의 `additionalContext`, agy는 PreInvocation의
+  `userMessage`다. agy의 PostInvocation은 전달에 쓰지 않는다. 증거는 Devin `sessions.db`의
+  `role: system`·`source: hooks` 행, agy `transcriptPath`의 nonce다.
+- **Stop 수신.** 둘 다 쓴다. Devin은 `stop_hook_active`가 거짓일 때, agy는 `executionNum == 0`이고
+  `terminationReason == "NO_TOOL_CALL"`이고 `fullyIdle`일 때만이다. agy는 Stop에서 짧은 사유만 주고
+  이어지는 PreInvocation에서 원문을 전달한다.
+- **미지원으로 적는 것.** 유휴 세션 깨우기(둘 다), 사용자 질문 표시(둘 다), 서브에이전트의 독립 참여.
+- **도구 승인.** 승인 프롬프트가 claim 임대 120초를 넘겨 기다리므로 설치기에 `--allow-tools`를 둔다.
+- **Devin 설치.** MCP 서버 키는 `xsm`, 훅은 `config.json`의 항목 단위 소유다.
+- **워커.** 두 런타임 모두 ACP 프런트엔드로 만든다. Devin은 `--process-model=in-process`를 붙인다.
+  `--process-model daemon`처럼 띄어 쓰면 `daemon` 하위 명령으로 읽히므로 `=`를 쓴다.
+
+### 하지 않은 것
+
+- exit 127(명령 없음) 훅은 돌리지 않았다. exit 1·2와 같은 경로로 보았다.
+- 크기 사다리는 32KB 한 점만 쟀다.
+- "2초 안" 기준은 agy `systemMessage`만 시간을 쟀다(6ms). agy `userMessage`와 Devin은 저장 시각이
+  훅 시각과 같은 초라는 것만 확인했다.
+- 빈 수신함일 때의 훅 지연은 재지 않았다. 구현한 런처로 잰다.
+- Devin 데몬에 ACP 클라이언트로 붙어 세션에 프롬프트를 넣는 경로는 시도하지 않았다.
+- P0-14는 실측하지 않았다.
