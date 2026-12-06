@@ -40,8 +40,9 @@ class ProtocolGateTest(unittest.TestCase):
         commands = [command for phase, _, _ in calls for command in phase]
         modules = [command[4:-1] for command in commands
                    if command[1:4] == ['-B', '-m', 'unittest'] and command[4] != 'discover']
-        self.assertCountEqual([name for group in modules for name in group], gate.MODULES + gate.NATIVE_MODULES)
+        self.assertCountEqual([name for group in modules for name in group], gate.MODULES + gate.NATIVE_MODULES + gate.HOST_MODULES)
         self.assertIn(['tests.test_protocol_conformance'], modules)
+        self.assertIn(gate.HOST_MODULES, modules)
         core = set(gate.MODULES) - set(gate.CONFORMANCE_MODULES)
         core_groups = [set(group) for group in modules if set(group) & core]
         self.assertGreaterEqual(len(core_groups), 2)

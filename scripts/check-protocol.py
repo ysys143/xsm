@@ -45,6 +45,12 @@ NATIVE_MODULES = ["tests.test_native_worker_catalog", "tests.test_native_worker_
                   "tests.test_native_worker_lineage", "tests.test_opencode_worker_cli", "tests.test_pi_worker_cli",
                   "tests.test_owned_cancellation"]
 NATIVE_MODULES += ["tests.test_hermes_cancel_observer"]
+NATIVE_MODULES += ["tests.test_devin_worker_cli", "tests.test_agy_worker_cli", "tests.test_devin_worker_provider",
+                   "tests.test_agy_worker_provider"]
+MODULES += ["tests.test_devin_install", "tests.test_agy_install", "tests.test_foreign_host"]
+# The Devin and agy hook bindings run real launcher, bridge and hook processes, with waits to show
+# that nothing happens: their own command, so they overlap the others instead of lengthening one.
+HOST_MODULES = ["tests.test_devin_hook", "tests.test_agy_hook"]
 NATIVE_MODULES += ["tests.test_openclaw_worker_session", "tests.test_openclaw_worker_frontend", "tests.test_openclaw_worker_transport", "tests.test_openclaw_worker_provider", "tests.test_openclaw_worker_cancellation"]
 
 
@@ -142,7 +148,8 @@ def main(*, validator_path=None):
             core_partitions = [core_modules[index::3] for index in range(3)]
             core_commands = [[sys.executable, "-B", "-m", "unittest", *part, "-q"]
                              for part in core_partitions if part]
-            first_phase = core_commands + commands[1:4] + [commands[-1], external]
+            host = [sys.executable, "-B", "-m", "unittest", *HOST_MODULES, "-q"]
+            first_phase = core_commands + commands[1:4] + [commands[-1], external, host]
             for offset, phase in ((0, first_phase), (len(first_phase), commands[4:-1])):
                 failed = run_phase(phase, env, temp, started + 120, offset)
                 if failed is not None:
@@ -152,7 +159,7 @@ def main(*, validator_path=None):
             passed = elapsed <= 120
             print(json.dumps({"passed": passed, "seconds": round(elapsed, 3),
                               "python": sys.version.split()[0], "nodePython": env["PYTHON"],
-                              "budgetSeconds": 120, "modules": MODULES + NATIVE_MODULES}))
+                              "budgetSeconds": 120, "modules": MODULES + NATIVE_MODULES + HOST_MODULES}))
             return 0 if passed else 1
         except subprocess.TimeoutExpired:
             print(json.dumps({"passed": False, "reason": "120-second budget exceeded"}))
