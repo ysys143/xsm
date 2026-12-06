@@ -665,4 +665,8 @@ def configure_parser(sub):
         parser.add_argument("--home", required=True, help="explicit native profile directory")
         if action != "inspect":
             parser.add_argument("--dry-run", action="store_true")
+        if action == "install":
+            parser.add_argument("--allow-tools", action="store_true",
+                                help="also allow xsm's own tools in the host's permission rules (%s)"
+                                     % ", ".join(host_install.ALLOW_TOOLS))
         parser.set_defaults(func=host_install.command)

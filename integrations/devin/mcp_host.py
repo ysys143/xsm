@@ -93,6 +93,9 @@ async def serve(home):
     env = dict(os.environ)
     env.pop("XSM_WORKER", None)
     env.pop("XSM_OWNED_CONTROL_FD", None)
+    home_of_install = xsm_mcp_host.installed_home(str(ROOT))
+    if home_of_install and not env.get("XSM_HOME"):
+        env["XSM_HOME"] = home_of_install
     command = [sys.executable, "-B", "-c",
                "import runpy,sys;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('xsm',run_name='__main__')",
                str(ROOT), "protocol", "serve", "--stdio"]

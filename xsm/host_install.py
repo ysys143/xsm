@@ -20,7 +20,14 @@ from . import install, paths
 BINDINGS = {"openclaw": ("extensions", "xsm", "integrations/openclaw/xsm.mjs"),
             "hermes": ("plugins", "xsm", "integrations/hermes/xsm.py"),
             "pi": ("extensions", "xsm.js", "integrations/pi/xsm.mjs"),
-            "opencode": ("plugins", "xsm.js", "integrations/opencode/xsm.mjs")}
+            "opencode": ("plugins", "xsm.js", "integrations/opencode/xsm.mjs"),
+            "agy": ("plugins", "xsm", "integrations/agy/mcp_host.py"),
+            "devin": (".", "config.json", "integrations/devin/mcp_host.py")}
+# Runtimes whose installation is more than one loader file: each has xsm/<runtime>_install.py
+# with read_record, inspect, apply, remove and roots.
+BACKENDS = ("hermes", "openclaw", "agy", "devin")
+# Backends that can also allow xsm's own tools in the host's permission rules, on request.
+ALLOW_TOOLS = ("agy", "devin")
 SHARED = ("clients/typescript/component-lease.mjs", "clients/typescript/xsm-client.mjs", "clients/typescript/xsm-host.mjs", "bin/xsm", "xsm/protocol.py")
 NATIVE_ASSETS = {"opencode": ("integrations/opencode/ui-channel.mjs", "integrations/opencode/question-ui.mjs",
                                "integrations/opencode/tui.mjs", "integrations/opencode/component-lease.mjs")}
@@ -44,7 +51,7 @@ def record_path(runtime, home):
 
 def read_record(runtime, home):
     home = target(runtime, home)[0]
-    if runtime in ("hermes", "openclaw"):
+    if runtime in BACKENDS:
         from importlib import import_module
         backend = import_module("." + runtime + "_install", __package__)
         return backend.read_record(home)
@@ -150,7 +157,7 @@ def _assets(root, runtime):
 
 
 def inspect(runtime, home):
-    if runtime in ("hermes", "openclaw"):
+    if runtime in BACKENDS:
         from importlib import import_module
         backend = import_module("." + runtime + "_install", __package__)
         return backend.inspect(target(runtime, home)[0])
@@ -178,10 +185,14 @@ def inspect(runtime, home):
         os.close(hfd)
 
 
-def apply(runtime, home, dry_run=False):
-    if runtime in ("hermes", "openclaw"):
+def apply(runtime, home, dry_run=False, allow_tools=False):
+    if allow_tools and runtime not in ALLOW_TOOLS:
+        raise ValueError("--allow-tools is not offered for %s" % runtime)
+    if runtime in BACKENDS:
         from importlib import import_module
         backend = import_module("." + runtime + "_install", __package__)
+        if runtime in ALLOW_TOOLS:
+            return backend.apply(target(runtime, home)[0], dry_run, allow_tools)
         return backend.apply(target(runtime, home)[0], dry_run)
     home, directory, name = target(runtime, home)
     filename = os.path.join(home, directory, name)
@@ -264,7 +275,7 @@ def apply(runtime, home, dry_run=False):
 
 
 def remove(runtime, home, dry_run=False):
-    if runtime in ("hermes", "openclaw"):
+    if runtime in BACKENDS:
         from importlib import import_module
         backend = import_module("." + runtime + "_install", __package__)
         return backend.remove(target(runtime, home)[0], dry_run)
@@ -335,7 +346,7 @@ def configured_roots():
         record = read_record(value["runtime"], value["home"])
         if record is None or filename != Path(record_path(value["runtime"], value["home"])):
             raise install.InstallConflictError("host ownership locator mismatch")
-        if record["runtime"] in ("hermes", "openclaw"):
+        if record["runtime"] in BACKENDS:
             from importlib import import_module
             backend = import_module("." + record["runtime"] + "_install", __package__)
             roots.extend(backend.roots(record))
@@ -373,7 +384,7 @@ def command(args):
     import sys
     try:
         if args.protocol_action == "install":
-            result = apply(args.runtime, args.home, args.dry_run)
+            result = apply(args.runtime, args.home, args.dry_run, getattr(args, "allow_tools", False))
         elif args.protocol_action == "uninstall":
             result = remove(args.runtime, args.home, args.dry_run)
         else:

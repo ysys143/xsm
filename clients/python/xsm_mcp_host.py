@@ -56,6 +56,17 @@ def process_start(pid):
         return ""
 
 
+def installed_home(root):
+    """The xsm home an installed snapshot belongs to (`<home>/runtime/<id>`), or None for
+    a checkout. A host profile can run with another HOME; the state it shares with the
+    person's other sessions is where this code was installed, not `$HOME/.xsm`."""
+    root = os.path.realpath(root)
+    parent = os.path.dirname(root)
+    if os.path.basename(parent) == "runtime" and re.fullmatch(r"[0-9a-f]{12}", os.path.basename(root)):
+        return os.path.dirname(parent)
+    return None
+
+
 def component_lease(root, python, component, env=None):
     """Hold a lease on an installed snapshot while this bridge runs from it.
 
