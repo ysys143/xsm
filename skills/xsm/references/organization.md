@@ -134,13 +134,14 @@ lead writes the WBS.
 
 **When to check.** Right after you create a team, and right after a worker you
 started makes two of your workers running (yourself not counted), run `xsm wbs status --team <team>` (MCP:
-`xsm_wbs` with `action: "status"`). It says whether dag-manager is available here
-and where, whether the team already decided, who leads, and how many of your
-workers are running.
+`xsm_wbs` with `action: "status"`). It prints the team and its lead, whether
+dag-manager is available to this session (with its `skill:` and `cli:` paths),
+the team's `adoption` (`adopted`, `declined` or `unconfirmed`), how many of your
+workers are running, and a last line `recommend: yes|no - <reason>`.
 
-**When to recommend.** Only when `status` says it is available, the team has no
-decision on record, and you are talking with your user (not an unattended worker).
-Then judge the work: recommend a WBS when two or more sessions work at once, or
+**When to recommend.** Only on `recommend: yes`: it means dag-manager is
+available, the team has no decision on record, a person is at this session, and
+the team was just formed or you run two workers or more. Then judge the work: recommend a WBS when two or more sessions work at once, or
 there are overlapping code areas or shared resources, a merge order, or long waits
 on approvals or other teams. Do not recommend it for a one- or two-step change,
 work one session does in order, exploratory debugging, or a review round whose
@@ -159,8 +160,8 @@ no lead yet can decide (say "on the lead's machine, once a lead is chosen"); the
 lead your user then chooses sets the WBS up, since the lead is its only writer. With two or more workers and no team, suggest
 forming a team first: the decision and the WBS belong to a team.
 
-**After "track in WBS".** The lead reads dag-manager's `SKILL.md` at the path
-`status` gave and runs its `wbs.py` by that absolute path, in the team folder.
+**After "track in WBS".** The lead reads dag-manager's `SKILL.md` at the `skill:`
+path `status` gave and runs its `wbs.py` by the `cli:` path, in the team folder.
 Your user's answer is the explicit request that skill needs.
 
 - Only the lead writes `wbs.json`, always with `--render WBS.md --render-html
@@ -177,8 +178,10 @@ Your user's answer is the explicit request that skill needs.
 **After a handover.** Before assigning work, before marking a node done, and when
 the board shows a change to a `handover/<name>` item (the note a handover writes
 on each team's board), the lead runs `xsm wbs check --team
-<team>`. It compares unfinished nodes with the team's actual members and their
-successors and proposes reassignments; it changes nothing. Apply what it
+<team>` (MCP: `xsm_wbs` with `action: "check"`). It compares unfinished nodes
+with the team's actual members and their successors and prints each proposal
+with the `wbs.py update` arguments to apply it, and what it cannot settle; it
+changes nothing. Apply what it
 proposes with `wbs.py update --owner`. Leave done and cancelled nodes as they
 are: their owner is history. Ask your user about what it flags: an owner it
 cannot tell apart, no record of who took over, or a successor who is that
