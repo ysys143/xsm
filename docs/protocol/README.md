@@ -1,7 +1,7 @@
 # Experimental xsm host protocol
 
 Status: experimental basic bindings for Pi, OpenCode, Hermes and OpenClaw are available, and Devin and
-Antigravity CLI (agy) bindings are on `main` and not yet in a release.
+Antigravity CLI (agy) bindings are available from 0.7.0.
 The host protocol is **not a stable public compatibility promise**.
 This is a local host protocol, separate from the existing `[xsm v1 ...]` message
 envelope. A successful protocol test does not certify a native runtime.

@@ -2,7 +2,7 @@
 
 2026-12-06. Devin CLI 3000.15.14, Antigravity CLI(agy) 1.5.25(프로브는 1.5.24), macOS(arm64).
 계획의 V 단계다. 모든 시험은 tmux(`-L xsm-probe`)의 대화형 세션에서 했고, 일회용 프로필과
-격리된 `XSM_HOME`을 썼다. 설치기와 훅·브리지는 이 저장소의 main 커밋(미릴리스)이다.
+격리된 `XSM_HOME`을 썼다. 설치기와 훅·브리지는 0.7.0이 된 main 커밋이다.
 Claude Code 쪽은 사용자의 실제 Claude Code(2.1.337)를 격리된 `XSM_HOME`으로 띄웠다.
 
 원자료는 `deliverables/devin-agy-20261206/`의 `worker-live.json`, `hook-latency.json`과

@@ -5,6 +5,8 @@ steps, are on [GitHub Releases](https://github.com/ysys143/xsm/releases) (in Kor
 
 ## Unreleased
 
+## [0.7.0](https://github.com/ysys143/xsm/releases/tag/v0.7.0) - 2026-12-06
+
 - Add experimental support for Devin CLI and Antigravity CLI (agy): an MCP bridge and command hooks reach the shared host protocol (neither has an extension API), with `xsm protocol install|inspect|uninstall devin|agy --home <profile>` and an optional `--allow-tools`.
 - Run Devin and agy as owned native workers over ACP: the session id is bound before the first prompt, permission requests get the agent's reject option, and cancellation is passed on as `session/cancel`.
 - Keep xsm's Claude Code and Codex hooks, MCP server and shell command out of the way inside another registered agent CLI, so a Devin or agy started from a Claude terminal is not registered or signed as the outer Claude.

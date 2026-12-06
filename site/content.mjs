@@ -171,7 +171,7 @@ export const topics = [
   },
   {
     id: 'runtimes', label: 'Supported runtimes', scene: 0, title: 'Runtimes and bindings',
-    intro: 'The main replay uses Claude Code and Codex. xsm 0.6.0 also includes experimental bindings for Pi, OpenCode, Hermes and OpenClaw. Devin and Antigravity CLI are experimental on main and not in a release yet.',
+    intro: 'The main replay uses Claude Code and Codex. xsm 0.6.0 also includes experimental bindings for Pi, OpenCode, Hermes and OpenClaw. xsm 0.7.0 adds experimental Devin and Antigravity CLI bindings.',
     sections: [
       { title: 'Keep working in your existing runtime', paragraphs: ['Install the xsm plugin or binding and restart or reload the runtime. Your work stays in its existing sessions; xsm does not require a separate agent runtime or a wrapper around them.'] },
       { title: 'Delivery follows the runtime\'s own path', paragraphs: ['Bindings share messaging and inbox/ACK operations, while wake behavior, question UI and messenger gateways depend on the runtime and configuration. The replay does not imply that every runtime supports every feature identically.'] },

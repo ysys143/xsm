@@ -3,7 +3,7 @@
 `xsm_owned` and `xsm owned` share the durable owned-request service. The installed
 catalog currently contains the legacy Claude/Codex paths and experimental
 Hermes 0.22.5, OpenCode 1.19.5, Pi 1.4.0 and OpenClaw 2026.10.9 providers, and Devin and agy
-providers that are on `main` and not yet released. This
+providers added in 0.7.0. This
 does not extend the classic `xsm spawn` pane/TUI path or certify every runtime's
 workers. The full runtime lifecycle matrix remains unfinished.
 

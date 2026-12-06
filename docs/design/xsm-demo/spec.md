@@ -44,7 +44,7 @@ Claude Code나 Codex를 써봤고 멀티 에이전트 시스템을 만들려는 
 - 2026-11-05 | 첫 화면은 README의 "All you need is a message channel. The rest is done by agents."를 사용한다. 다른 장면도 역할·동작을 설명하는 제목으로 수정했다. | status: settled | source: 사용자 수정 요청에 따른 편집, README.md
 - 2026-11-05 | 상단의 보조 설명과 작은 링크 묶음은 제거한다. | status: settled | source: user
 - 2026-11-05 | 지원 런타임은 Claude Code·Codex·Pi·OpenCode·Hermes·OpenClaw 6종 모두 표시한다. 주 시연의 등장 런타임과 실제 지원 범위를 구분한다. | status: settled | source: user, README_ko.md
-- 2026-12-06 | Devin·Antigravity CLI(agy)를 지원 대상에 더해 8종을 표시한다. 두 런타임은 main에서 지원하고 아직 릴리스에 포함되지 않았으므로, 지원표에서 릴리스된 연결과 구분해 적는다. 주 시연의 등장 런타임은 바꾸지 않는다. | status: settled | source: user (2026-12-06 요청), README_ko.md
+- 2026-12-06 | Devin·Antigravity CLI(agy)를 지원 대상에 더해 8종을 표시한다. 두 런타임은 0.7.0에서 더했고 지원표에 그 버전을 적는다. 주 시연의 등장 런타임은 바꾸지 않는다. | status: settled | source: user (2026-12-06 요청), README_ko.md
 
 ## Assumptions
 
