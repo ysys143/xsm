@@ -247,6 +247,15 @@ class DevinBindingTest(unittest.TestCase):
         self.assertEqual(len(glob.glob(os.path.join(self.host.meeting, "h-*"))), 1)
         late = self.host.start(env=trace)
         self.assertEqual(self.host.tool(late, "xsm_inbox")[0], "error")
+        # A bridge that was killed leaves its files; the next one to start clears them away, and only them.
+        self.assertTrue(os.path.exists(os.path.join(self.host.meeting, "b-%d.json" % second.pid)))
+        second.kill()
+        second.wait()
+        survivor = self.host.start()
+        self.assertFalse(os.path.exists(os.path.join(self.host.meeting, "b-%d.json" % second.pid)))
+        self.assertFalse(os.path.exists(os.path.join(self.host.meeting, "b-%d.sock" % second.pid)))
+        for running in (other, bare, waiting, survivor):
+            self.assertTrue(os.path.exists(os.path.join(self.host.meeting, "b-%d.json" % running.pid)))
         # A host that sends no key leaves no note at all.
         self.host.hook(self.event("SessionStart", session="s2"))
         self.assertEqual(len(glob.glob(os.path.join(self.host.meeting, "h-*"))), 1)

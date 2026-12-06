@@ -61,6 +61,34 @@ def hint_path(runtime, profile, keys):
     return os.path.join(rendezvous_dir(), "h-%s.json" % digest)
 
 
+def sweep(folder):
+    """Remove what bridges that no longer run left in the meeting folder: a host that
+    kills its MCP child gives it no chance to clean up. Only this user's own folder, and
+    only entries whose process is gone or is another process under the same number."""
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return
+    for name in names:
+        found = re.fullmatch(r"b-(\d+)\.(?:json|sock)|p-\d+-(\d+)", name)
+        if not found:
+            continue
+        pid = int(found.group(1) or found.group(2))
+        if pid == os.getpid():
+            continue
+        try:
+            alive = bool(process_start(pid))
+            if alive and name.endswith(".json"):
+                with open(os.path.join(folder, name), encoding="utf-8") as stream:
+                    alive = process_start(pid) == json.load(stream).get("lstart")
+            elif alive:
+                alive = os.path.exists(os.path.join(folder, "b-%d.json" % pid))
+            if not alive:
+                os.unlink(os.path.join(folder, name))
+        except (OSError, ValueError, AttributeError):
+            continue
+
+
 def process_start(pid):
     try:
         return subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True,
@@ -170,6 +198,7 @@ class Bridge:
                 os.unlink(stale)
             except FileNotFoundError:
                 pass
+        sweep(folder)
         self.server = await asyncio.start_unix_server(self._hook, self.socket_path)
         os.chmod(self.socket_path, 0o600)
         self._beacon()
