@@ -1,0 +1,4 @@
+{
+  "agy": {"processes": ["agy"], "hook_environment": ["ANTIGRAVITY_CONVERSATION_ID"]},
+  "devin": {"processes": ["devin"], "hook_environment": ["DEVIN_PROJECT_DIR"]}
+}

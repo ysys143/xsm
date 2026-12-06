@@ -1849,6 +1849,16 @@ def main(argv=None) -> int:
         data = json.loads(raw or "{}")
         if os.environ.get("XSM_FORCE_ERROR"):          # `xsm selftest` exercises the fallback
             raise RuntimeError("forced by XSM_FORCE_ERROR")
+        from . import foreign_host
+        host = foreign_host.nearer(hook=True)
+        if host:
+            # Another CLI imported this hook, or inherited the session's socket: the
+            # session outside it is not the one prompting. Its own binding speaks for it.
+            if isinstance(data, dict) and data.get("hook_event_name") == "SessionStart":
+                paths.append_jsonl("decisions.jsonl", {
+                    "event": "SessionStart", "decision": "step-aside",
+                    "reason": "this hook ran under %s, not under Claude Code or Codex" % host})
+            return 0
         _emit(detect_runtime(data), handle(data))
         return 0
     except BaseException as err:                       # noqa: BLE001 - see module docstring

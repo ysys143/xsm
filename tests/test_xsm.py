@@ -63,6 +63,10 @@ class TempState(unittest.TestCase):
         # Never scan this machine's real processes from a test: it made runs
         # depend on whatever Codex happened to be open (and lsof was slow).
         registry._running_codex = lambda: []
+        # Nor ask which agent CLI the suite itself runs under: started from a Devin or
+        # agy shell, every command here would have no caller (xsm.foreign_host).
+        from xsm import foreign_host
+        foreign_host.processes = lambda: None
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)

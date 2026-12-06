@@ -1219,6 +1219,12 @@ def _me(session_id: str | None, cwd: str | None) -> tuple:
                 matches.append(record)
         rec = matches[0] if len(matches) == 1 else None
         return (_caller_record(rec), "session_id") if rec else (None, "none:unregistered-session")
+    from . import foreign_host
+    if foreign_host.nearer():
+        # A shell another agent CLI runs. What it inherited (a Claude session's id and
+        # socket, a Codex thread id) and the folder it stands in all name some other
+        # session; signing as that one is what this refuses.
+        return None, "none:foreign-host"
     runtime = _runtime_here(rows)
     if runtime == "ambiguous":
         return None, "none:ambiguous-runtime"
@@ -1283,6 +1289,13 @@ def unregistered_reason(runtime: str | None = None, thread: str | None = None) -
     this cwd" read as a broken install (a tester's report, 2026-09-28). The
     runtime is decided as `me` decides it: a Codex that inherited a Claude
     session id was told to install xsm into that Claude's home."""
+    from . import foreign_host
+    host = foreign_host.nearer()
+    if host:
+        return ("this shell runs under %s, not under a Claude Code or Codex session, so the xsm command "
+                "has no session to speak for here. %s takes part through its own binding: use the xsm "
+                "tools that session offers (set up with `xsm protocol install %s --home <profile>`)"
+                % (host, host, host))
     runtime = runtime or _runtime_here()
     if runtime == "ambiguous":
         return ("this shell carries both a Claude Code session id (%s) and a Codex thread id (%s) "

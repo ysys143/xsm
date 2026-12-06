@@ -584,12 +584,52 @@ def preload() -> list:
     return failed
 
 
+def serve_aside(host: str, inp=None, out=None) -> int:
+    """This server was started inside another agent CLI, which imported it from Claude
+    Code's config or a copy of it. It identifies its caller by a Claude Code or Codex
+    process above it, and there is none here that is this session's: every tool would
+    refuse, or worse, answer as the session outside. So it offers no tools, and says where
+    that CLI's own are. No beacon, no state: it is not a session's server."""
+    inp, out = inp or sys.stdin, out or sys.stdout
+    note = ("xsm's Claude Code and Codex server offers no tools under %s: this session is not a Claude Code "
+            "or Codex session. %s takes part through its own xsm binding, which the agent sets up with "
+            "`xsm protocol install %s --home <profile>`." % (host, host, host))
+    for line in inp:
+        try:
+            message = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(message, dict) or "method" not in message or message.get("id") is None:
+            continue
+        method = message["method"]
+        if method == "initialize":
+            result = {"protocolVersion": (message.get("params") or {}).get("protocolVersion") or "2025-03-26",
+                      "capabilities": {"tools": {}}, "serverInfo": {"name": "xsm", "version": "aside"},
+                      "instructions": note}
+        elif method == "tools/list":
+            result = {"tools": []}
+        elif method == "ping":
+            result = {}
+        else:
+            out.write(json.dumps({"jsonrpc": "2.0", "id": message["id"],
+                                  "error": {"code": -32601, "message": note}}) + "\n")
+            out.flush()
+            continue
+        out.write(json.dumps({"jsonrpc": "2.0", "id": message["id"], "result": result}) + "\n")
+        out.flush()
+    return 0
+
+
 def main() -> int:
     # The MCP server runs outside any sandbox (that is why it exists); a
     # worker's `env` setting must not make it refuse like a sandboxed shell.
     os.environ.pop("XSM_SANDBOXED", None)
     paths.SANDBOX_HINT = ("the state folder %s must be writable by this server: fix its "
                           "permissions, or set XSM_HOME to a folder that is" % paths.HOME)
+    from . import foreign_host
+    host = foreign_host.nearer()
+    if host:
+        return serve_aside(host)
     preload()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:
