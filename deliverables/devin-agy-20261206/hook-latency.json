@@ -1,0 +1,42 @@
+{
+ "devin": {
+  "tool boundary, no mail (gate pending: no python started)": {
+   "n": 25,
+   "median_ms": 27,
+   "p95_ms": 33,
+   "max_ms": 42
+  },
+  "prompt, no mail (python + bridge round trip)": {
+   "n": 25,
+   "median_ms": 126,
+   "p95_ms": 152,
+   "max_ms": 173
+  },
+  "stop, no mail": {
+   "n": 25,
+   "median_ms": 107,
+   "p95_ms": 116,
+   "max_ms": 121
+  }
+ },
+ "agy": {
+  "later model call, no mail (gate pending: no python started)": {
+   "n": 25,
+   "median_ms": 20,
+   "p95_ms": 23,
+   "max_ms": 31
+  },
+  "first model call of a turn, no mail": {
+   "n": 25,
+   "median_ms": 131,
+   "p95_ms": 155,
+   "max_ms": 232
+  },
+  "stop, no mail": {
+   "n": 25,
+   "median_ms": 113,
+   "p95_ms": 149,
+   "max_ms": 172
+  }
+ }
+}
