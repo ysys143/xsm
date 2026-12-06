@@ -3,6 +3,7 @@ the caller's running workers, and the recommendation. Fake homes and a temporary
 import io
 import json
 import os
+import shutil
 from contextlib import redirect_stderr, redirect_stdout
 from types import SimpleNamespace
 from unittest import mock
@@ -91,7 +92,7 @@ class WbsBase(test_xsm.TempState):
 class DetectionTest(WbsBase):
     def detect(self, me=None):
         from xsm import wbs_status
-        return wbs_status.detect(me or self.me)
+        return wbs_status.detect_jstack(me or self.me)      # jstack's own, read strictly
 
     def test_claude_enabled_and_installed_returns_both_paths(self):
         root = claude_home(self.chome)
@@ -229,9 +230,12 @@ class DetectionTest(WbsBase):
 
     def test_other_runtimes_and_missing_caller_are_not_available(self):
         from xsm import wbs_status
-        self.assertFalse(wbs_status.detect(None)['available'])
-        self.assertFalse(wbs_status.detect({'runtime': 'claude'})['available'])
-        self.assertFalse(wbs_status.detect({'runtime': 'hermes', 'home': self.tmp})['available'])
+        self.assertFalse(wbs_status.detect_jstack(None)['available'])
+        self.assertFalse(wbs_status.detect_jstack({'runtime': 'claude'})['available'])
+        self.assertFalse(wbs_status.detect_jstack({'runtime': 'hermes', 'home': self.tmp})['available'])
+        # the bundled copy is still there for them
+        for who in (None, {'runtime': 'claude'}, {'runtime': 'hermes', 'home': self.tmp}):
+            self.assertEqual(wbs_status.detect(who)['source_kind'], 'bundled')
 
     def test_the_callers_recorded_home_decides_not_the_servers_environment(self):
         other = os.path.join(self.tmp, 'claude-env')
@@ -248,15 +252,107 @@ class DetectionTest(WbsBase):
         from xsm import wbs_status
         claude_home(self.chome)
         with mock.patch.object(wbs_status, '_claude_root', side_effect=RuntimeError('boom')):
-            found = wbs_status.detect(self.me)
+            found = wbs_status.detect_jstack(self.me)
+            both = wbs_status.detect(self.me)
         self.assertFalse(found['available'])
         self.assertIn('RuntimeError', found['why'])
+        self.assertEqual(both['source_kind'], 'bundled')        # jstack failing is not a failure of the tool
 
-    def test_status_without_a_caller_says_not_available(self):
+    def test_status_without_a_caller_recommends_nothing(self):
         from xsm import wbs_status
         result = wbs_status.status(None)
-        self.assertFalse(result['available'])
         self.assertEqual(result['recommend'], 'no')
+        self.assertIn('no calling session', result['reason'])
+        self.assertEqual(result['source'], 'xsm bundled (dag-manager from jstack v0.0.8)')
+
+
+class SourceTest(WbsBase):
+    """jstack's dag-manager when it is enabled for the caller, xsm's bundled copy otherwise."""
+
+    def detect(self, me=None):
+        from xsm import wbs_status
+        return wbs_status.detect(me or self.me)
+
+    def bundled_paths(self):
+        from xsm import wbs_status
+        root = wbs_status.BUNDLED_ROOT
+        return os.path.join(root, 'SKILL.md'), os.path.join(root, 'scripts', 'wbs.py')
+
+    def test_jstack_is_preferred_when_it_is_enabled(self):
+        root = claude_home(self.chome)
+        found = self.detect()
+        self.assertEqual((found['available'], found['source_kind'], found['source']), (True, 'jstack', 'jstack 0.0.8'))
+        self.assertEqual(found['cli'], os.path.join(root, 'payload/skills/dag-manager/scripts/wbs.py'))
+        self.assertIsNone(found['jstack_why'])
+
+    def test_the_bundled_copy_is_used_when_jstack_is_off_or_absent(self):
+        skill, cli = self.bundled_paths()
+        for label, setup in (('false', lambda: claude_home(self.chome, enabled=False)),
+                             ('no key', lambda: claude_home(self.chome, enabled=None)),
+                             ('no install path', lambda: claude_home(self.chome, install=False)),
+                             ('no payload', lambda: claude_home(self.chome, payload=False)),
+                             ('absent', lambda: None)):
+            shutil.rmtree(self.chome)
+            os.makedirs(self.chome)
+            setup()
+            found = self.detect()
+            self.assertEqual((found['available'], found['source_kind'], found['skill'], found['cli']),
+                             (True, 'bundled', skill, cli), label)
+            self.assertEqual(found['source'], 'xsm bundled (dag-manager from jstack v0.0.8)', label)
+            self.assertTrue(found['jstack_why'], label)
+
+    def test_a_codex_session_falls_back_too(self):
+        me = self.session('codex', self.cx, 'cx1', 'cx')
+        codex_home(self.cx, config='[plugins."jstack@jstack"]\n')            # enabled omitted: off
+        self.assertEqual(self.detect(me)['source_kind'], 'bundled')
+        codex_home(self.cx)
+        self.assertEqual(self.detect(me)['source_kind'], 'jstack')
+
+    def test_available_is_false_only_when_neither_exists(self):
+        from xsm import wbs_status
+        claude_home(self.chome, enabled=False)
+        with mock.patch.object(wbs_status, 'BUNDLED_ROOT', os.path.join(self.tmp, 'no-such-vendor')):
+            found = self.detect()
+            self.assertEqual((found['available'], found['source'], found['skill'], found['cli']), (False, None, None, None))
+            self.assertIn('jstack:', found['why'])
+            self.assertIn('bundled:', found['why'])
+            got = wbs_status.status(self.me)
+            self.assertEqual((got['available'], got['recommend']), (False, 'no'))
+            self.assertIn('no dag-manager is available', got['reason'])
+            self.assertIn('not available', wbs_status.render_status(got))
+            claude_home(self.chome)                                 # jstack on, the bundled copy gone: still available
+            self.assertEqual(self.detect()['source_kind'], 'jstack')
+
+    def test_status_reports_the_source_and_the_paths_of_the_one_used(self):
+        from xsm import wbs_status
+        self.team()
+        claude_home(self.chome)
+        on = self.status()
+        self.assertEqual((on['source'], on['jstack_note']), ('jstack 0.0.8', None))
+        self.assertIn('from jstack 0.0.8', wbs_status.render_status(on))
+        claude_home(self.chome, enabled=False)
+        off = self.status()
+        skill, cli = self.bundled_paths()
+        self.assertEqual((off['available'], off['source'], off['skill'], off['cli']),
+                         (True, 'xsm bundled (dag-manager from jstack v0.0.8)', skill, cli))
+        self.assertIn('enabledPlugins', off['jstack_note'])
+        text = wbs_status.render_status(off)
+        self.assertIn('from xsm bundled (dag-manager from jstack v0.0.8)', text)
+        self.assertIn("jstack's own is not used", text)
+
+    def test_a_session_without_jstack_is_recommended_with_the_bundled_copy(self):
+        self.team()
+        got = self.status()
+        self.assertEqual((got['available'], got['source'], got['recommend']),
+                         (True, 'xsm bundled (dag-manager from jstack v0.0.8)', 'yes'))
+
+    def test_the_command_check_prints_uses_the_chosen_source(self):
+        from xsm import wbs_status
+        self.team()
+        claude_home(self.chome, enabled=False)
+        self.assertEqual(wbs_status.detect(self.me)['cli'], self.bundled_paths()[1])
+        claude_home(self.chome)
+        self.assertIn('payload/skills/dag-manager/scripts/wbs.py', wbs_status.detect(self.me)['cli'])
 
 
 class AdoptionTest(WbsBase):
@@ -511,12 +607,21 @@ class RecommendationTest(WbsBase):
         got = self.status()
         self.assertEqual((got['adoption']['state'], got['recommend']), ('unconfirmed', 'yes'))
 
-    def test_jstack_off_is_never_recommended(self):
+    def test_no_dag_manager_at_all_is_never_recommended(self):
+        from xsm import wbs_status
+        claude_home(self.chome, enabled=False)
+        self.team()
+        with mock.patch.object(wbs_status, 'BUNDLED_ROOT', os.path.join(self.tmp, 'no-such-vendor')):
+            got = self.status()
+        self.assertEqual((got['available'], got['recommend']), (False, 'no'))
+        self.assertIn('no dag-manager is available', got['reason'])
+
+    def test_jstack_off_falls_back_to_the_bundled_copy_and_is_still_recommended(self):
         claude_home(self.chome, enabled=False)
         self.team()
         got = self.status()
-        self.assertEqual((got['available'], got['recommend']), (False, 'no'))
-        self.assertIn('not available', got['reason'])
+        self.assertEqual((got['available'], got['recommend'], got['source']),
+                         (True, 'yes', 'xsm bundled (dag-manager from jstack v0.0.8)'))
 
     def test_several_teams_need_a_name(self):
         self.team('core')

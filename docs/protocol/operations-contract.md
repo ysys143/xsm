@@ -98,8 +98,10 @@ argument. CLI and model hosts use the same board service for these effects.
 ## WBS status and check
 
 `xsm_wbs` supports status and check, both read only and for members. Status
-reports whether jstack's dag-manager is usable by the calling session (read from
-that session's recorded runtime and home), where the team's WBS lives (team folder,
+reports which dag-manager the calling session uses (`source`): jstack's when it is enabled for
+that session's recorded runtime and home, else xsm's bundled, unmodified copy of the latest
+jstack release (`xsm bundled (dag-manager from jstack v0.0.8)`, with the reason jstack's was
+not used in `jstack_note`); `available` is false only when neither exists, where the team's WBS lives (team folder,
 wbs.json, the lead's machine as the canonical one, this machine's name), the team's
 decision on the board item `decision: project-management` (`track in WBS` adopted,
 `board only` declined, anything else unconfirmed), the workers the caller runs

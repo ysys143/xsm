@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "meta": {
+    "updated_at": "2026-12-03T14:20:00+09:00",
+    "title": "샘플 WBS — 관리자 CSV 내보내기 추가",
+    "goal": "관리자가 검색 결과를 승인된 열 구성으로 CSV로 내려받을 수 있게 한다."
+  },
+  "nodes": [
+    { "id": "1", "title": "요구사항 확정", "kind": "group" },
+    {
+      "id": "1.1", "title": "CSV 열과 샘플 데이터 확정", "kind": "gate",
+      "status": "done", "owner": "기획", "approved_by": "제품 담당",
+      "evidence": ["예시 승인 기록 — 열 구성은 ID, 제목, 상태"]
+    },
+    { "id": "2", "title": "병렬 구현", "kind": "group" },
+    {
+      "id": "2.1", "title": "CSV 생성 API 구현", "kind": "task",
+      "status": "open", "owner": "백엔드", "area": "api", "after": ["1.1:design-needs"]
+    },
+    {
+      "id": "2.2", "title": "내려받기 버튼과 오류 상태 구현", "kind": "task",
+      "status": "open", "owner": "프런트엔드", "area": "ui", "after": ["1.1:design-needs"]
+    },
+    { "id": "3", "title": "검증과 배포", "kind": "group" },
+    {
+      "id": "3.1", "title": "CSV 다운로드 통합 검증", "kind": "verify",
+      "status": "open", "owner": "검증 담당", "after": ["2.1", "2.2"]
+    },
+    {
+      "id": "3.2", "title": "배포 승인", "kind": "gate",
+      "status": "open", "owner": "제품 담당", "after": ["3.1"]
+    },
+    {
+      "id": "3.3", "title": "승인 범위에 배포", "kind": "task",
+      "status": "open", "owner": "배포 담당", "after": ["3.2"]
+    }
+  ]
+}

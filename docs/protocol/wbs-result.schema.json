@@ -80,7 +80,9 @@
         "wbs",
         "machine",
         "canonical_machine",
-        "canonical_here"
+        "canonical_here",
+        "source",
+        "jstack_note"
       ],
       "additionalProperties": false,
       "properties": {
@@ -223,6 +225,18 @@
         "canonical_here": {
           "type": [
             "boolean",
+            "null"
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jstack_note": {
+          "type": [
+            "string",
             "null"
           ]
         }

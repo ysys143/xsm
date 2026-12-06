@@ -1,0 +1,20 @@
+# dag-manager source record
+
+Imported from the author's canonical local skill at
+`~/.agents/skills/dag-manager`. The source is an unversioned directory.
+These SHA-256 values identify the original files before adaptation.
+
+| Source file | SHA-256 |
+|---|---|
+| `SKILL.md` | `03602f9221deb6489a13b00c4ff5334dc158e6f9693a2fe3d6679101f5fc952b` |
+| `references/cases-and-limits.md` | `1baf3390154572f103b5ba4c8b126a17b553524667e171d6e2680634278a5cb9` |
+| `references/schema-and-cli.md` | `cf1f2fda50e0ef5dfaf13644c789ea3ad0c06f95ac8c7fe0daeb7df26120dbdc` |
+| `scripts/render_views.py` | `7f1f1bf5e7fb59a953e0b647ec26a924db1be4cc54c8b3a2cf81396093709532` |
+| `scripts/test_wbs.py` | `9fc30e7270189a673f918c0ace1dec1a017434ead0ff326329ccabdb821a507f` |
+| `scripts/wbs.py` | `d951511bd76641eddfdb1d483677dbbc3ed1f3bd68c9ee26a82ba00e75657f74` |
+
+The jstack copy uses explicit invocation, shortens the discovery description, delegates worker execution
+to the selected host, makes probe execution opt-in, and generalizes the case
+studies. The renderer is carried verbatim. The CLI suppresses bytecode writes in
+installed packages, covered by a new regression test.
+Generated Python bytecode is excluded.

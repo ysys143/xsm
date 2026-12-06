@@ -33,14 +33,55 @@
       "founder": false,
       "recommend": "yes",
       "reason": "this session runs 2 workers, and the team has no decision on decision: project-management",
-      "inbox_pending": 0
+      "inbox_pending": 0,
+      "source": "jstack 0.0.8",
+      "jstack_note": null
+    }
+  },
+  {
+    "action": "status",
+    "result": {
+      "available": true,
+      "why_unavailable": null,
+      "runtime": "claude",
+      "home": "/fixture/home",
+      "skill": "/fixture/xsm/xsm/vendor/dag-manager/SKILL.md",
+      "cli": "/fixture/xsm/xsm/vendor/dag-manager/scripts/wbs.py",
+      "team": "fixture",
+      "choose_team": [],
+      "lead": "lead@fixture",
+      "team_folder": "/fixture/xsm/teams/fixture",
+      "wbs": "/fixture/xsm/teams/fixture/wbs.json",
+      "machine": "fixture-host",
+      "canonical_machine": "this machine (fixture-host)",
+      "canonical_here": true,
+      "adoption": {
+        "state": "unconfirmed",
+        "answer": null,
+        "decision": null,
+        "versions": 0,
+        "record": false,
+        "note": "no decision on the board yet"
+      },
+      "running_workers": 2,
+      "workers": [
+        "a",
+        "b"
+      ],
+      "unattended": false,
+      "founder": false,
+      "recommend": "yes",
+      "reason": "this session runs 2 workers, and the team has no decision on decision: project-management",
+      "inbox_pending": 0,
+      "source": "xsm bundled (dag-manager from jstack v0.0.8)",
+      "jstack_note": "settings.json does not set enabledPlugins[\"jstack@jstack\"] to true"
     }
   },
   {
     "action": "status",
     "result": {
       "available": false,
-      "why_unavailable": "settings.json does not set enabledPlugins[\"jstack@jstack\"] to true",
+      "why_unavailable": "jstack: settings.json does not set enabledPlugins[\"jstack@jstack\"] to true; bundled: xsm's bundled dag-manager is missing its SKILL.md or scripts/wbs.py",
       "runtime": "claude",
       "home": "/fixture/home",
       "skill": null,
@@ -70,7 +111,9 @@
       "founder": false,
       "recommend": "no",
       "reason": "dag-manager is not available to this session",
-      "inbox_pending": 0
+      "inbox_pending": 0,
+      "source": null,
+      "jstack_note": "settings.json does not set enabledPlugins[\"jstack@jstack\"] to true"
     }
   },
   {
@@ -107,7 +150,9 @@
       "founder": false,
       "recommend": "no",
       "reason": "the team already has a decision record on decision: project-management (answer: 'track in WBS')",
-      "inbox_pending": 0
+      "inbox_pending": 0,
+      "source": "jstack 0.0.8",
+      "jstack_note": null
     }
   },
   {
@@ -140,7 +185,9 @@
       "founder": false,
       "recommend": "no",
       "reason": "this session is in teams core, docs: name one with --team",
-      "inbox_pending": 0
+      "inbox_pending": 0,
+      "source": "jstack 0.0.8",
+      "jstack_note": null
     }
   },
   {
@@ -177,7 +224,9 @@
       "founder": false,
       "recommend": "no",
       "reason": "whether a person is at this session is unknown, so nothing is recommended",
-      "inbox_pending": 0
+      "inbox_pending": 0,
+      "source": "jstack 0.0.8",
+      "jstack_note": null
     }
   },
   {
@@ -214,7 +263,9 @@
       "founder": false,
       "recommend": "yes",
       "reason": "this session runs 2 workers, and the team has no decision on decision: project-management",
-      "inbox_pending": 0
+      "inbox_pending": 0,
+      "source": "jstack 0.0.8",
+      "jstack_note": null
     }
   },
   {

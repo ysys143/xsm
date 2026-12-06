@@ -4,11 +4,14 @@ Two read-only questions, `xsm wbs status` and `xsm wbs check`; neither writes an
 
 status(me, team) reports facts and a recommendation:
 
-- Is dag-manager usable by the CALLING session? Read from the runtime and home the session
-  record names (registry.me() for the CLI, the identified caller for MCP). receive.home_of
-  is not used: it leans on a hook's transcript_path and falls back to the default home
-  anywhere else. The reading is strict (see `detect`); this module never relaxes
-  install.py's own xsm-plugin detection, which counts an omitted `enabled` as on.
+- Which dag-manager does the CALLING session use? jstack's when it is enabled for the home the
+  session record names (registry.me() for the CLI, the identified caller for MCP; receive.home_of
+  is not used: it leans on a hook's transcript_path and falls back to the default home anywhere
+  else). That reading is strict (see `detect_jstack`); this module never relaxes install.py's own
+  xsm-plugin detection, which counts an omitted `enabled` as on. When jstack's is not enabled, or
+  is absent, xsm's bundled copy of the latest dag-manager (xsm/vendor/dag-manager, taken unmodified
+  from jstack BUNDLED_VERSION) is used, so a session without jstack gets the same tool. `source`
+  says which one; `available` is false only when neither exists.
 - Did the team decide? The board item `decision: project-management` must have ONE current
   version whose node names a decision record that exists and verifies (board.load_decision,
   the check the board makes before it prints "decided by"). The answer must be exactly
@@ -53,6 +56,8 @@ ADOPT, DECLINE = "track in WBS", "board only"
 OPTIONS = [ADOPT, DECLINE]
 WORKERS_FOR_WBS = 2
 FINISHED = ("done", "cancelled", "closed")
+BUNDLED_VERSION = "v0.0.8"                  # the jstack tag xsm/vendor/dag-manager was taken from (VENDORED.md)
+BUNDLED_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor", "dag-manager")
 
 
 class WbsError(ValueError):
@@ -201,11 +206,11 @@ def _codex_root(home: str):
     return [newest], None
 
 
-def detect(me) -> dict:
+def detect_jstack(me) -> dict:
     """What `me`'s own runtime and home say about jstack's dag-manager. Any failure is
     "not available" with the reason; nothing here raises."""
     out = {"available": False, "why": None, "runtime": None, "home": None, "root": None,
-           "skill": None, "cli": None}
+           "skill": None, "cli": None, "version": None}
     try:
         if not isinstance(me, dict) or not me.get("runtime") or not me.get("home"):
             out["why"] = "no calling session with a recorded runtime and home"
@@ -227,12 +232,45 @@ def detect(me) -> dict:
             cli = os.path.join(root, "payload", "skills", SKILL, "scripts", "wbs.py")
             if os.path.isfile(skill) and os.path.isfile(cli):
                 out.update(available=True, root=os.path.abspath(root), skill=os.path.abspath(skill),
-                           cli=os.path.abspath(cli))
+                           cli=os.path.abspath(cli), version=os.path.basename(os.path.abspath(root)))
                 return out
         out["why"] = "dag-manager's SKILL.md and scripts/wbs.py are not in the installed jstack"
     except Exception as exc:                    # fail open: the recommendation is advice
         out["available"] = False
         out["why"] = "jstack could not be read (%s)" % exc.__class__.__name__
+    return out
+
+
+def bundled() -> dict:
+    """xsm's own copy of the latest dag-manager (xsm/vendor/dag-manager, from jstack
+    BUNDLED_VERSION, unmodified). It is a folder of files run as a command, never a package."""
+    root = BUNDLED_ROOT
+    skill, cli = os.path.join(root, "SKILL.md"), os.path.join(root, "scripts", "wbs.py")
+    if os.path.isfile(skill) and os.path.isfile(cli):
+        return {"available": True, "why": None, "root": root, "skill": skill, "cli": cli}
+    return {"available": False, "why": "xsm's bundled dag-manager (%s) is missing its SKILL.md or scripts/wbs.py"
+            % root, "root": None, "skill": None, "cli": None}
+
+
+def detect(me) -> dict:
+    """The dag-manager this session uses: jstack's when it is enabled for the session's own
+    home (detect_jstack, strict), else xsm's bundled copy. `source` says which; `jstack_why`
+    says why jstack's was not used. `available` is false only when neither exists. Never raises."""
+    found = detect_jstack(me)
+    if found["available"]:
+        return dict(found, source="jstack %s" % found["version"], source_kind="jstack", jstack_why=None)
+    try:
+        copy = bundled()
+    except Exception as exc:                    # fail open
+        copy = {"available": False, "why": "the bundled dag-manager could not be read (%s)" % exc.__class__.__name__,
+                "root": None, "skill": None, "cli": None}
+    out = dict(found, jstack_why=found["why"], available=copy["available"], root=copy["root"],
+               skill=copy["skill"], cli=copy["cli"])
+    if copy["available"]:
+        out.update(why=None, version=BUNDLED_VERSION, source="xsm bundled (dag-manager from jstack %s)" % BUNDLED_VERSION,
+                   source_kind="bundled")
+    else:
+        out.update(why="jstack: %s; bundled: %s" % (found["why"], copy["why"]), source=None, source_kind=None)
     return out
 
 
@@ -411,6 +449,7 @@ def status(me, team: str | None = None) -> dict:
     from . import consent
     found = detect(me)
     out = {"available": found["available"], "why_unavailable": found["why"],
+           "source": found["source"], "jstack_note": found["jstack_why"],
            "runtime": found["runtime"], "home": found["home"], "skill": found["skill"],
            "cli": found["cli"], "team": None, "choose_team": [], "lead": None,
            "team_folder": None, "wbs": None, "machine": None, "canonical_machine": None,
@@ -435,7 +474,7 @@ def status(me, team: str | None = None) -> dict:
         out["adoption"] = adoption(record["name"])
         out["founder"] = _founder(record, me)
     if not out["available"]:
-        out["reason"] = "dag-manager is not available to this session: %s" % found["why"]
+        out["reason"] = "no dag-manager is available to this session: %s" % found["why"]
     elif choose:
         out["reason"] = "this session is in teams %s: name one with --team" % ", ".join(choose)
     elif not record:
@@ -477,10 +516,12 @@ def render_status(result: dict) -> str:
             if result["canonical_here"] is False else "", result["team_folder"]))
         lines.append("canonical machine: %s; this machine: %s" % (
             result["canonical_machine"] or "not set until the team has a lead", result["machine"]))
-    lines.append("jstack dag-manager: %s" % ("available" if result["available"]
-                                             else "not available (%s)" % result["why_unavailable"]))
+    lines.append("dag-manager: %s" % ("available, from %s" % result["source"] if result["available"]
+                                      else "not available (%s)" % result["why_unavailable"]))
     if result["available"]:
         lines += ["  skill: %s" % result["skill"], "  cli: %s" % result["cli"]]
+        if result["jstack_note"]:
+            lines.append("  (jstack's own is not used: %s)" % result["jstack_note"])
     if adopt:
         lines.append("adoption: %s%s%s" % (adopt["state"], " (%s)" % adopt["answer"] if adopt["answer"] else "",
                                           " - %s" % adopt["note"] if adopt["note"] else ""))

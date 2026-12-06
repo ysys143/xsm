@@ -322,6 +322,32 @@ class WbsCheckTest(test_handover.HandoverTest):
         self.assertEqual(subprocess.run(['python3', cli, 'validate', wbs], capture_output=True).returncode, 0)
         self.assertEqual(wbs_status.check(self.bee, 'core')['proposals'], [])
 
+    def test_the_printed_command_runs_with_the_bundled_copy_when_jstack_is_not_enabled(self):
+        """No jstack in this home: check names xsm's bundled wbs.py, and the command works."""
+        import shlex
+        import subprocess
+        from xsm import teams, wbs_status
+        folder = teams.folder('core')
+        cli = os.path.join(wbs_status.BUNDLED_ROOT, 'scripts', 'wbs.py')
+        wbs = os.path.join(folder, 'wbs.json')
+        render = ['--render', os.path.join(folder, 'WBS.md'), '--render-html', os.path.join(folder, 'WBS.html')]
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+        for args in (['init', wbs, '--title', 't', '--goal', 'g'] + render,
+                     ['add', wbs, '--id', '1', '--title', 'P', '--kind', 'group'],
+                     ['add', wbs, '--id', '1.1', '--title', 'work', '--kind', 'task', '--owner', 'lead'],
+                     ['update', wbs, '--id', '1.1', '--status', 'wip'] + render):
+            done = subprocess.run(['python3', '-B', cli] + args, capture_output=True, text=True, env=env)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self._hand_over()
+        result = wbs_status.check(self.bee, 'core')
+        command = result['proposals'][0]['command']
+        self.assertEqual(shlex.split(command)[:3], ['python3', cli, 'update'])
+        done = subprocess.run(['python3', '-B'] + shlex.split(command)[1:], capture_output=True, text=True, env=env)
+        self.assertEqual(done.returncode, 0, command + '\n' + done.stdout + done.stderr)
+        with open(os.path.join(folder, 'WBS.md'), encoding='utf-8') as fh:
+            self.assertIn('| next |', fh.read())
+        self.assertEqual(wbs_status.check(self.bee, 'core')['proposals'], [])
+
     def test_without_the_dag_manager_path_there_is_no_runnable_looking_command(self):
         from xsm import wbs_status
         self.put_wbs('core', [node('1.1', 'lead')])

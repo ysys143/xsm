@@ -860,7 +860,7 @@ def wbs_contract():
     status = next(e['result'] for e in examples if e['action'] == 'status')
     check = next(e['result'] for e in examples if e['action'] == 'check' and e['result']['proposals'])
     invalid = [('status', {'unrelated': True}), ('check', {'unrelated': True}), ('status', check), ('check', status)]
-    for field in ('available', 'recommend', 'adoption', 'team_folder', 'wbs', 'canonical_here', 'unattended', 'founder'):
+    for field in ('available', 'recommend', 'adoption', 'team_folder', 'wbs', 'canonical_here', 'unattended', 'founder', 'source', 'jstack_note'):
         bad = copy.deepcopy(status)
         del bad[field]
         invalid.append(('status', bad))
