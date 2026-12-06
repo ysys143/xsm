@@ -2344,6 +2344,31 @@ def stuck(now: float | None = None, sessions: list | None = None) -> dict:
             "threads_replaced": [{"name": r.get("name"), "ref": r.get("ref")} for r in replaced]}
 
 
+# Agent CLIs xsm reaches through a binding it installs on request, with the profile each uses
+# when nothing else selects one. Looked up here, not in the engine: xsm.foreign_host keeps
+# only what is needed to step aside.
+HOST_CLIS = (("devin", "devin", lambda: os.path.join(
+                 os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "devin")),
+             ("agy", "agy", lambda: os.path.expanduser("~/.gemini/config")))
+
+
+def host_cli_report() -> list:
+    """For each such CLI found on PATH: where its default profile is and whether xsm's binding is in it."""
+    from . import host_install
+    found = []
+    for runtime, command, profile in HOST_CLIS:
+        path = shutil.which(command)
+        if not path:
+            continue
+        home = profile()
+        try:
+            status = host_install.inspect(runtime, home)["status"]
+        except (OSError, ValueError, KeyError):
+            status = "unreadable"
+        found.append({"runtime": runtime, "cli": path, "home": home, "binding": status})
+    return found
+
+
 def doctor() -> dict:
     """Facts a person can act on, not a verdict."""
     from . import adapters, housekeeping, migration, registry   # imported here to keep hook startup lean
@@ -2361,8 +2386,8 @@ def doctor() -> dict:
     errors = [d for d in decisions if "internal error" in (d.get("reason") or "")]
     # A deleted home stays in the list until forgotten; reporting what it
     # would need installed invites bringing it back.
-    homes = [h for h in config.homes() if os.path.isdir(h["path"])]
-    gone = [h["path"] for h in config.homes() if not os.path.isdir(h["path"])]
+    homes = [h for h in config.installable_homes() if os.path.isdir(h["path"])]
+    gone = [h["path"] for h in config.installable_homes() if not os.path.isdir(h["path"])]
     cli = cli_info()
     cli["on_path"] = xsm_on_path()
     cli["revision"] = git_head(REPO)
@@ -2380,6 +2405,7 @@ def doctor() -> dict:
         "interpreter_pinned": paths.read_json(paths.path(INTERPRETER)) is not None,
         "interpreter_ok": version >= (3, 9),
         "codex_binary": adapters.codex_bin(),
+        "host_clis": host_cli_report(),
         "codex_binaries": codex_versions(),
         "homes": homes,
         "gone": gone,

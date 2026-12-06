@@ -47,7 +47,7 @@ NATIVE_MODULES = ["tests.test_native_worker_catalog", "tests.test_native_worker_
 NATIVE_MODULES += ["tests.test_hermes_cancel_observer"]
 NATIVE_MODULES += ["tests.test_devin_worker_cli", "tests.test_agy_worker_cli", "tests.test_devin_worker_provider",
                    "tests.test_agy_worker_provider"]
-MODULES += ["tests.test_devin_install", "tests.test_agy_install", "tests.test_foreign_host"]
+MODULES += ["tests.test_devin_install", "tests.test_agy_install", "tests.test_foreign_host", "tests.test_host_homes"]
 # The Devin and agy hook bindings run real launcher, bridge and hook processes, with waits to show
 # that nothing happens: their own command, so they overlap the others instead of lengthening one.
 HOST_MODULES = ["tests.test_devin_hook", "tests.test_agy_hook"]

@@ -516,6 +516,18 @@ def homes() -> list:
     return paths.read_json(paths.path(HOMES), []) or []
 
 
+INSTALLED_BY_XSM = ("claude", "codex")
+
+
+def installable_homes() -> list:
+    """The homes `xsm install` and `xsm uninstall` write into: Claude Code and Codex.
+
+    A native host profile (Pi, OpenCode, Hermes, OpenClaw, Devin, agy) is recorded too,
+    because a session ran in it, but its files are its own: a `hooks.json` there is
+    another program's. xsm enters one only through `xsm protocol install`."""
+    return [h for h in homes() if h.get("runtime") in INSTALLED_BY_XSM]
+
+
 def add_home(home_path: str, runtime: str, alias: str | None = None) -> dict:
     require_valid_policy()
     home_path = os.path.realpath(os.path.expanduser(home_path))

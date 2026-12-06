@@ -1776,7 +1776,7 @@ def cmd_install(args) -> int:
     targets = [(home, "claude") for home in (args.claude_home or [])] + \
               [(home, "codex") for home in (args.codex_home or [])]
     if args.refresh and not targets:
-        targets = [(home["path"], home["runtime"]) for home in config.homes()
+        targets = [(home["path"], home["runtime"]) for home in config.installable_homes()
                    if os.path.isdir(home["path"])]
     flows, seen = [], set()
     if not args.dry_run:
@@ -1857,7 +1857,7 @@ def _cmd_install(args) -> int:
         # Every home xsm already knows: the commands, skills and MCP entry it
         # wrote there are copies, and a copy eight versions behind is what a
         # second profile quietly ran for a day (2026-09-23).
-        targets = [(h["path"], h["runtime"]) for h in config.homes()]
+        targets = [(h["path"], h["runtime"]) for h in config.installable_homes()]
         # A home its user deleted stays in the list; writing into it would
         # bring back a profile they threw away (2026-09-27).
         for home, runtime in list(targets):
@@ -1865,7 +1865,7 @@ def _cmd_install(args) -> int:
                 print("%s: gone; skipped (forget it with `xsm homes remove %s`)"
                       % (_home_tilde(home), home))
                 targets.remove((home, runtime))
-        if not targets and config.homes():
+        if not targets and config.installable_homes():
             return OK
         if not targets:
             print("nothing installed yet; name a home: --claude-home ~/.claude", file=sys.stderr)
@@ -2080,7 +2080,7 @@ def _print_retired(home: str, gone: list) -> None:
 def cmd_uninstall(args) -> int:
     targets = [(h, "claude") for h in (args.claude_home or [])] + \
               [(h, "codex") for h in (args.codex_home or [])]
-    targets = targets or [(h["path"], h["runtime"]) for h in config.homes()]
+    targets = targets or [(h["path"], h["runtime"]) for h in config.installable_homes()]
     failed = False
     for home, runtime in targets:
         try:
@@ -2119,7 +2119,7 @@ def _uninstall_runtime(done: list) -> None:
     when it points into a copy and no other home keeps xsm's hooks; the copies
     themselves are a folder for the person to delete once no session runs from it."""
     gone = {os.path.realpath(os.path.expanduser(h)) for h, _ in done}
-    left = [h for h in config.homes() if os.path.realpath(h["path"]) not in gone
+    left = [h for h in config.installable_homes() if os.path.realpath(h["path"]) not in gone
             and os.path.isdir(h["path"]) and any(
                 a["action"] != "add" for a in install.plan(h["path"], h["runtime"]).get("actions", []))]
     if left:
@@ -2448,6 +2448,11 @@ def _doctor_rows(report: dict) -> list:
     rows = [("state", _home_tilde(report["xsm_home"])),
             ("python", report["interpreter"] + ("" if report["interpreter_ok"] else " **TOO OLD**")),
             ("codex", report["codex_binary"] or "not found on PATH"),
+            *[(item["runtime"], "%s; xsm binding in %s: %s%s" % (
+                _home_tilde(item["cli"]), _home_tilde(item["home"]), item["binding"],
+                "" if item["binding"] == "managed" else
+                "; to connect it: xsm protocol install %s --home %s" % (item["runtime"], _home_tilde(item["home"]))))
+              for item in report.get("host_clis") or []],
             ("sessions", _sessions_note(report["sessions"]))]
     for group in report.get('session_profiles', []):
         copies = ['%s (%s%s%s)' % (item['address'], item['state'], ', retired' if item['retired'] else '',
