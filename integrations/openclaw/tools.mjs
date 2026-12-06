@@ -65,6 +65,8 @@ export default [
           "enum": [
             "claude",
             "codex",
+            "agy",
+            "devin",
             "hermes",
             "openclaw",
             "opencode",

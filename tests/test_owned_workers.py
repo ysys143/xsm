@@ -204,7 +204,8 @@ class OwnedWorkerTest(test_xsm.TempState):
                 workers._owned_native_result(worker, context, output)
         # A supported provider still cannot adopt a retained legacy descriptor or
         # parse another runtime's successful output as its own native result.
-        for runtime, label in (('opencode', 'OpenCode'), ('pi', 'Pi'), ('openclaw', 'OpenClaw')):
+        for runtime, label in (('opencode', 'OpenCode'), ('pi', 'Pi'), ('openclaw', 'OpenClaw'),
+                                ('devin', 'Devin'), ('agy', 'agy')):
             worker = dict(self.worker, runtime=runtime)
             with self.subTest(runtime=runtime), self.assertRaisesRegex(workers.WorkerError, label + '.*admitted'):
                 workers._owned_argv(worker, context)

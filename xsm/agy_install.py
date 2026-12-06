@@ -29,7 +29,8 @@ SERVER = "xsm"
 FILES = ("plugin.json", "mcp_config.json", "hooks.json")
 ASSETS = ("integrations/agy/mcp_host.py", "integrations/agy/hook.py", "hooks/xsm-host-hook", "hooks/xsm-host-mcp",
           "clients/python/xsm_mcp_host.py", "clients/python/xsm_hook_client.py", "clients/python/xsm_host.py",
-          "clients/python/xsm_client.py", "xsm/protocol.py")
+          "clients/python/xsm_client.py", "xsm/protocol.py", "clients/python/xsm_acp_worker.py",
+          "integrations/agy/worker_frontend.py")
 # A turn's first model call always reaches the hook; later ones only when mail is waiting.
 FIRST_CALL = '"invocationNum" *: *0[^0-9]'
 HOOK_SECONDS = 10

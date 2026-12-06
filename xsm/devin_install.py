@@ -34,7 +34,8 @@ MARKER = "#xsm-devin-hook"
 RULE = "mcp__%s__*" % SERVER
 ASSETS = ("integrations/devin/mcp_host.py", "integrations/devin/hook.py", "hooks/xsm-host-hook",
           "hooks/xsm-host-mcp", "clients/python/xsm_mcp_host.py", "clients/python/xsm_hook_client.py",
-          "clients/python/xsm_host.py", "clients/python/xsm_client.py", "xsm/protocol.py")
+          "clients/python/xsm_host.py", "clients/python/xsm_client.py", "xsm/protocol.py", "clients/python/xsm_acp_worker.py",
+          "integrations/devin/worker_frontend.py")
 # event -> the launcher's gate. A tool boundary starts no python until mail is waiting.
 EVENTS = (("SessionStart", "always"), ("UserPromptSubmit", "always"), ("PostToolUse", "pending"),
           ("Stop", "always"), ("SessionEnd", "always"))

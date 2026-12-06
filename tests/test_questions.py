@@ -104,7 +104,7 @@ class QuestionsTest(test_xsm.TempState):
     def test_additional_runtime_exit_metadata_uses_the_same_read_only_path(self):
         """Registration fixtures only: no adapter, native process or model runs."""
         from xsm import paths, questions, registry
-        for runtime in ('opencode', 'pi', 'openclaw', 'hermes'):
+        for runtime in ('opencode', 'pi', 'openclaw', 'hermes', 'devin', 'agy'):
             with self.subTest(runtime=runtime):
                 home = self.tmp + '/' + runtime
                 peer = registry.upsert(runtime, home, 'fixture', os.getpid(), self.tmp)

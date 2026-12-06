@@ -1,0 +1,60 @@
+{
+  "note": "Real owned-worker turns through the engine (create_owned / run_owned) against disposable profiles, 2026-12-06. Each runtime: turn 1 asked for one word, turn 2 resumed the same work context and asked what the word was.",
+  "devin": {
+    "cli": "devin 3000.15.14",
+    "command_tail": [
+      "acp",
+      "--process-model=in-process"
+    ],
+    "turn1": {
+      "status": "reply-stored",
+      "body": "pong",
+      "session": "wise-country",
+      "resumed": false
+    },
+    "turn2": {
+      "status": "reply-stored",
+      "body": "pong",
+      "session": "wise-country",
+      "resumed": true
+    },
+    "agent": {
+      "name": "affogato",
+      "version": "3000.15.14"
+    },
+    "permission_requests_denied": [
+      0,
+      0
+    ]
+  },
+  "agy": {
+    "cli": "agy 1.5.25",
+    "command_tail": [
+      "acp"
+    ],
+    "turn1": {
+      "status": "reply-stored",
+      "body": "pong",
+      "session": "ac616b07-02e2-4bb6-9d19-df276974c021",
+      "resumed": false
+    },
+    "turn2": {
+      "status": "reply-stored",
+      "body": "pong",
+      "session": "ac616b07-02e2-4bb6-9d19-df276974c021",
+      "resumed": true
+    },
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.25"
+    },
+    "permission_requests_denied": [
+      0,
+      0
+    ]
+  },
+  "not_run": [
+    "cancellation through the engine against the real CLIs (frontend cancellation is covered with a scripted agent; the real CLIs' session/cancel was observed in acp-summary.json)",
+    "a turn that needs a tool: permission requests are answered with the reject option and nothing was asked to run one"
+  ]
+}
