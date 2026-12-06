@@ -1,4 +1,5 @@
 """The Devin binding as processes: the real launchers, bridge and hook, with a test standing in for the CLI."""
+import glob
 import importlib.util
 import json
 import os
@@ -7,6 +8,7 @@ import sqlite3
 import stat
 import sys
 import unittest
+import unittest.mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from host_bridge import Host, ROOT
@@ -206,6 +208,48 @@ class DevinBindingTest(unittest.TestCase):
         self.host.hook(self.event("SessionStart", session="s-four"))
         self.assertEqual(len(self.host.live(3, seconds=1.5)), 2)
         self.assertEqual((self.host.beacon(one)["session"], self.host.beacon(two)["session"]), ("s-one", "s-two"))
+
+    def test_a_bridge_the_host_replaced_mid_conversation_finds_its_conversation_from_the_hooks_note(self):
+        """Measured 2026-12-06: after about half an hour idle Devin ended its MCP child and started a new one
+        while the prompt's hook had just run, so the tool calls of that turn reached a bridge no hook had met."""
+        self.store().close()
+        trace = {"DEVIN_TRACEPARENT": "00-aaaa-01"}
+        first = self.host.start(env=trace)
+        self.host.hook(self.event("SessionStart"), env=trace)
+        before, = self.host.live(1)
+        first.stdin.close()
+        first.wait(timeout=15)
+        self.assertEqual(self.host.live(0, seconds=10), [])
+        second = self.host.start(env=trace)
+        # It binds on its own at start: no hook and no tool call has come.
+        self.assertTrue(self.host.bound(second, "s1"))
+        status, result = self.host.tool(second, "xsm_inbox")
+        self.assertEqual(status, "ok", result)
+        self.assertEqual([record["ref"] for record in self.host.live(1)], [before["ref"]])
+        # A note that appears after the bridge started is found by the first tool call.
+        later = {"DEVIN_TRACEPARENT": "00-dddd-01"}
+        waiting = self.host.start(env=later)
+        self.assertEqual(self.host.tool(waiting, "xsm_inbox")[0], "error")
+        import xsm_hook_client
+        with unittest.mock.patch.dict(os.environ, {"XSM_HOST_RENDEZVOUS": self.host.meeting}):
+            xsm_hook_client.remember("devin", os.path.realpath(self.host.home), {"event": "boundary", "session": "s9", "cwd": str(ROOT)},
+                                     {"trace": "00-dddd-01"})
+        self.assertEqual(self.host.tool(waiting, "xsm_inbox")[0], "ok")
+        self.assertTrue(self.host.bound(waiting, "s9"))
+        # Another conversation's trace, and none, are not this one's.
+        other = self.host.start(env={"DEVIN_TRACEPARENT": "00-bbbb-01"})
+        self.assertEqual(self.host.tool(other, "xsm_inbox")[0], "error")
+        bare = self.host.start()
+        self.assertEqual(self.host.tool(bare, "xsm_inbox")[0], "error")
+        # Once the conversation ends the note goes, and a later process of that trace is not connected.
+        self.host.hook(self.event("SessionEnd", reason="prompt_input_exit"), env=trace)
+        self.assertEqual([record["native_conversation"] for record in self.host.live(1)], ["s9"])
+        self.assertEqual(len(glob.glob(os.path.join(self.host.meeting, "h-*"))), 1)
+        late = self.host.start(env=trace)
+        self.assertEqual(self.host.tool(late, "xsm_inbox")[0], "error")
+        # A host that sends no key leaves no note at all.
+        self.host.hook(self.event("SessionStart", session="s2"))
+        self.assertEqual(len(glob.glob(os.path.join(self.host.meeting, "h-*"))), 1)
 
     def test_the_hook_script_itself_never_ends_with_a_failing_status(self):
         for payload in (self.event("UserPromptSubmit"), "not json {", "", [1, 2]):

@@ -7,6 +7,7 @@ import of xsm itself.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import socket
@@ -16,6 +17,46 @@ import time
 
 def rendezvous_dir():
     return os.environ.get("XSM_HOST_RENDEZVOUS") or "/tmp/xsm-%d" % os.getuid()
+
+
+def hint_path(runtime, profile, keys):
+    """Where a hook leaves the session its pairing keys name, for a bridge that starts later.
+
+    A host can replace an MCP child in the middle of a session (Devin does after a long idle
+    stretch). The new bridge has the same pairing keys as the hooks but has seen no hook yet;
+    this note tells it which conversation it serves. A host with no key leaves none."""
+    wanted = {name: value for name, value in sorted((keys or {}).items()) if value}
+    if not wanted:
+        return None
+    digest = hashlib.sha256(json.dumps([runtime, profile, wanted]).encode()).hexdigest()[:24]
+    return os.path.join(rendezvous_dir(), "h-%s.json" % digest)
+
+
+def remember(runtime, profile, request, keys):
+    """Keep, or drop at the end, the note for this hook's session. Never raises."""
+    try:
+        path = hint_path(runtime, profile, keys)
+        if path is None:
+            return
+        if request.get("event") == "end":
+            try:
+                os.unlink(path)
+            except FileNotFoundError:
+                pass
+            return
+        session, cwd = request.get("session"), request.get("cwd")
+        if not isinstance(session, str) or not session or not isinstance(cwd, str) or not os.path.isabs(cwd):
+            return
+        folder = os.path.dirname(path)
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        if os.lstat(folder).st_uid != os.getuid():
+            return
+        temporary = path + ".%d.tmp" % os.getpid()
+        with open(os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as stream:
+            json.dump({"session": session, "cwd": cwd, "runtime": runtime, "profile": profile, "t": time.time()}, stream)
+        os.replace(temporary, path)
+    except Exception:
+        pass
 
 
 def processes():
@@ -116,6 +157,7 @@ def ask(path, request, deadline):
 def call(runtime, profile, request, keys=None, seconds=1.5):
     """Find the bridge and ask it, all inside `seconds`. None on any failure."""
     deadline = time.monotonic() + seconds
+    remember(runtime, profile, request, keys)
     try:
         path = find(runtime, profile, request.get("session"), keys)
         return ask(path, request, deadline)

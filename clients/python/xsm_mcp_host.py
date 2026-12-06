@@ -11,6 +11,7 @@ evidence check for its own conversation store, and its hook mapping.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -46,6 +47,18 @@ def rendezvous_dir():
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise RuntimeError("xsm host rendezvous folder is not private to this user")
     return path
+
+
+HINT_SECONDS = 3 * 24 * 3600
+
+
+def hint_path(runtime, profile, keys):
+    """The note a hook leaves for this bridge's pairing keys (clients/python/xsm_hook_client.py)."""
+    wanted = {name: value for name, value in sorted((keys or {}).items()) if value}
+    if not wanted:
+        return None
+    digest = hashlib.sha256(json.dumps([runtime, profile, wanted]).encode()).hexdigest()[:24]
+    return os.path.join(rendezvous_dir(), "h-%s.json" % digest)
 
 
 def process_start(pid):
@@ -160,6 +173,34 @@ class Bridge:
         self.server = await asyncio.start_unix_server(self._hook, self.socket_path)
         os.chmod(self.socket_path, 0o600)
         self._beacon()
+        # A host that replaced this process in the middle of a conversation has already
+        # told the hooks which one it is; no hook may come before the next tool call.
+        self.spawn(self.adopt())
+
+    def _hint(self):
+        """The conversation the hooks left for these pairing keys, or None."""
+        try:
+            path = hint_path(self.runtime, self.profile, self.keys)
+            if path is None:
+                return None
+            info = os.lstat(path)
+            if info.st_uid != os.getuid() or time.time() - info.st_mtime > HINT_SECONDS:
+                return None
+            with open(path, encoding="utf-8") as stream:
+                value = json.load(stream)
+            if (value.get("runtime") != self.runtime or value.get("profile") != self.profile
+                    or not isinstance(value.get("session"), str) or not isinstance(value.get("cwd"), str)):
+                return None
+            return value["session"], value["cwd"]
+        except (OSError, ValueError, AttributeError, TypeError):
+            return None
+
+    async def adopt(self):
+        """Open the conversation a hook already named for this process, if none is open."""
+        if self.current is None and not self.closed:
+            hint = self._hint()
+            if hint is not None:
+                await self.bind(*hint)
 
     def _beacon(self):
         if not self.beacon_path:
@@ -423,6 +464,8 @@ class Bridge:
         return self.operations
 
     async def call(self, name, arguments):
+        if self.current is None:
+            await self.adopt()
         current = self.current
         if current is None:
             raise RuntimeError(NOT_CONNECTED)
