@@ -73,9 +73,14 @@
         "running_workers",
         "workers",
         "unattended",
-        "just_formed",
         "recommend",
-        "reason"
+        "reason",
+        "founder",
+        "team_folder",
+        "wbs",
+        "machine",
+        "canonical_machine",
+        "canonical_here"
       ],
       "additionalProperties": false,
       "properties": {
@@ -154,10 +159,10 @@
           }
         },
         "unattended": {
-          "type": "boolean"
-        },
-        "just_formed": {
-          "type": "boolean"
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "recommend": {
           "enum": [
@@ -187,6 +192,39 @@
           "items": {
             "type": "string"
           }
+        },
+        "founder": {
+          "type": "boolean"
+        },
+        "team_folder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wbs": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "machine": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "canonical_machine": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "canonical_here": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     },
@@ -197,7 +235,8 @@
         "title",
         "owner",
         "reassign_to",
-        "update"
+        "update",
+        "command"
       ],
       "additionalProperties": false,
       "properties": {
@@ -228,6 +267,10 @@
         },
         "verifier_conflict": {
           "type": "boolean"
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -262,6 +305,7 @@
           "enum": [
             "ambiguous_owner",
             "no_succession",
+            "seat_not_moved",
             "successor_not_member",
             "verifier_conflict"
           ]

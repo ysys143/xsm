@@ -11,6 +11,11 @@
       "team": "fixture",
       "choose_team": [],
       "lead": "lead@fixture",
+      "team_folder": "/fixture/xsm/teams/fixture",
+      "wbs": "/fixture/xsm/teams/fixture/wbs.json",
+      "machine": "fixture-host",
+      "canonical_machine": "this machine (fixture-host)",
+      "canonical_here": true,
       "adoption": {
         "state": "unconfirmed",
         "answer": null,
@@ -25,7 +30,7 @@
         "b"
       ],
       "unattended": false,
-      "just_formed": false,
+      "founder": false,
       "recommend": "yes",
       "reason": "this session runs 2 workers, and the team has no decision on decision: project-management",
       "inbox_pending": 0
@@ -43,6 +48,11 @@
       "team": "fixture",
       "choose_team": [],
       "lead": "lead@fixture",
+      "team_folder": "/fixture/xsm/teams/fixture",
+      "wbs": "/fixture/xsm/teams/fixture/wbs.json",
+      "machine": "fixture-host",
+      "canonical_machine": "this machine (fixture-host)",
+      "canonical_here": true,
       "adoption": {
         "state": "unconfirmed",
         "answer": null,
@@ -57,7 +67,7 @@
         "b"
       ],
       "unattended": false,
-      "just_formed": false,
+      "founder": false,
       "recommend": "no",
       "reason": "dag-manager is not available to this session",
       "inbox_pending": 0
@@ -75,6 +85,11 @@
       "team": "fixture",
       "choose_team": [],
       "lead": "lead@fixture",
+      "team_folder": "/fixture/xsm/teams/fixture",
+      "wbs": "/fixture/xsm/teams/fixture/wbs.json",
+      "machine": "fixture-host",
+      "canonical_machine": "this machine (fixture-host)",
+      "canonical_here": true,
       "adoption": {
         "state": "adopted",
         "answer": "track in WBS",
@@ -89,7 +104,7 @@
         "b"
       ],
       "unattended": false,
-      "just_formed": false,
+      "founder": false,
       "recommend": "no",
       "reason": "the team already has a decision record on decision: project-management (answer: 'track in WBS')",
       "inbox_pending": 0
@@ -110,6 +125,11 @@
         "docs"
       ],
       "lead": null,
+      "team_folder": null,
+      "wbs": null,
+      "machine": null,
+      "canonical_machine": null,
+      "canonical_here": null,
       "adoption": null,
       "running_workers": 2,
       "workers": [
@@ -117,9 +137,83 @@
         "b"
       ],
       "unattended": false,
-      "just_formed": false,
+      "founder": false,
       "recommend": "no",
       "reason": "this session is in teams core, docs: name one with --team",
+      "inbox_pending": 0
+    }
+  },
+  {
+    "action": "status",
+    "result": {
+      "available": true,
+      "why_unavailable": null,
+      "runtime": "claude",
+      "home": "/fixture/home",
+      "skill": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/SKILL.md",
+      "cli": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/scripts/wbs.py",
+      "team": "fixture",
+      "choose_team": [],
+      "lead": "lead@fixture",
+      "team_folder": "/fixture/xsm/teams/fixture",
+      "wbs": "/fixture/xsm/teams/fixture/wbs.json",
+      "machine": "fixture-host",
+      "canonical_machine": "this machine (fixture-host)",
+      "canonical_here": true,
+      "adoption": {
+        "state": "unconfirmed",
+        "answer": null,
+        "decision": null,
+        "versions": 0,
+        "record": false,
+        "note": "no decision on the board yet"
+      },
+      "running_workers": 2,
+      "workers": [
+        "a",
+        "b"
+      ],
+      "unattended": null,
+      "founder": false,
+      "recommend": "no",
+      "reason": "whether a person is at this session is unknown, so nothing is recommended",
+      "inbox_pending": 0
+    }
+  },
+  {
+    "action": "status",
+    "result": {
+      "available": true,
+      "why_unavailable": null,
+      "runtime": "claude",
+      "home": "/fixture/home",
+      "skill": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/SKILL.md",
+      "cli": "/fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/scripts/wbs.py",
+      "team": "fixture",
+      "choose_team": [],
+      "lead": "lead on 0123abcd [claude]",
+      "team_folder": "/fixture/xsm/teams/fixture",
+      "wbs": "/fixture/xsm/teams/fixture/wbs.json",
+      "machine": "fixture-host",
+      "canonical_machine": "machine 0123abcd (the lead's)",
+      "canonical_here": false,
+      "adoption": {
+        "state": "unconfirmed",
+        "answer": null,
+        "decision": null,
+        "versions": 0,
+        "record": false,
+        "note": "no decision on the board yet"
+      },
+      "running_workers": 2,
+      "workers": [
+        "a",
+        "b"
+      ],
+      "unattended": false,
+      "founder": false,
+      "recommend": "yes",
+      "reason": "this session runs 2 workers, and the team has no decision on decision: project-management",
       "inbox_pending": 0
     }
   },
@@ -127,7 +221,7 @@
     "action": "check",
     "result": {
       "team": "fixture",
-      "wbs": "/fixture/teams/fixture/wbs.json",
+      "wbs": "/fixture/xsm/teams/fixture/wbs.json",
       "exists": false,
       "unfinished": 0,
       "proposals": [],
@@ -139,9 +233,9 @@
     "action": "check",
     "result": {
       "team": "fixture",
-      "wbs": "/fixture/teams/fixture/wbs.json",
+      "wbs": "/fixture/xsm/teams/fixture/wbs.json",
       "exists": true,
-      "unfinished": 3,
+      "unfinished": 4,
       "proposals": [
         {
           "node": "1.2",
@@ -154,6 +248,7 @@
             "--owner",
             "new"
           ],
+          "command": "python3 /fixture/home/plugins/cache/jstack/jstack/0.0.8/payload/skills/dag-manager/scripts/wbs.py update /fixture/xsm/teams/fixture/wbs.json --id 1.2 --owner new --render /fixture/xsm/teams/fixture/WBS.md --render-html /fixture/xsm/teams/fixture/WBS.html",
           "verifier_conflict": true
         }
       ],
@@ -171,6 +266,13 @@
           "owner": "ghost",
           "kind": "ambiguous_owner",
           "detail": "no session by the name 'ghost' is known here"
+        },
+        {
+          "node": "1.4",
+          "title": "moved elsewhere",
+          "owner": "gone",
+          "kind": "seat_not_moved",
+          "detail": "its handover did not move its seat in team fixture"
         }
       ],
       "inbox_pending": 0

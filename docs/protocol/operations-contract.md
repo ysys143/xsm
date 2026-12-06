@@ -99,13 +99,17 @@ argument. CLI and model hosts use the same board service for these effects.
 
 `xsm_wbs` supports status and check, both read only and for members. Status
 reports whether jstack's dag-manager is usable by the calling session (read from
-that session's recorded runtime and home), the team's decision on the board item
-`decision: project-management` (`track in WBS` adopted, `board only` declined,
-anything else unconfirmed), the workers the caller runs, and a recommendation
-that is advice: adopting needs the user's answer through `xsm_decide`. Check
-compares the owners of unfinished nodes in the team's wbs.json with the team as
-it is now and proposes reassignments after a handover; it writes nothing. The CLI
-`xsm wbs status|check --json` returns the same object.
+that session's recorded runtime and home), where the team's WBS lives (team folder,
+wbs.json, the lead's machine as the canonical one, this machine's name), the team's
+decision on the board item `decision: project-management` (`track in WBS` adopted,
+`board only` declined, anything else unconfirmed), the workers the caller runs
+(counted from one read of the ledger: nothing is recovered or written), and a
+recommendation that is advice: adopting needs the user's answer through `xsm_decide`.
+Check compares the owners of unfinished nodes in the team's wbs.json with the team
+as it is now and proposes reassignments after a handover, each with the whole command
+that applies it; it writes nothing. The CLI `xsm wbs status|check --json` returns the
+same object. Each action's result is validated against its own definition in
+[wbs-result.schema.json](wbs-result.schema.json) (`x-actionResults`).
 
 ## Question groups and explicit consumption
 

@@ -109,7 +109,7 @@ class WbsCheckTest(test_handover.HandoverTest):
         self.assertFalse(teams.is_member(teams.load(side), self.new))        # the seat did not move
         result = self.check(side)
         self.assertEqual(result['proposals'], [])
-        self.assertEqual(self.asks(result), [('2.1', 'successor_not_member')])
+        self.assertEqual(self.asks(result), [('2.1', 'seat_not_moved')])
 
     def test_a_team_joined_late_is_moved_without_an_announcement_and_still_gets_a_proposal(self):
         from xsm import board, handover, teams
@@ -175,6 +175,141 @@ class WbsCheckTest(test_handover.HandoverTest):
         result = self.check()
         self.assertEqual(result['proposals'], [])
         self.assertEqual(self.asks(result), [('1.1', 'no_succession')])
+
+    # -- every hop, in THIS team ---------------------------------------------------------------------
+
+    def test_a_chain_whose_first_hop_never_moved_this_teams_seat_gives_no_proposal(self):
+        """A -> B -> C where team `side` never moved, but C already sits in `side`."""
+        from xsm import handover, teams
+        side = self.side_team('side')
+        teams.add(self.lead, side, self.out, 'x')                  # C is an existing member
+        self.put_wbs(side, [node('2.1', 'lead')])
+        original = handover._board_team
+
+        def leaves_after_announcing(me, target, team, moved, left=None):
+            original(me, target, team, moved, left)
+            if team['name'] == side:
+                teams.remove(me, side, teams.member_of(me), None)
+
+        with mock.patch.object(handover, '_board_team', leaves_after_announcing):
+            self._hand_over()                                       # A -> B: `side` stays behind
+        handover.hand_over(self.new, self.out, 'goal: carry on', 'x')  # B -> C
+        self.assertTrue(teams.is_member(teams.load(side), self.out))
+        result = self.check(side)
+        self.assertEqual(result['proposals'], [])
+        self.assertEqual(self.asks(result), [('2.1', 'seat_not_moved')])
+
+    def test_a_second_hop_that_is_still_moving_gives_no_proposal(self):
+        from xsm import handover, paths, teams
+        self.put_wbs('core', [node('1.1', 'lead')])
+        self._hand_over()                                           # A -> B, core moved
+        handover.hand_over(self.new, self.out, 'goal: carry on', 'x')   # B -> C, core moved to C
+        self.assertEqual(self.proposals(self.check()), {'1.1': 'out'})
+        record = handover.load(self.new)
+        paths.write_json(handover._file(record['from_identity']), dict(record, state='moving'))
+        result = self.check()
+        self.assertEqual(result['proposals'], [])
+        self.assertEqual(self.asks(result), [('1.1', 'no_succession')])
+        self.assertIn('did not finish', result['ask'][0]['detail'])
+
+    # -- who the owner is ----------------------------------------------------------------------------
+
+    def twin(self):
+        """Two members of core called `dup`, in two homes."""
+        from xsm import registry, teams
+        one = registry.upsert('codex', self.home, 'dup-1', os.getpid(), self.tmp, name='dup')
+        other_home = os.path.join(self.tmp, 'claude-x')
+        os.makedirs(other_home)
+        two = registry.upsert('claude', other_home, 'dup-2', os.getpid(), self.tmp, name='dup')
+        teams.add(self.lead, 'core', registry.by_session('codex', 'dup-1'), 'x')
+        teams.add(self.lead, 'core', registry.by_session('claude', 'dup-2'), 'x')
+        return one, two
+
+    def test_a_name_two_current_members_share_is_ambiguous(self):
+        self.twin()
+        self.put_wbs('core', [node('1.1', 'dup')])
+        result = self.check()
+        self.assertEqual(result['proposals'], [])
+        self.assertEqual(self.asks(result), [('1.1', 'ambiguous_owner')])
+        self.assertIn('name@home', result['ask'][0]['detail'])
+
+    def test_a_qualified_name_picks_one_of_two_members(self):
+        self.twin()
+        self.put_wbs('core', [node('1.1', 'dup@codex'), node('1.2', 'dup@claude-x')])
+        result = self.check()
+        self.assertEqual((result['proposals'], result['ask']), ([], []))
+
+    def test_a_qualified_owner_still_resolves_after_the_handover(self):
+        self.put_wbs('core', [node('1.1', 'lead@codex')])
+        self.assertEqual(self.check()['proposals'], [])
+        self._hand_over()
+        result = self.check()
+        self.assertEqual(self.proposals(result), {'1.1': 'next'})
+
+    def test_a_remote_handover_testimony_is_succession_evidence(self):
+        from xsm import handover, network_identity, paths, teams
+        machine, home_id = 'ab' * 32, 'cd' * 32
+        old = {'machine': machine, 'runtime': 'claude', 'home_id': home_id, 'session_id': 'remote-old'}
+        new = {'machine': machine, 'runtime': 'claude', 'home_id': home_id, 'session_id': 'remote-new'}
+        rec = teams.load('core')
+        rec['members'].append(dict(new, name='far-new'))
+        paths.write_json(teams._file('core'), rec)
+        owner = network_identity.target(old)
+        self.put_wbs('core', [node('1.1', owner)])
+        self.assertEqual(self.asks(self.check()), [('1.1', 'no_succession')])        # no testimony yet
+        handover.receive_testimony(machine, old, new)
+        result = self.check()
+        self.assertEqual(self.proposals(result), {'1.1': 'far-new'})
+        # a testimony whose successor is not in the team is not a proposal
+        rec = teams.load('core')
+        rec['members'] = [m for m in rec['members'] if m.get('session_id') != 'remote-new']
+        paths.write_json(teams._file('core'), rec)
+        result = self.check()
+        self.assertEqual((result['proposals'], self.asks(result)), ([], [('1.1', 'successor_not_member')]))
+
+    # -- the printed command runs ----------------------------------------------------------------------
+
+    def test_the_printed_command_is_complete_and_runs_with_the_real_dag_manager(self):
+        import pwd
+        import shlex
+        import subprocess
+        real = os.path.join(pwd.getpwuid(os.getuid()).pw_dir,
+                            '.claude/plugins/cache/jstack/jstack/0.0.8/payload')
+        if not os.path.isfile(os.path.join(real, 'skills/dag-manager/scripts/wbs.py')):
+            self.skipTest('jstack 0.0.8 dag-manager is not installed at %s' % real)
+        from xsm import teams, wbs_status
+        folder = teams.folder('core')
+        cli = os.path.join(real, 'skills/dag-manager/scripts/wbs.py')
+        wbs = os.path.join(folder, 'wbs.json')
+        render = ['--render', os.path.join(folder, 'WBS.md'), '--render-html', os.path.join(folder, 'WBS.html')]
+        for args in (['init', wbs, '--title', 't', '--goal', 'g'] + render,
+                     ['add', wbs, '--id', '1', '--title', 'P', '--kind', 'group'],
+                     ['add', wbs, '--id', '1.1', '--title', 'work', '--kind', 'task', '--owner', 'lead'],
+                     ['update', wbs, '--id', '1.1', '--status', 'wip'] + render):
+            done = subprocess.run(['python3', cli] + args, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self._hand_over()
+        with mock.patch.object(wbs_status, 'detect', return_value={'cli': cli}):
+            result = wbs_status.check(self.bee, 'core')
+        command = result['proposals'][0]['command']
+        self.assertIn('--render', command)
+        self.assertIn('--render-html', command)
+        self.assertEqual(shlex.split(command)[:3], ['python3', cli, 'update'])
+        done = subprocess.run(shlex.split(command), capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, command + '\n' + done.stdout + done.stderr)
+        with open(os.path.join(folder, 'WBS.md'), encoding='utf-8') as fh:
+            self.assertIn('| next |', fh.read())
+        self.assertEqual(subprocess.run(['python3', cli, 'validate', wbs], capture_output=True).returncode, 0)
+        self.assertEqual(wbs_status.check(self.bee, 'core')['proposals'], [])
+
+    def test_without_the_dag_manager_path_the_command_says_so(self):
+        from xsm import wbs_status
+        self.put_wbs('core', [node('1.1', 'lead')])
+        self._hand_over()
+        with mock.patch.object(wbs_status, 'detect', return_value={'cli': None}):
+            command = wbs_status.check(self.bee, 'core')['proposals'][0]['command']
+        self.assertIn('<dag-manager scripts/wbs.py>', command)
+        self.assertIn('--render-html', command)
 
     def test_a_member_by_label_is_a_member(self):
         from xsm import teams

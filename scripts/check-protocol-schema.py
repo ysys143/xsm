@@ -163,6 +163,8 @@ def output_contract(trace=None):
     Draft202012Validator.check_schema(team_schema)
     board_schema = json.loads((ROOT / 'docs/protocol/board-result.schema.json').read_text())
     Draft202012Validator.check_schema(board_schema)
+    wbs_schema = json.loads((ROOT / 'docs/protocol/wbs-result.schema.json').read_text())
+    Draft202012Validator.check_schema(wbs_schema)
     doc_schema = json.loads((ROOT / 'docs/protocol/doc-result.schema.json').read_text())
     Draft202012Validator.check_schema(doc_schema)
     send_schema = json.loads((ROOT / 'docs/protocol/send-result.schema.json').read_text())
@@ -266,7 +268,7 @@ def output_contract(trace=None):
                     raise ValueError('document observation lacks a declared action')
                 Draft202012Validator({'$ref': doc_schema['x-actionResults'][action],
                                       '$defs': doc_schema['$defs']}).validate(frame['result'])
-            for operation, action_schema in (('xsm_board', board_schema), ('xsm_team', team_schema)):
+            for operation, action_schema in (('xsm_board', board_schema), ('xsm_team', team_schema), ('xsm_wbs', wbs_schema)):
                 if observation.get('operation') == operation:
                     action = observation.get('action')
                     if action not in action_schema['x-actionResults']:
@@ -842,6 +844,57 @@ def board_contract():
     return dict(examples=len(examples), rejected=len(invalid), actions=len(validators))
 
 
+def wbs_contract():
+    """xsm_wbs results: each action validates against its own definition, so a result with a
+    missing or foreign field, or one action's result under the other action, is refused."""
+    schema = json.loads((ROOT / 'docs/protocol/wbs-result.schema.json').read_text())
+    examples = json.loads((ROOT / 'docs/protocol/wbs-result-examples.json').read_text())
+    Draft202012Validator.check_schema(schema)
+    validators = {action: Draft202012Validator({'$ref': ref, '$defs': schema['$defs']})
+                  for action, ref in schema['x-actionResults'].items()}
+    for example in examples:
+        validators[example['action']].validate(example['result'])
+    declared = json.loads((ROOT / 'docs/protocol/operations.schema.json').read_text())['$defs']['xsm_wbs']['properties']['action']['enum']
+    if set(schema['x-actionResults']) != set(declared) or {e['action'] for e in examples} != set(declared):
+        raise ValueError('wbs action result coverage differs from public catalog')
+    status = next(e['result'] for e in examples if e['action'] == 'status')
+    check = next(e['result'] for e in examples if e['action'] == 'check' and e['result']['proposals'])
+    invalid = [('status', {'unrelated': True}), ('check', {'unrelated': True}), ('status', check), ('check', status)]
+    for field in ('available', 'recommend', 'adoption', 'team_folder', 'wbs', 'canonical_here', 'unattended', 'founder'):
+        bad = copy.deepcopy(status)
+        del bad[field]
+        invalid.append(('status', bad))
+    for field in ('team', 'wbs', 'exists', 'proposals', 'ask'):
+        bad = copy.deepcopy(check)
+        del bad[field]
+        invalid.append(('check', bad))
+    for field in ('node', 'title', 'owner', 'reassign_to', 'update', 'command'):
+        bad = copy.deepcopy(check)
+        del bad['proposals'][0][field]
+        invalid.append(('check', bad))
+    for field in ('node', 'owner', 'kind', 'detail'):
+        bad = copy.deepcopy(check)
+        del bad['ask'][0][field]
+        invalid.append(('check', bad))
+    for action, source, path, value in (
+            ('status', status, ['recommend'], 'maybe'), ('status', status, ['running_workers'], -1),
+            ('status', status, ['workers'], 'a'), ('status', status, ['adoption', 'state'], 'approved'),
+            ('status', status, ['unattended'], 'no'), ('status', status, ['extra'], True),
+            ('check', check, ['exists'], 'yes'), ('check', check, ['proposals', 0, 'command'], ''),
+            ('check', check, ['proposals', 0, 'update'], '--id'), ('check', check, ['ask', 0, 'kind'], 'invented'),
+            ('check', check, ['unfinished'], -1)):
+        bad = copy.deepcopy(source)
+        target = bad
+        for part in path[:-1]:
+            target = target[part]
+        target[path[-1]] = value
+        invalid.append((action, bad))
+    for action, value in invalid:
+        if validators[action].is_valid(value):
+            raise ValueError('invalid wbs result accepted: ' + repr(value))
+    return dict(examples=len(examples), rejected=len(invalid), actions=len(validators))
+
+
 def team_contract():
     schema = json.loads((ROOT / 'docs/protocol/team-result.schema.json').read_text())
     examples = json.loads((ROOT / 'docs/protocol/team-result-examples.json').read_text())
@@ -1044,7 +1097,7 @@ def run(trace=None):
                 validator='jsonschema', validatorVersion=importlib.metadata.version('jsonschema'),
                 scope='request and output structures; no full operation results or semantic certification',
                 output=output_contract(trace), operations=operations_contract(), profileMigration=profile_migration_contract(), files=files_contract(), ack=ack_contract(),
-                discovery=discovery_contract(), team=team_contract(), board=board_contract(), doc=doc_contract(), send=send_contract(), question=question_contract(), publication=publication_contract(), decisionStatus=decision_status_contract(), grant=grant_contract(), approval=approval_contract(), decide=decide_contract(), scopeResult=scope_contract(), endorsement=endorsement_contract(), handover=handover_contract(), owned=owned_contract(), errors=error_contract())
+                discovery=discovery_contract(), team=team_contract(), board=board_contract(), wbs=wbs_contract(), doc=doc_contract(), send=send_contract(), question=question_contract(), publication=publication_contract(), decisionStatus=decision_status_contract(), grant=grant_contract(), approval=approval_contract(), decide=decide_contract(), scopeResult=scope_contract(), endorsement=endorsement_contract(), handover=handover_contract(), owned=owned_contract(), errors=error_contract())
 
 
 if __name__ == '__main__':

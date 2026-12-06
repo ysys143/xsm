@@ -176,6 +176,28 @@ class DetectionTest(WbsBase):
             if want or 'enabled = true\nenabled' not in text:
                 self.assertEqual(wbs_status.codex_enabled(text, use_tomllib=True), want, text)
 
+    def test_the_reader_is_not_fooled_by_strings_comments_or_arrays(self):
+        """Both readers (tomllib where there is one, the 3.9 scan always) must agree."""
+        from xsm import wbs_status
+        header = '[plugins."jstack@jstack"]\n'
+        cases = {
+            'x = """\n' + header + 'enabled = true\n"""\n': False,              # the reviewer's sample
+            "x = \'\'\'\n" + header + "enabled = true\n\'\'\'\n": False,
+            '# ' + header + '# enabled = true\n': False,
+            header + 'enabled = true\n': True,
+            header + 'note = """\nenabled = false\n[tui]\n"""\nenabled = true\n': True,
+            header + 'note = """\nenabled = true\n"""\n': False,
+            'a = [\n  [1, 2],\n  [3],\n]\n' + header + 'enabled = true # on\n': True,
+            'a = [\n  "x",\n  "[plugins.\\"jstack@jstack\\"]",\n]\n': False,
+            header.rstrip() + ' # trailing\nenabled = true\n': True,
+            's = "a \\" # not a comment"\n' + header + 'enabled = true\n': True,
+            'x = """a ""\\"\n' + header + 'enabled = true\n"""\n': False,
+            header + 'enabled = "true"\n': False,
+        }
+        for text, want in cases.items():
+            self.assertEqual(wbs_status.codex_enabled(text, use_tomllib=False), want, text)
+            self.assertEqual(wbs_status.codex_enabled(text, use_tomllib=True), want, text)
+
     def test_codex_without_cache_or_plugin_dir_is_off(self):
         me = self.session('codex', self.cx, 'cx1', 'cx')
         codex_home(self.cx, versions=())
@@ -357,17 +379,25 @@ class WorkerCountTest(WbsBase):
         self.worker('theirs', self.me, parent_native=theirs)        # my ref, but another native parent
         self.assertEqual(self.count(), ['mine'])
 
-    def test_owned_idle_and_busy_count(self):
+    def journal(self, worker, controller, ident, phase='running'):
         from xsm import owned_requests
+        with owned_requests._locked(self.me) as state:
+            state['contexts']['ctx-' + ident] = {}
+            state['requests'][ident] = {'id': ident, 'worker': {'id': worker['id']}, 'state': phase,
+                                        'context_id': 'ctx-' + ident, 'events': [],
+                                        'reservation': {'controller': controller}}
+
+    def test_owned_idle_and_busy_count(self):
+        from xsm import identity
         idle = self.owned('svc-idle', self.me)
         busy = self.owned('svc-busy', self.me)
+        stuck = self.owned('svc-stuck', self.me)
+        self.assertEqual(self.count(), ['svc-busy', 'svc-idle', 'svc-stuck'])
+        self.journal(busy, {'pid': os.getpid(), 'lstart': identity.process_start(os.getpid())}, 'r-busy')
+        self.assertEqual(self.count(), ['svc-busy', 'svc-idle', 'svc-stuck'])
+        # a running request whose controller died is `unknown`: neither busy nor idle
+        self.journal(stuck, {'pid': 999999, 'lstart': 'Thu Jan  1 00:00:00 2026'}, 'r-stuck')
         self.assertEqual(self.count(), ['svc-busy', 'svc-idle'])
-        rows = [{'status': 'running', 'worker': {'id': busy['id']}}]
-        with mock.patch.object(owned_requests, 'recover', return_value=rows):
-            self.assertEqual(self.count(), ['svc-busy', 'svc-idle'])
-        rows = [{'status': 'unknown', 'worker': {'id': busy['id']}}]
-        with mock.patch.object(owned_requests, 'recover', return_value=rows):
-            self.assertEqual(self.count(), ['svc-idle'])        # unknown is neither busy nor idle
         self.assertEqual(idle['mode'], 'owned')
 
     def test_another_sessions_owned_worker_does_not_count(self):
@@ -402,16 +432,26 @@ class RecommendationTest(WbsBase):
     def test_a_team_just_formed_is_recommended(self):
         self.team()
         got = self.status()
-        self.assertEqual((got['recommend'], got['team'], got['just_formed']), ('yes', 'core', True))
+        self.assertEqual((got['recommend'], got['team'], got['founder']), ('yes', 'core', True))
         self.assertIn('xsm_decide', got['reason'])
         self.assertIn(ITEM, got['reason'])
         self.assertIsNone(got['lead'])
 
-    def test_two_workers_in_an_older_team_are_recommended(self):
+    def test_a_founder_is_recommended_whenever_the_team_has_no_decision_there_is_no_clock(self):
         self.team()
-        self.age('core')
-        self.worker('a')
+        self.age('core', 86400)                      # a day later, or a minute later: the same answer
+        self.assertEqual(self.status()['recommend'], 'yes')
+        self.decide('board only')
         self.assertEqual(self.status()['recommend'], 'no')
+
+    def test_a_member_who_did_not_make_the_team_needs_two_workers(self):
+        from xsm import teams
+        self.team('core', me=self.other)
+        teams.add(self.other, 'core', self.me, 'x')
+        self.worker('a')
+        got = self.status()
+        self.assertEqual((got['founder'], got['recommend'], got['running_workers']), (False, 'no', 1))
+        self.assertIn('did not make the team', got['reason'])
         self.worker('b')
         got = self.status()
         self.assertEqual((got['recommend'], got['running_workers']), ('yes', 2))
@@ -430,6 +470,14 @@ class RecommendationTest(WbsBase):
             got = self.status()
         self.assertEqual((got['recommend'], got['unattended']), ('no', True))
         self.assertIn('no person', got['reason'])
+
+    def test_an_unknown_attendance_recommends_nothing(self):
+        from xsm import consent
+        self.team()
+        with mock.patch.object(consent, 'unattended', side_effect=OSError('lookup failed')):
+            got = self.status()
+        self.assertEqual((got['recommend'], got['unattended']), ('no', None))
+        self.assertIn('unknown', got['reason'])
 
     def test_a_decision_record_ends_the_recommendation(self):
         self.team()
@@ -469,6 +517,17 @@ class RecommendationTest(WbsBase):
         named = self.status('docs')
         self.assertEqual((named['team'], named['choose_team'], named['recommend']), ('docs', [], 'yes'))
 
+    def test_a_pair_team_counts_as_a_team_so_the_caller_must_choose(self):
+        from xsm import paths, teams
+        self.team('core')
+        self.team('pair-abc')
+        rec = teams.load('pair-abc')
+        rec['pair'] = {'collaboration': 'abc'}
+        paths.write_json(teams._file('pair-abc'), rec)
+        got = self.status()
+        self.assertEqual((got['team'], got['choose_team'], got['recommend']), (None, ['core', 'pair-abc'], 'no'))
+        self.assertEqual(self.status('core')['recommend'], 'yes')
+
     def test_a_team_the_caller_is_not_in_is_refused(self):
         from xsm import wbs_status
         self.team('core', me=self.other)
@@ -489,12 +548,107 @@ class RecommendationTest(WbsBase):
         self.assertEqual((got['team'], got['recommend']), (None, 'no'))
         self.assertNotIn('form a team', got['reason'])
 
-    def test_a_team_created_by_someone_else_is_not_just_formed(self):
+    def test_a_team_created_by_someone_else_has_no_founder_here(self):
         from xsm import teams
         self.team('core', me=self.other)
         teams.add(self.other, 'core', self.me, 'x')
         got = self.status()
-        self.assertEqual((got['just_formed'], got['recommend']), (False, 'no'))
+        self.assertEqual((got['founder'], got['recommend']), (False, 'no'))
+
+    def test_status_says_where_the_wbs_lives_and_which_machine_is_canonical(self):
+        import socket
+        from xsm import teams
+        self.team()
+        got = self.status()
+        self.assertEqual(got['team_folder'], teams.folder('core'))
+        self.assertEqual(got['wbs'], os.path.join(teams.folder('core'), 'wbs.json'))
+        self.assertEqual(got['machine'], socket.gethostname())
+        self.assertEqual((got['canonical_machine'], got['canonical_here']), (None, None))     # no lead yet
+        teams.set_lead(self.me, 'core', teams.member_of(self.me), 'x')
+        got = self.status()
+        self.assertTrue(got['canonical_here'])
+        self.assertIn(socket.gethostname(), got['canonical_machine'])
+        from xsm import wbs_status
+        text = wbs_status.render_status(got)
+        self.assertIn(got['wbs'], text)
+        self.assertIn('canonical machine', text)
+
+    def test_a_remote_lead_makes_its_machine_the_canonical_one(self):
+        from xsm import paths, teams
+        self.team()
+        rec = teams.load('core')
+        rec['lead'] = {'machine': 'ab' * 32, 'runtime': 'claude', 'home_id': 'cd' * 32, 'session_id': 's1', 'name': 'far'}
+        paths.write_json(teams._file('core'), rec)
+        got = self.status()
+        self.assertEqual(got['canonical_here'], False)
+        self.assertIn('machine abababab', got['canonical_machine'])
+
+
+class ReadOnlyTest(WbsBase):
+    """status asks; it must not change the ledger it reads (owned_requests.recover repairs and
+    saves a journal whose controller died, and workers.state() runs it)."""
+
+    def setUp(self):
+        super().setUp()
+        claude_home(self.chome)
+        self.team()
+
+    def owned(self, name):
+        from xsm import workers
+        with mock.patch.object(workers, '_check_installed'), \
+                mock.patch.dict(os.environ, {k: '' for _, keys in workers.FRAMEWORKS for k in keys}):
+            return workers.create_owned('claude', caller=self.me, name=name, home=self.tmp + '/owned-' + name)
+
+    def request(self, state, worker, controller, ident):
+        state['contexts']['ctx-' + ident] = {}
+        state['requests'][ident] = {'id': ident, 'worker': {'id': worker['id']}, 'state': 'running', 'context_id': 'ctx-' + ident,
+                                    'reservation': {'controller': controller}, 'events': []}
+
+    def snapshot(self):
+        found = {}
+        for folder, _, names in os.walk(self.tmp):
+            for name in names:
+                path = os.path.join(folder, name)
+                with open(path, 'rb') as fh:
+                    found[os.path.relpath(path, self.tmp)] = fh.read()
+        return found
+
+    def test_status_leaves_the_worker_ledger_and_requests_byte_for_byte_alone(self):
+        from xsm import identity, owned_requests
+        idle, live, dead = self.owned('svc-idle'), self.owned('svc-live'), self.owned('svc-dead')
+        with owned_requests._locked(self.me) as state:
+            self.request(state, live, {'pid': os.getpid(), 'lstart': identity.process_start(os.getpid())}, 'r-live')
+            self.request(state, dead, {'pid': 999999, 'lstart': 'Thu Jan  1 00:00:00 2026'}, 'r-dead')
+        before = self.snapshot()
+        self.assertTrue(any(name.startswith('owned') for name in before), sorted(before))
+        got = self.status()
+        after = self.snapshot()
+        self.assertEqual(sorted(after), sorted(before))
+        self.assertEqual([n for n in before if before[n] != after[n]], [])
+        # the dead controller's request is `unknown`, which neither counts as busy nor idle
+        self.assertEqual(sorted(got['workers']), ['svc-idle', 'svc-live'])
+        self.assertEqual(got['running_workers'], 2)
+        self.assertEqual(idle['mode'], 'owned')
+
+    def test_status_does_not_repair_the_journal_a_recovery_would(self):
+        """The contrast: recover() DOES change this journal, so the byte test above can fail."""
+        from xsm import owned_requests
+        dead = self.owned('svc-dead')
+        with owned_requests._locked(self.me) as state:
+            self.request(state, dead, {'pid': 999999, 'lstart': 'Thu Jan  1 00:00:00 2026'}, 'r-dead')
+        before = self.snapshot()
+        self.status()
+        self.assertEqual(self.snapshot(), before)
+        owned_requests.recover(self.me)
+        self.assertNotEqual(self.snapshot(), before)
+
+    def test_a_plain_worker_listing_is_read_only_too(self):
+        from xsm import identity, workers
+        workers.save({'name': 'a', 'parent_ref': self.me['ref'], 'created': 1.0, 'mode': 'background',
+                      'pid': os.getpid(), 'lstart': identity.lstart(os.getpid())})
+        before = self.snapshot()
+        got = self.status()
+        self.assertEqual((got['workers'], self.snapshot()), (['a'], before))
 
 
 class InterfaceTest(WbsBase):
