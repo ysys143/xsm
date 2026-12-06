@@ -155,6 +155,27 @@ class EntryPointTest(TempState):
         with mock.patch.object(foreign_host, "nearer", return_value="devin"):
             self.assertEqual(registry._me(None, self.user_home), (None, "none:foreign-host"))
 
+    def test_a_message_delivered_to_such_a_host_says_to_answer_with_the_tool_not_the_command(self):
+        from xsm import envelope
+        for kind in ("note", "task", "reply"):
+            wire = envelope.build("please look", msg_id="m1", kind=kind, reply_to="m0" if kind == "reply" else None,
+                                  sender={"name": "x", "alias": "c", "ref": "ffffff"}, scope="p")
+            parsed = envelope.parse(wire)
+            for runtime in ("devin", "agy"):
+                text = envelope.sender_context(parsed, runtime)
+                self.assertIn(envelope.TOOL_REPLY, text, (kind, runtime))
+                self.assertIn('"target": "ref:ffffff"', text)
+                self.assertIn('"reply_to": "m1"', text)
+                self.assertNotIn(" send ref:ffffff", text)
+                self.assertNotIn("Bash", text)
+                self.assertNotIn("--outcome", text)
+            # A host with its own shell identity keeps the command it always had.
+            for runtime in ("claude", "pi", "hermes"):
+                text = envelope.sender_context(parsed, runtime)
+                self.assertNotIn(envelope.TOOL_REPLY, text)
+                self.assertIn(" send ref:ffffff", text)
+            self.assertIn("Unrestricted-shell fallback", envelope.sender_context(parsed, "codex"))
+
     def test_the_claude_server_offers_no_tools_under_another_cli_and_leaves_no_trace(self):
         from xsm import foreign_host, mcp, paths
         asked = [{"jsonrpc": "2.0", "id": 0, "method": "server/discover"},
