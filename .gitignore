@@ -36,3 +36,7 @@ CLAUDE.local.md
 /.jstack/tasks/xsm-terminal-en/
 /deliverables/xsm-i18n-20261105/
 /.jstack/tasks/xsm-i18n-spacing/
+
+# Local project skill: rolls a release out to the maintainer's own machines.
+/.agents/skills/xsm-rollout/
+/.claude/skills/xsm-rollout
