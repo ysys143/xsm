@@ -715,7 +715,7 @@ def xsm_on_path() -> list:
 # What makes xsm run, relative to its folder: the package, the hooks, the skill
 # and the launcher. A copy that cannot name its commit is compared by these.
 RUNTIME_FILES = ("xsm/*.py", "xsm/vendor/**", "hooks/*", "skills/**", "bin/xsm",
-                 "integrations/worker-providers.json", "integrations/host-processes.json",
+                 "integrations/worker-providers.json", "integrations/host-processes.json", "integrations/host-skill/SKILL.md",
                  "clients/typescript/*.mjs", "clients/typescript/*.d.mts", "clients/python/*.py",
                  "integrations/*/*.mjs", "integrations/*/*.py", "integrations/*/plugin.yaml",
                  "integrations/openclaw/openclaw.plugin.json",

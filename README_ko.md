@@ -54,6 +54,8 @@ bin/xsm protocol install devin --home <devin-config-dir>      # 예: ~/.config/d
 bin/xsm protocol install agy --home <agy-config-root>        # 예: ~/.gemini/config, --allow-tools 권장
 ```
 
+Devin과 agy는 이 연결을 설치하면 xsm 명령도 생깁니다(Devin `/xsm`, agy `/xsm:xsm`). 0.7.0에는 없고 main에 있습니다.
+
 설치 뒤 해당 런타임을 재시작/재로딩합니다. 활성화와 선택 기능은 각 설치 안내를 따릅니다.
 0.6.0의 실험적 연결이며, Devin과 agy는 0.7.0의 실험적 연결입니다. 모든 런타임·메신저의
 전체 기능이 동일하게 지원된다는 뜻은 아닙니다. `--allow-tools` 없이 설치하면 Devin과 agy가 xsm 도구를 부를 때마다

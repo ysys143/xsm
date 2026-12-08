@@ -176,7 +176,7 @@ Google OAuth, Devin이 `devin auth login`으로 로그인했다. 격리된 `XSM_
 | P0-11 | 자식 미참여 | Devin 서브에이전트는 자기 훅도 MCP 자식도 없다. agy 서브에이전트는 자기 `conversationId`로 훅이 뜨고 `rootConversationId`가 루트를 가리킨다. 직접 부모는 주어지지 않는다. |
 | P0-12 | — | Devin의 자격 증명·세션 DB·잠금·신뢰 기록은 일회용 `XDG_DATA_HOME`에, agy의 상태는 일회용 `HOME`에 생겼다. 실제 Devin 설정·자격 증명·세션 DB는 바뀌지 않았다. 실제 `sessions.db-shm`의 수정 시각은 실측과 무관하게 1분쯤마다 바뀐다. |
 | P0-13 | **ACP 프런트엔드** | 두 CLI의 `acp` 모드 모두 `session/new`가 프롬프트 전에 세션 ID를 돌려주고, 그때 준 MCP 서버를 띄우고, 훅이 같은 ID로 뜬다. `session/cancel`은 `stopReason: cancelled`로 끝난다. |
-| P0-14 | 링크 안 함 | 셸 `xsm`의 호출자는 Claude·Codex 조상으로만 풀린다(`xsm/registry.py`). 둘째 조건이 성립할 수 없어 실측하지 않았다. |
+| P0-14 | 링크 안 함 | 셸 `xsm`의 호출자는 Claude·Codex 조상으로만 풀린다(`xsm/registry.py`). 둘째 조건이 성립할 수 없어 실측하지 않았다. 2026-12-08 추가: 이 때문에 두 CLI에 칠 명령이 없었다. 셸 스킬 링크 대신 도구를 쓰는 전용 스킬(`integrations/host-skill/SKILL.md`)을 설치한다. 격리 프로필의 대화형 세션에서 agy 1.5.26의 `/xsm:xsm list`와 Devin 3000.15.14의 `/xsm list`가 `xsm_discover`를 부른 것을 확인했다. |
 
 ### 설계에 주는 결론
 

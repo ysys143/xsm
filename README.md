@@ -54,6 +54,8 @@ bin/xsm protocol install devin --home <devin-config-dir>      # e.g. ~/.config/d
 bin/xsm protocol install agy --home <agy-config-root>        # e.g. ~/.gemini/config; add --allow-tools
 ```
 
+Devin and agy get an xsm command with the binding (`/xsm` in Devin, `/xsm:xsm` in agy); it is on main, not in 0.7.0.
+
 Restart/reload that runtime afterward. See its setup guide for activation and optional capabilities.
 These bindings are experimental in 0.6.0, and Devin and agy are experimental in 0.7.0. Full feature parity
 across runtimes and messenger platforms is not claimed. Without `--allow-tools`, Devin and agy ask before every

@@ -29,6 +29,7 @@ xsm protocol uninstall devin --home ~/.config/devin
 - `config.json`의 `hooks`에 `SessionStart`·`UserPromptSubmit`·`PostToolUse`·`Stop`·`SessionEnd` 항목 하나씩.
   각 명령은 `#xsm-devin-hook <설치 ID>`로 끝나, 그 설치가 쓴 항목만 알아본다.
 - `mcp_config.json`의 `mcpServers.xsm` 항목 하나.
+- `skills/xsm/SKILL.md` 파일 하나. 같은 자리에 남의 파일이 있으면 설치를 거부하고 보존한다.
 
 `config.json`은 Devin과 다른 도구도 쓰는 파일이다. 그래서 파일이 아니라 항목을 소유한다. 다른 도구의 훅 그룹과
 다른 키는 그대로 두고, 제거하면 소유한 항목만 지워 원래 파일과 바이트가 같아진다. 사용자가 고친 항목,
@@ -45,6 +46,13 @@ Devin은 MCP 도구를 부를 때마다 승인을 묻는다. 승인 대기가 cl
 `xsm protocol install devin --home <폴더> --allow-tools`는 `permissions.allow`에 `mcp__xsm__*` 규칙 하나를
 더하고, 제거할 때 그 규칙만 되돌린다. 사용자가 이미 가진 같은 규칙은 사용자의 것으로 남긴다.
 옵션 없이 설치하면 `install`·`inspect` 출력이 승인 질문이 뜬다고 알린다.
+
+### 명령
+
+설치하면 Devin에서 `/xsm`을 쓸 수 있다. 예: `/xsm list`, `/xsm send <대상> <내용>`, `/xsm inbox`. 이 스킬
+([원본](../../integrations/host-skill/SKILL.md))은 셸 `xsm`이 아니라 브리지의 도구를 부른다. Claude Code의 xsm 스킬이
+함께 있으면 목록에 `/devin:xsm`과 `/claude:xsm`으로 갈라져 보인다. `/claude:xsm`은 셸용이라 Devin에서는 동작하지 않는다.
+0.7.0에는 이 스킬이 없다. 0.7.0 설치본에는 `install`을 다시 실행해 넣는다.
 
 ## 동작
 

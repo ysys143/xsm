@@ -25,10 +25,10 @@ xsm protocol inspect agy --home ~/.gemini/config
 xsm protocol uninstall agy --home ~/.gemini/config
 ```
 
-`--home`은 agy의 설정 루트(`~/.gemini/config`)다. 설치기는 그 아래 `plugins/xsm/` 폴더 하나에 파일 셋
-(`plugin.json`, `mcp_config.json`, `hooks.json`)만 쓴다. 사용자의 `hooks.json`·`mcp_config.json`·`config.json`과
+`--home`은 agy의 설정 루트(`~/.gemini/config`)다. 설치기는 그 아래 `plugins/xsm/` 폴더 하나에 파일 넷
+(`plugin.json`, `mcp_config.json`, `hooks.json`, `skills/xsm/SKILL.md`)만 쓴다. 사용자의 `hooks.json`·`mcp_config.json`·`config.json`과
 다른 플러그인은 건드리지 않는다. 같은 이름의 남의 폴더, 고쳐진 파일, 폴더에 남이 둔 파일은 보존하고 알린다.
-제거하면 파일 셋을 지우고, 비어 있으면 폴더도 지운다.
+제거하면 파일 넷을 지우고, 비어 있으면 폴더도 지운다.
 
 `inspect`는 `status`(`managed`·`partial`·`absent`)와, 같은 이름의 `xsm` MCP 서버를 가진 다른 플러그인을
 `other_xsm_servers`로 알린다. Claude Code 설정을 가져온 `migrated-settings` 플러그인이 그렇다.
@@ -41,6 +41,13 @@ agy는 MCP 도구를 부를 때마다 승인을 묻고, 답이 올 때까지 기
 (`~/.gemini/antigravity-cli/settings.json`)의 `permissions.allow`에 `mcp(xsm_xsm/<도구>)` 규칙을 도구마다 더하고,
 제거할 때 더한 것만 되돌린다. 사용자가 이미 가진 규칙은 사용자의 것으로 남긴다.
 옵션 없이 설치하면 `install`·`inspect` 출력이 승인 질문이 뜬다고 알린다.
+
+### 명령
+
+설치하면 agy에서 `/xsm:xsm`을 쓸 수 있다(`/xsm`까지 치면 목록에 나온다). 예: `/xsm:xsm list`,
+`/xsm:xsm send <대상> <내용>`, `/xsm:xsm inbox`. 이 스킬([원본](../../integrations/host-skill/SKILL.md))은 셸 `xsm`이
+아니라 브리지의 도구를 부른다. `/migrated-settings:xsm`이 함께 보이면 Claude Code에서 가져온 셸용 스킬이며
+agy에서는 동작하지 않는다. 0.7.0에는 이 스킬이 없다. 0.7.0 설치본에는 `install`을 다시 실행해 넣는다.
 
 ## 동작
 

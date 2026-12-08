@@ -1,4 +1,4 @@
-"""Owned entries in a Devin CLI profile: hook groups in config.json, one server in mcp_config.json.
+"""Owned entries in a Devin CLI profile: hook groups in config.json, one server in mcp_config.json, the skill.
 
 `--home` is Devin's config folder (`~/.config/devin`, or `$XDG_CONFIG_HOME/devin` of
 another profile). Devin reads user-level hooks only from the `hooks` key of config.json
@@ -26,7 +26,7 @@ import re
 import shlex
 import uuid
 
-from . import host_install as host, install
+from . import host_install as host, host_skill, install
 
 RUNTIME = "devin"
 SERVER = "xsm"
@@ -35,7 +35,7 @@ RULE = "mcp__%s__*" % SERVER
 ASSETS = ("integrations/devin/mcp_host.py", "integrations/devin/hook.py", "hooks/xsm-host-hook",
           "hooks/xsm-host-mcp", "clients/python/xsm_mcp_host.py", "clients/python/xsm_hook_client.py",
           "clients/python/xsm_host.py", "clients/python/xsm_client.py", "xsm/protocol.py", "clients/python/xsm_acp_worker.py",
-          "integrations/devin/worker_frontend.py")
+          "integrations/devin/worker_frontend.py", host_skill.SOURCE)
 # event -> the launcher's gate. A tool boundary starts no python until mail is waiting.
 EVENTS = (("SessionStart", "always"), ("UserPromptSubmit", "always"), ("PostToolUse", "pending"),
           ("Stop", "always"), ("SessionEnd", "always"))
@@ -147,6 +147,7 @@ def inspect(home):
         state["status"] = "lost" if active and record["phase"] == "installed" else "absent"
     else:
         state["status"] = "partial"
+    state["skill"] = host_skill.state(home, record)
     process_model = config.get("process_model")
     if isinstance(process_model, str):
         state["process_model"] = process_model
@@ -165,6 +166,7 @@ def apply(home, dry_run=False, allow_tools=False):
                 "mcp_config.json already has a server named %s that xsm did not write; preserved" % SERVER)
         if before["hooks"] == "edited":
             raise install.InstallConflictError("xsm's Devin hook entries were edited; preserved")
+        host_skill.check(home, read_record(home))
         if dry_run:
             return dict(before, action="install", dry_run=True, allow_tools=bool(allow_tools))
         previous = read_record(home)
@@ -184,7 +186,9 @@ def apply(home, dry_run=False, allow_tools=False):
                     if not os.path.lexists(target)}
         record = dict(bindingInstall=3, runtime=RUNTIME, home=home, file=_config(home), root=root, python=python,
                       install_id=ident, phase="prepared", hooks_sha256=_digest(hooks), server_sha256=_digest(server),
-                      allowed=bool((previous or {}).get("allowed")), created=sorted(created))
+                      allowed=bool((previous or {}).get("allowed")), created=sorted(created),
+                      skill=list((previous or {}).get("skill") or []),
+                      skill_dirs=list((previous or {}).get("skill_dirs") or []))
         host.save_record(record)
         # The server first: hooks with no bridge to find do nothing, a bridge with no hooks
         # still serves its tools.
@@ -216,6 +220,7 @@ def apply(home, dry_run=False, allow_tools=False):
             install._write_settings(_config(home), config, expected, "devin-hooks",
                                     {"hooks": hooks, "allowed": record["allowed"]})
             changed = True
+        changed = host_skill.write(home, root, record, host.save_record) or changed
         record["phase"] = "installed"
         host.save_record(record)
         return dict(inspect(home), status="installed", changed=changed)
@@ -268,7 +273,8 @@ def remove(home, dry_run=False):
             else:
                 install._write_settings(_servers(home), servers, expected, "devin-server", {})
             changed = True
-        host.save_record(dict(record, phase="removed", allowed=False, created=[]))
+        changed = host_skill.remove(home, record) or changed
+        host.save_record(dict(record, phase="removed", allowed=False, created=[], skill=[], skill_dirs=[]))
         return dict(before, status="removed", changed=changed)
 
 

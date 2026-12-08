@@ -1,4 +1,4 @@
-"""Owned Antigravity CLI (agy) plugin folder: three generated files under <config root>/plugins/xsm.
+"""Owned Antigravity CLI (agy) plugin folder: three generated files and the skill under <config root>/plugins/xsm.
 
 `--home` is the agy customization root (`~/.gemini/config`, or `<HOME>/.gemini/config` of
 another profile). agy loads a plugin folder placed there by hand, with its hooks and its
@@ -21,7 +21,7 @@ import re
 import shlex
 import uuid
 
-from . import host_install as host, install
+from . import host_install as host, host_skill, install
 
 RUNTIME = "agy"
 PLUGIN = "xsm"
@@ -30,7 +30,7 @@ FILES = ("plugin.json", "mcp_config.json", "hooks.json")
 ASSETS = ("integrations/agy/mcp_host.py", "integrations/agy/hook.py", "hooks/xsm-host-hook", "hooks/xsm-host-mcp",
           "clients/python/xsm_mcp_host.py", "clients/python/xsm_hook_client.py", "clients/python/xsm_host.py",
           "clients/python/xsm_client.py", "xsm/protocol.py", "clients/python/xsm_acp_worker.py",
-          "integrations/agy/worker_frontend.py")
+          "integrations/agy/worker_frontend.py", host_skill.SOURCE)
 # A turn's first model call always reaches the hook; later ones only when mail is waiting.
 FIRST_CALL = '"invocationNum" *: *0[^0-9]'
 HOOK_SECONDS = 10
@@ -167,6 +167,7 @@ def inspect(home):
     else:
         present = sum(v != "missing" for v in state["revisions"].values())
         state["status"] = "managed" if present == len(FILES) else "partial" if present else "absent"
+    state["skill"] = host_skill.state(_folder(home), record)
     others = _other_servers(home)
     if others:
         state["other_xsm_servers"] = others
@@ -282,12 +283,17 @@ def apply(home, dry_run=False, allow_tools=False):
                           files={name: dict(sha256=hashlib.sha256(data[name]).hexdigest(),
                                             previous_sha256=hashlib.sha256(current[name][0]).hexdigest()
                                             if current[name][0] is not None else None) for name in FILES})
+            record["skill"] = list((previous or {}).get("skill") or [])
+            record["skill_dirs"] = list((previous or {}).get("skill_dirs") or [])
+            host_skill.check(_folder(home), previous)
             host.save_record(record)
             changed = False
             for name, (content, revision, mode) in current.items():
                 if content != data[name]:
                     replace(fd, guard, name, data[name], revision, mode)
                     changed = True
+            guard()
+            changed = host_skill.write(_folder(home), root, record, host.save_record) or changed
             guard()
             if allow_tools:
                 rules = _allow(home, record["allowed"])
@@ -322,6 +328,7 @@ def remove(home, dry_run=False):
                 if content is not None:
                     os.unlink(name, dir_fd=fd)
                     os.fsync(fd)
+            host_skill.remove(_folder(home), record)
             empty = not os.listdir(fd)
         if empty:
             # Only a folder this made and that holds nothing of anyone else's.
@@ -330,7 +337,7 @@ def remove(home, dry_run=False):
             except OSError:
                 pass
         _disallow(home, record.get("allowed"))
-        host.save_record(dict(record, phase="removed", allowed=[]))
+        host.save_record(dict(record, phase="removed", allowed=[], skill=[], skill_dirs=[]))
         return dict(before, status="removed", changed=True)
 
 

@@ -32,7 +32,7 @@ class AgyInstallTest(Checkout):
         result = host_install.apply("agy", str(self.home))
         self.assertEqual((result["status"], result["changed"], result["file"]), ("installed", True, str(self.plugin)))
         root = result["runtime_root"]
-        self.assertEqual(sorted(os.listdir(self.plugin)), ["hooks.json", "mcp_config.json", "plugin.json"])
+        self.assertEqual(sorted(os.listdir(self.plugin)), ["hooks.json", "mcp_config.json", "plugin.json", "skills"])
         self.assertEqual(json.loads((self.plugin / "plugin.json").read_text()), {"name": "xsm"})
         server = json.loads((self.plugin / "mcp_config.json").read_text())["mcpServers"]["xsm"]
         self.assertEqual((server["command"], server["args"]),
