@@ -3,9 +3,10 @@
 What changed in xsm, newest first. Each released version's full notes, with its verification and upgrade
 steps, are on [GitHub Releases](https://github.com/ysys143/xsm/releases) (in Korean).
 
-## Unreleased
+## [0.7.1](https://github.com/ysys143/xsm/releases/tag/v0.7.1) - 2026-12-11
 
 - Give Devin and Antigravity CLI (agy) an xsm command: `xsm protocol install` now also writes a skill that works through the binding's tools (`/xsm` in Devin, `/xsm:xsm` in agy). 0.7.0 installed tools and hooks only, so there was nothing to type. Run the install again over a 0.7.0 binding to add it.
+- Clarify in `integrations/host-skill/SKILL.md` that hosts may expose `xsm_*` as lazy MCP tools (`call_mcp_tool` after reading the schema file) and that `xsm` MCP tools should be called directly in the current session rather than delegated to a subagent.
 
 ## [0.7.0](https://github.com/ysys143/xsm/releases/tag/v0.7.0) - 2026-12-06
 
