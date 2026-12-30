@@ -243,6 +243,9 @@ class Bridge:
             json.dump(value, stream)
         os.replace(temporary, self.beacon_path)
 
+    def _available(self, params):
+        self._mark(True)
+
     def _mark(self, waiting):
         self.available = waiting
         if not self.marker_path:
@@ -268,6 +271,7 @@ class Bridge:
             self.error(error)
             reply = {}
         state = reply.pop("_state", None) if isinstance(reply, dict) else None
+        owner = state.get("owner", self) if state is not None else self
         delivered = False
         try:
             writer.write((json.dumps(reply) + "\n").encode())
@@ -282,9 +286,9 @@ class Bridge:
                 pass
         if state is not None:
             if delivered:
-                self.spawn(self._watch(state))
+                owner.spawn(owner._watch(state))
             else:
-                await self._drop(state)
+                await owner._drop(state)
 
     # -- participation -------------------------------------------------------------
     async def bind(self, sid, cwd):
@@ -310,7 +314,7 @@ class Bridge:
 
             def waiting(_params):
                 if self.current is holder.get("session"):
-                    self._mark(True)
+                    self._available(_params)
             host = await XsmHost.open(runtime=self.runtime, profile=self.profile, conversation=sid, cwd=cwd,
                                       deliver=deliver, automatic_delivery=False, on_available=waiting,
                                       command=self.command, env=self.env, on_error=self.error,
@@ -377,9 +381,14 @@ class Bridge:
             state = await self._begin(session, data)
             return {"inject": state["text"], "_state": state} if state else {}
         if event == "stop":
-            if not request.get("may_continue") or not self.available:
+            if not request.get("may_continue"):
                 self.spawn(self._state(host, "idle"))
                 return {}
+            if not self.available:
+                await self._before_idle(host)
+                if not self.available:
+                    return {}
+                self.spawn(self._state(host, "busy"))
             if not self.stop_delivers:
                 return {"continue": "xsm: a message from another session is waiting; it follows now."}
             state = await self._begin(session, data)
@@ -394,6 +403,9 @@ class Bridge:
         if self.binding is not None:
             await asyncio.gather(self.binding, return_exceptions=True)
         return self.current
+
+    async def _before_idle(self, host):
+        self.spawn(self._state(host, "idle"))
 
     async def _state(self, host, value):
         try:
@@ -506,6 +518,10 @@ class Bridge:
             host = current["host"]
         return await host.call(name, arguments)
 
+    async def call_tool(self, params):
+        """Bindings sharing one MCP connection may route using host-provided metadata."""
+        return await self.call(params.get("name"), params.get("arguments") or {})
+
     # -- MCP stdio -----------------------------------------------------------------
     async def serve(self, reader, write):
         """Run until the host closes stdin. `write` takes one JSON-RPC object."""
@@ -513,7 +529,7 @@ class Bridge:
 
         async def tool(ident, params):
             try:
-                result = await self.call(params.get("name"), params.get("arguments") or {})
+                result = await self.call_tool(params)
                 text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
                 write({"jsonrpc": "2.0", "id": ident, "result": {"content": [{"type": "text", "text": text}]}})
             except asyncio.CancelledError:

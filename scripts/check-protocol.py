@@ -50,7 +50,7 @@ NATIVE_MODULES += ["tests.test_devin_worker_cli", "tests.test_agy_worker_cli", "
 MODULES += ["tests.test_devin_install", "tests.test_agy_install", "tests.test_host_skill", "tests.test_foreign_host", "tests.test_host_homes"]
 # The Devin and agy hook bindings run real launcher, bridge and hook processes, with waits to show
 # that nothing happens: their own command, so they overlap the others instead of lengthening one.
-HOST_MODULES = ["tests.test_devin_hook", "tests.test_agy_hook"]
+HOST_MODULES = ["tests.test_devin_hook", "tests.test_agy_hook", "tests.test_agy_shared"]
 NATIVE_MODULES += ["tests.test_openclaw_worker_session", "tests.test_openclaw_worker_frontend", "tests.test_openclaw_worker_transport", "tests.test_openclaw_worker_provider", "tests.test_openclaw_worker_cancellation"]
 
 
