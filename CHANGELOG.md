@@ -3,7 +3,7 @@
 What changed in xsm, newest first. Each released version's full notes, with its verification and upgrade
 steps, are on [GitHub Releases](https://github.com/ysys143/xsm/releases) (in Korean).
 
-## Unreleased
+## [0.8.0](https://github.com/ysys143/xsm/releases/tag/v0.8.0) - 2026-12-30
 
 - Local discovery and messaging now default to all registered sessions, including on upgrades (#34).
   Set `local_messaging` to false to restore restricted messaging. Remote permissions are unchanged.
