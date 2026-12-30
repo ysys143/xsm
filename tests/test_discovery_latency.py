@@ -148,8 +148,8 @@ class DiscoveryTest(test_xsm.TempState):
                 mock.patch.object(adapters, "to_codex", return_value="queued") as queue, \
                 mock.patch.object(ledger, "wait_for", return_value={"status": "queued"}) as wait:
             rc, out = self._cli("send", "ref:" + self.peer["ref"], "--text", body, "--wait", "20")
-        self.assertEqual(rc, 3, out)
-        self.assertIn("sent-unconfirmed", out)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("queued:", out)
         self.assertIn(body, queue.call_args.args[2])
         self.assertEqual(wait.call_args.args[1], 20)
         adopt.assert_not_called()
@@ -814,7 +814,7 @@ class McpCallerLookupTest(Crowd):
         adopt.assert_not_called()
         (entry,) = ledger.recent(5)
         first = text.splitlines()[0]
-        self.assertTrue(first.startswith("sent-unconfirmed: queued"), text)
+        self.assertTrue(first.startswith("queued:"), text)
         self.assertTrue(first.endswith(" (id %s)" % entry["id"]), text)
 
 
@@ -855,10 +855,10 @@ class SendBudgetTest(Crowd):
         with mock.patch.object(adapters, "to_codex", return_value="queued"), \
                 contextlib.redirect_stdout(out):
             code = cli.main(["send", "ref:" + self.peer["ref"], "--text", "hello", "--wait", "0"])
-        self.assertEqual(code, 3, out.getvalue())
+        self.assertEqual(code, 0, out.getvalue())
         (entry,) = ledger.recent(5)
         (line,) = out.getvalue().splitlines()
-        self.assertTrue(line.startswith("sent-unconfirmed: queued; a Codex session picks"), line)
+        self.assertTrue(line.startswith("queued: a Codex session picks"), line)
         self.assertTrue(line.endswith(" (id %s)" % entry["id"]), line)
 
     def test_a_claude_target_without_a_socket_is_refused_and_its_ledger_row_says_so(self):

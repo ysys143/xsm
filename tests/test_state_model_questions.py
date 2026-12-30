@@ -390,6 +390,7 @@ class StateModelQuestionsTest(test_handover.HandoverTest):
         self.assertEqual(res.status, 'refused', res.reason)
 
     # A new conversation is not a reply to a handed-over question: it keeps today's rule.
+    @mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
     def test_control_SM_F15_a_new_dm_from_P_to_A_after_the_handover_is_refused(self):
         from xsm import adapters, config, handover, send
         A, P, B = self.lead, self._sess('peer'), self._sess('nextfar')

@@ -25,7 +25,7 @@ class PolicyTest(TempState):
     def test_the_defaults_are_the_open_behaviour(self):
         from xsm import config
         self.assertEqual(config.policy_report(), {
-            "fail_open": True, "remote_native": "pass", "stale_sender": "pass",
+            "local_messaging": True, "fail_open": True, "remote_native": "pass", "stale_sender": "pass",
             "reply_from_request": True, "reply_flag": True})
 
     def test_config_json_sets_it_and_the_environment_wins(self):

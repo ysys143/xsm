@@ -389,7 +389,7 @@ class BlockedSendTest(Blocked):
         session's socket and the ledger while lsof hangs."""
         out = self.done(
             self.xsm("send", "ref:" + self.claude_target["ref"], "--text", "hello", "--json"),
-            codes=(3,))[1]
+            codes=(0,))[1]
         result = json.loads(out)
         self.assertEqual(result["status"], "sent-unconfirmed", result)
         frames = self.inbox.wait(1)
@@ -405,7 +405,7 @@ class BlockedSendTest(Blocked):
         out = self.done(
             self.xsm("send", "ref:" + self.codex_target["ref"], "--text", "hello", "--json",
                      XSM_CODEX=script),
-            codes=(3,))[1]
+            codes=(0,))[1]
         result = json.loads(out)
         self.assertEqual(result["status"], "sent-unconfirmed", result)
         with open(calls) as fh:
@@ -432,7 +432,7 @@ class BlockedSendTest(Blocked):
                                             "text": "hello", "wait": 0})
             seconds = time.monotonic() - start
         self.assertLess(seconds, BUDGET, "took %.1f s: %s" % (seconds, text))
-        self.assertIn("sent-unconfirmed", text)
+        self.assertIn("queued:", text)
         frames = self.inbox.wait(1)
         self.assertEqual(len(frames), 1, frames)
         self.assertIn("hello", frames[0]["message"]["content"])
@@ -483,12 +483,12 @@ class ScaleTest(Machine):
     def test_send_by_ref(self):
         """LAT-3: `xsm send ref:<claude> --text x` costs the same with 350 pointers."""
         self.assert_scales(["send", "ref:" + self.claude_target["ref"], "--text", "x"],
-                           codes=(3,), deliveries=1)
+                           codes=(0,), deliveries=1)
 
     def test_send_by_name(self):
         """LAT-3: `xsm send <name> --text x` has to look at every pointer to find
         the name, and still costs the same with 350 of them."""
-        self.assert_scales(["send", "claude-target", "--text", "x"], codes=(3,), deliveries=1)
+        self.assert_scales(["send", "claude-target", "--text", "x"], codes=(0,), deliveries=1)
 
 
 if __name__ == "__main__":

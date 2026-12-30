@@ -8,6 +8,7 @@ from unittest import mock
 from tests import test_xsm
 
 
+@mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
 class QuestionGroupTest(test_xsm.TempState):
     def setUp(self):
         super().setUp()
@@ -159,7 +160,7 @@ class QuestionGroupTest(test_xsm.TempState):
             out = io.StringIO()
             with redirect_stdout(out):
                 code = cli.main(['ask', 'codex:bee', 'codex:cee', '--text', 'which cache?'])
-            self.assertEqual(code, cli.UNCONFIRMED)
+            self.assertEqual(code, cli.OK)
             res = json.loads(out.getvalue())
             self._reply(self.b, self._child(res, 'bee@')['id'], 'r1', 'redis')
             out = io.StringIO()

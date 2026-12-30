@@ -218,7 +218,9 @@ class FakeEngineTests(unittest.TestCase):
             binary.parent.mkdir(parents=True)
             binary.write_text("fixture")
             binary.chmod(0o700)
-        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(transport, "__file__", str(fake_module)):
+        from xsm import paths
+        with mock.patch.object(paths, "HOME", str(self.root)), mock.patch.dict(os.environ, {}, clear=True), \
+                mock.patch.object(transport, "__file__", str(fake_module)):
             self.assertEqual(transport.find_binary(), str((target / "release" / "xsm-net").resolve()))
             (target / "release" / "xsm-net").unlink()
             self.assertEqual(transport.find_binary(), str((target / "debug" / "xsm-net").resolve()))

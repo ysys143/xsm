@@ -152,7 +152,7 @@ TOOLS = [
     {"name": "xsm_send",
      "description": ("Send a message to another session through xsm, the same as `xsm send`. Use "
                      "it when your shell cannot run xsm (a sandboxed Codex cannot: xsm needs the "
-                     "process table, and a remote needs the network). Targets: name, "
+                     "process table, and a remote needs the network). Local sessions across repositories are open by default. Keep the given name, never guess @home or runtime. Use repo for a repository, dir for a folder, or reply_to alone to answer a local DM. Targets: name, "
                      "name@home, ref:xxxxxx, and …@<paired machine>."),
      "inputSchema": {"type": "object", "properties": {
          "target": {"type": "string"},
@@ -178,7 +178,7 @@ TOOLS = [
                   "description": "the id of a message a refused send kept (out of scope: it "
                                  "waits for your user's yes to connect, then goes with it): "
                                  "sends it as it was kept, so target and text are not needed."},
-         "wait": {"type": "number", "default": 15, "minimum": 0}}, "required": []},
+         "wait": {"type": "number", "default": 2, "minimum": 0}}, "required": []},
      "annotations": MESSAGING},
     {"name": "xsm_team",
      "description": ("Teams of sessions working together (a team is a list of members with an "
@@ -351,7 +351,14 @@ DECLINED = "declined by your user"
 
 
 for _tool in TOOLS:
+    if _tool["name"] == "xsm_send":
+        _tool["inputSchema"]["properties"].update({
+            "last": {"type": "boolean", "description": "Your previous local DM recipient."},
+            "retry": {"type": "string", "description": "Local message ID. Omit text. Supply target only to choose a candidate."}})
     if _tool["name"] in ("xsm_ask", "xsm_send"):
+        _tool["inputSchema"]["properties"].update({
+            "repo": {"type": "string", "description": "Repository name for a local session."},
+            "dir": {"type": "string", "description": "Folder for a local session, instead of repo."}})
         _tool["inputSchema"]["properties"].update({
             "attachments": {"type": "array", "items": {"type": "object", "properties": {
                 "name": {"type": "string"}, "text": {"type": "string"}, "base64": {"type": "string"}},

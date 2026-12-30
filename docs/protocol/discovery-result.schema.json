@@ -390,6 +390,7 @@
           "items": {
             "enum": [
               "published",
+              "local",
               "same_repo",
               "same_repository"
             ]

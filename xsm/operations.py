@@ -545,6 +545,9 @@ class OperationService:
             except ValueError as error:
                 raise ToolError(str(error))
             if pack["claims"]:
+                if getattr(self, "inbox_ack_hint", False):
+                    pack["after_reading"] = ("After reading, call xsm_ack(tokens=[...]) once with every "
+                                             "claims[].token, even if you also reply.")
                 self.handoff_calls.setdefault(self.active_request, []).append((me, pack, owner, generation))
             return json.dumps(pack, ensure_ascii=False)
         # A client that loaded its tool list from a newer xsm than this server

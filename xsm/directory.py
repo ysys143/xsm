@@ -485,7 +485,7 @@ def _repo(cwd):
         config.git_repo, cwd, folder=cwd, default=(None, None)))
 
 
-def _discover_local(caller, records=None, machine=None, work=None, branch=None, query=None):
+def _discover_local(caller, records=None, machine=None, work=None, branch=None, query=None, exact=False):
     """Return a sanitized candidate union. Does not adopt, connect, or send.
 
     records defaults to raw local registry pointers, not registry.records(), so
@@ -539,6 +539,8 @@ def _discover_local(caller, records=None, machine=None, work=None, branch=None, 
                 basis.append("published")
             if own_repo and common and own_repo == common:
                 basis.append("same_repo")
+            if not basis and (records is None or exact) and config.policy("local_messaging", cfg=cfg):
+                basis.append("local")
             if not basis:
                 continue
             branch_name = probe.git(cwd, "symbolic-ref", "--quiet", "--short", "HEAD")
@@ -680,7 +682,7 @@ def resolve_candidate(caller, key):
             if not found.ok or found.record.get("handle") != candidate.get("handle"):
                 return None
             return dict(found.record, scope=found.scope, scope_basis=found.scope_basis)
-        if len(hits) != 1 or not discover(caller, records=hits)["candidates"]:
+        if len(hits) != 1 or not _discover_local(caller, records=hits, exact=True)["candidates"]:
             return None
         raw = hits[0]
         endpoint = _endpoint(raw)
@@ -710,6 +712,6 @@ def resolve_candidate(caller, key):
                 or excluded(caller.get("cwd"), cfg.get(EXCLUSIONS_KEY, [])) \
                 or not isinstance(cfg.get("deny", []), list) or raw.get("ref") in cfg.get("deny", []):
             return None
-        if not discover(caller, records=fresh)["candidates"]:
+        if not _discover_local(caller, records=fresh, exact=True)["candidates"]:
             return None
         return current

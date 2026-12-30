@@ -12,6 +12,7 @@ until the receiving hook writes a receipt.
 from __future__ import annotations
 
 import os
+import time
 from contextlib import nullcontext
 
 from . import adapters, config, context, envelope, inbox, ledger, outbox, paths, probe, registry, \
@@ -41,6 +42,13 @@ class SendResult:
         self.notes = []               # what a one-yes send did before it sent (connect.py)
         self.evidence = None          # delivery steps actually observed (ledger.evidence_of)
 
+    @property
+    def display_status(self):
+        step = ((self.evidence or {}).get("steps") or {}).get("queued") or {}
+        if self.status == "sent-unconfirmed" and step.get("ok") is True and not step.get("legacy"):
+            return "queued"
+        return self.status
+
     def as_dict(self) -> dict:
         out = {"status": self.status, "reason": self.reason, "id": self.msg_id}
         if self.notes:
@@ -61,7 +69,12 @@ class SendResult:
         """What the CLI prints and the MCP tool returns: the notes of a one-yes
         send, the status and reason, and the candidates when naming them helps
         the caller find the right one."""
-        head = "%s: %s" % (self.status, self.reason or self.msg_id or "")
+        reason = self.reason
+        if self.display_status == "queued":
+            reason = reason.removeprefix("queued; ").removeprefix("queued ")
+            if reason == "queued":
+                reason = "awaiting receipt"
+        head = "%s: %s" % (self.display_status, reason or self.msg_id or "")
         if self.reason and self.msg_id and self.status != "refused":
             # `--resend <id>` needs the id, and a send that went out printed only its
             # reason ("queued; ..."). A refusal's text says what to do, and some name
@@ -84,7 +97,7 @@ def send(target_spec: str, body: str, *, sender: dict | None = None, kind: str =
          reply_to: str | None = None, priority: str = "next", wait: float = 0.0,
          msg_id: str | None = None, outcome: str | None = None,
          resend: bool = False, held: str | None = None, call=None, wake: bool = True,
-         attachments=None, file_packet=None, file_limits=None) -> SendResult:
+         attachments=None, file_packet=None, file_limits=None, remember=True) -> SendResult:
     """One span around the whole attempt, refusals included.
 
     A refusal is as worth timing as a delivery: "out of scope" and "target has
@@ -156,6 +169,13 @@ def send(target_spec: str, body: str, *, sender: dict | None = None, kind: str =
             # result says which trips happened, not one word for all of them
             # (A18-01).
             result.evidence = ledger.evidence_of(result.msg_id)
+        if (remember and result.target and result.target.get("home") and ctx.get("sender")
+                and (result.status in ("stored", "delivered") or result.display_status == "queued")):
+            from . import direct
+            try:
+                direct.remember(ctx["sender"], result.target)
+            except (ValueError, OSError):
+                result.notes.append("last recipient unavailable")
         if ctx["held"] and result.status in LEFT:
             outbox.drop(ctx["held"])        # it went: the held copy must not send it twice
         if span is not None:
@@ -369,7 +389,7 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
             r.get("ref") == value if prefix == "ref" else
             r.get("runtime") == prefix and r.get("session_id") == value
             for r in registry.raw_records())
-        if not known:
+        if not known and prefix != "peer":
             registry.adopt_open_codex()
         found = (resolve.resolve(target_spec, caller=sender) if target_spec.startswith("candidate:")
                  else resolve.resolve(target_spec))
@@ -379,6 +399,10 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
         nxt = handover.follow_offline(found.candidates)
         if nxt is not None:
             found = resolve.Resolution("resolved", nxt)
+    if not found.ok and found.status == "ambiguous" and not (attachments or resend or held or reply_to):
+        from . import direct
+        return direct.hold(sender, dict(text=body, kind=kind, priority=priority,
+                                       wake="auto" if wake else "never"), found)
     if not found.ok:
         return SendResult("refused", found.reason, candidates=found.candidates)
     ctx['target'] = found.record
@@ -397,6 +421,10 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
         from . import handover
         target, redirect_note = handover.follow(found.record or {})
         family = (target.get('runtime'), target.get('session_id')) if target else None
+        # Honour committed migrations and handovers, but pin the selected
+        # successor across lock acquisition.
+        if target_spec.startswith("peer:") and target != selected:
+            return SendResult("refused", "selected conversation changed before dispatch")
         if target and target.get('home') and family not in locked_families:
             return SendResult('refused', 'target changed during selection; retry the same request')
         migration.assert_active(sender)
@@ -428,15 +456,26 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
                                   "this session" if mine else "the target",
                                   sender.get("ref") if mine else target.get("ref")), target=target)
 
-        scope, reason = config.scope_for(sender, target)
-        if not scope and kind == "reply" and reply_to:
+        scope, reason = config.message_scope(sender, target)
+        if not scope and reason == "excluded or unavailable session folder":
+            return SendResult("refused", reason, target=target)
+        if scope in (None, "local") and kind == "reply" and reply_to:
             # A reply to a question of a conversation that was the old session's before a handover
             # passes on the scope the peer had with it, even when the copy of its connections
             # failed or has not run yet (state-model F15). A new conversation keeps the rule above.
             from . import questions
-            scope = questions.handover_reply_scope(sender, found.record, target, reply_to)
-            if scope:
+            inherited = questions.handover_reply_scope(sender, found.record, target, reply_to)
+            if inherited:
+                scope = inherited
                 reason = "a reply in a conversation that came with a handover"
+            elif scope == "local" and not questions.expects_reply(target, sender, reply_to):
+                from . import handoff
+                try:
+                    original = handoff.status(sender, reply_to).get("message") or {}
+                    if handoff._identity(original.get("sender")) != handoff._identity(target):
+                        raise ValueError("wrong correspondent")
+                except ValueError:
+                    return SendResult("refused", "reply does not match a local original", target=target)
         if attachments and not scope:
             # Legacy outbox allocates a new ID and omits refs from its hold key.
             # Never rewrite the bound manifest/request just to fit that older API.
@@ -469,7 +508,7 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
                 if not step.go:
                     return SendResult("refused", step.text, step.id, target)
                 msg_id = step.id
-                scope, reason = config.scope_for(sender, target)    # connected: send it now
+                scope, reason = config.message_scope(sender, target)    # connected: send it now
         if not scope:
             return SendResult("refused", "out of scope: %s" % reason, target=target)
         if msg_id is None and not resend and not held:
@@ -538,6 +577,12 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
                                                  scope=scope, priority=priority, attachments=attachments)
             if previous["digest"] != envelope.request_digest(identity):
                 return SendResult("refused", "message ID differs from its full recorded request", msg_id, target)
+            if not resend and not ctx["held"]:
+                from . import handoff
+                old = handoff.status(target, msg_id).get("message") or {}
+                if old and old.get("wake", True) != wake:
+                    return SendResult("refused", "message ID has a different wake policy", msg_id, target)
+                return recorded_result(msg_id, previous, target)
         # The original survives old hooks/export readers before any native write.
         from . import handoff
         exact_sender = _full_endpoint(sender)
@@ -696,6 +741,20 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
     finally:
         gate.__exit__(None, None, None)
     if wait > 0:
+        # The daemon can still be loading a newly registered thread. Retry only
+        # the same queued item once, inside the existing receipt budget.
+        if (target.get("runtime") == "codex" and getattr(queued, "wake", None) == "not-loaded"
+                and wait >= 0.5 and (item := adapters.queued_id(queued)) and not adapters.wake_off()):
+            from . import codex_daemon
+            deadline = time.monotonic() + wait
+            state = ledger.wait_for(msg_id, 0.2, interval=0.05)
+            remaining = deadline - time.monotonic()
+            if (state.get("status") == "queued" and remaining > 0
+                    and not (state.get("delivery") or {}).get("acknowledged")):
+                queued.wake, queued.wake_detail = codex_daemon.start_queued(
+                    home, str(target["session_id"]), item, timeout=min(0.3, remaining))
+                ledger.step(msg_id, "wake", queued.wake == "started", queued.wake)
+            wait = max(0, deadline - time.monotonic())
         state = ledger.wait_for(msg_id, wait)
         if state.get("status") == "delivered":
             return SendResult("delivered", "receiver recorded it", msg_id, target)
@@ -724,6 +783,23 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
     elif forecast == "unknown":
         note = "queued; %s, so the receiver's own gate may hold it" % why
     return SendResult("sent-unconfirmed", note, msg_id, target)
+
+
+def recorded_result(msg_id, state, target=None):
+    status = state.get("status", "unknown")
+    if status == "queued":
+        evidence = state.get("delivery") or {}
+        steps = evidence.get("steps") or {}
+        if evidence.get("acknowledged"):
+            status = "delivered"
+        elif (steps.get("stored", {}).get("ok") and steps.get("wake", {}).get("ok") is False
+              and not steps.get("queued", {}).get("ok")):
+            status = "stored"
+        else:
+            status = "sent-unconfirmed"
+    result = SendResult(status, "existing request; not sent again", msg_id, target)
+    result.evidence = ledger.evidence_of(msg_id)
+    return result
 
 
 RESENDABLE = ("queued", "unknown", "error")

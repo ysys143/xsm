@@ -55,7 +55,7 @@ class SharedQuestionServiceTest(TempState):
         with mock.patch.object(question_service, 'ask', wraps=question_service.ask) as shared:
             code, question = self.cli(['ask', target, '--text', 'cli question', '--wake', 'never', '--wait', '0'])
             value = json.loads(server.call('xsm_ask', {'target': target, 'text': 'model question', 'wake': 'never', 'wait': 0}))
-            self.assertEqual(code, cli.UNCONFIRMED)
+            self.assertEqual(code, cli.OK)
             self.assertNotEqual(question['id'], value['id'])
             self.assertEqual(shared.call_count, 2)
         with mock.patch.object(question_service, 'status', wraps=question_service.status) as shared:

@@ -8,6 +8,7 @@ from unittest import mock
 from tests import test_xsm
 
 
+@mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
 class MultiSendTest(test_xsm.TempState):
     def setUp(self):
         super().setUp()
@@ -122,7 +123,7 @@ class MultiSendTest(test_xsm.TempState):
             out = io.StringIO()
             with redirect_stdout(out):
                 code = cli.main(['send', 'codex:bee', 'codex:far', '--text', 'hi', '--json'])
-        self.assertEqual(code, 3)                     # sent-unconfirmed beats refused
+        self.assertEqual(code, 2)                     # one refusal, two-state queue success
         data = json.loads(out.getvalue())
         self.assertEqual([r['status'] for r in data['recipients']], ['sent-unconfirmed', 'refused'])
 
@@ -132,7 +133,7 @@ class MultiSendTest(test_xsm.TempState):
             out = io.StringIO()
             with redirect_stdout(out):
                 code = cli.main(['send', 'codex:bee', '--text', 'hi'])
-        self.assertEqual(code, 3)
+        self.assertEqual(code, 0)
         self.assertNotIn('group', out.getvalue())
         self.assertNotIn('also sent to', self.bodies['bee'])
 

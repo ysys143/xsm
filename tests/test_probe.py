@@ -232,6 +232,7 @@ class ListTest(TempState):
         self.assertLessEqual(asked.call_count, len(self.folders), "it was 42 for 8 folders")
         self.assertEqual(len([l for l in text.splitlines() if "@claude" in l]), 4, text)
 
+    @mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
     def test_a_stalled_folder_is_listed_and_costs_about_a_second_at_most(self):
         from xsm import paths, probe
         stalled = self.folders[2]

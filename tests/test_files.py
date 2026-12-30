@@ -885,6 +885,7 @@ class FileDispatchTest(test_xsm.TempState):
                                      source="cli", manifest_id=value["id"], call=call)
         self.assertEqual(prepared["mode"], "files")
 
+    @mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
     def test_out_of_scope_refusal_retains_request_and_manifest_for_explicit_recovery(self):
         from xsm import paths, config, adapters
         other = self.tmp + "/target-folder"

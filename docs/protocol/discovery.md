@@ -9,8 +9,10 @@ lease must agree. A flag in an arbitrary record is not sufficient.
 Protocol profile homes are virtual identity namespaces below the isolated xsm state
 root, not permission to inspect a runtime's real configuration directory. Registration
 does not add them to homes.json, publish a conversation, link repositories, or grant
-communication to another project. Visibility remains an explicit publication or the
-existing same-repository rule. UID, exclusions and deny policy still apply, including
+project membership. Local discovery and DMs include registered sessions by default.
+The discovery basis `local` is used for otherwise private local candidates. Set
+`local_messaging` to false for published or same-repository visibility. This does
+not change remote discovery. UID, exclusions and deny policy still apply, including
 at the final selection boundary.
 
 Name and idle/busy observations come from session.open/update and are labeled with

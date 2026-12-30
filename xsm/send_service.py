@@ -14,9 +14,39 @@ def prepare_materials(caller, arguments, body, request_id, *, call=None, source=
         previous=arguments.get('previous_manifest'), fallback=arguments.get('attachment_fallback'), call=call)
 
 
-def execute(arguments, *, caller=None, call=None, material_source='inline', default_wait=15,
+def execute(arguments, *, caller=None, call=None, material_source='inline', default_wait=2,
             group_retry=False):
+    # A retry reloads the recorded result only after any concurrent retry
+    # has finished. Ordinary sends already serialize on endpoint locks.
+    if arguments.get("retry"):
+        from . import registry, handoff
+        try:
+            key = handoff._id(arguments["retry"])
+        except ValueError as exc:
+            raise SendError(str(exc)) from exc
+        with registry._registration_lock("dm-retry", key):
+            return _execute(arguments, caller, call, material_source, default_wait, group_retry)
+    return _execute(arguments, caller, call, material_source, default_wait, group_retry)
+
+
+def _execute(arguments, caller, call, material_source, default_wait, group_retry):
     request = dict(arguments)
+    if (request.get("repo") or request.get("dir") or request.get("last") or request.get("retry")
+            or (request.get("reply_to") and not request.get("target") and not request.get("targets"))):
+        from . import direct, registry
+        if not caller:
+            caller = registry.me()
+            call = registry.last_identity()
+        if not caller:
+            raise SendError("this session is not registered")
+        if call is not None and not call.sure and (request.get("last") or request.get("retry") or request.get("reply_to")):
+            raise SendError("an exact caller is required for this conversation shortcut")
+        try:
+            recovered = direct.prepare(caller, request)
+        except ValueError as exc:
+            raise SendError(str(exc)) from exc
+        if recovered:
+            return {"result": recovered, "materials": None, "grouped": False}
     kind = request.get('kind') or 'note'
     if request.get('outcome') and kind != 'reply':
         raise SendError('outcome belongs only to a reply that closes a task')
@@ -54,4 +84,9 @@ def execute(arguments, *, caller=None, call=None, material_source='inline', defa
         resend=bool(request.get('resend')), held=request.get('held') or None, wake=wake != 'never',
         attachments=prepared['attachments'] if has_materials or material_source == 'inline' else None,
         file_packet=prepared['file_packet'], file_limits=prepared['file_limits'])
+    if request.get("retry") and result.status in send.LEFT:
+        from . import outbox
+        held = outbox.get(request["retry"], caller)
+        if held and held.get("options"):
+            outbox.drop(request["retry"])
     return {'result': result, 'materials': prepared if has_materials else None, 'grouped': False}

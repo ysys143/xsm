@@ -471,7 +471,9 @@ class DirectoryTest(unittest.TestCase):
         self.store(self.row(), self.row("private", cwd=self.outside))
         with mock.patch.object(registry, "records", side_effect=AssertionError("global enrichment")):
             got = d.discover(self.caller)
-        self.assertEqual(len(got["candidates"]), 1)
+        self.assertEqual(len(got["candidates"]), 2)
+        local = next(r for r in got["candidates"] if r["discovery_basis"] == ["local"])
+        self.assertEqual(d.resolve_candidate(self.caller, local["target"])["session_id"], "private")
 
     def test_candidate_target_resolves_exact_full_record_even_with_ref_collision(self):
         a, b = self.row("a"), self.row("b")
@@ -487,6 +489,7 @@ class DirectoryTest(unittest.TestCase):
         for invalid in ("abcdef", "same", "candidate:abcdef", "candidate:" + "0" * 64, None):
             self.assertIsNone(d.resolve_candidate(self.caller, invalid))
 
+    @mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
     def test_candidate_resolution_rechecks_withdrawal_exclusion_home_and_machine(self):
         row = self.row(cwd=self.outside)
         self.publish(row)

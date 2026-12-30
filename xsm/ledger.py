@@ -67,6 +67,9 @@ def queued(msg_id: str, sender: dict, target: dict, scope: str, kind: str, body:
     # Additive fields (P01 item 5): a version stamp, the canonical digest, and
     # the reply/outcome contract. An old reader ignores them; a new reader of an
     # old record sees no `digest` and reads it as legacy/unverified.
+    if all(r.get("home") and r.get("runtime") and r.get("session_id") for r in (sender, target)):
+        from . import identity as addresses
+        entry.update(owner=addresses.address(sender), recipient=addresses.address(target))
     entry["req_version"] = envelope.CANON_VERSION
     entry["digest"] = envelope.request_digest(ident)
     if basis:
@@ -396,7 +399,7 @@ def wait_for(msg_id: str, seconds: float, interval: float = 0.4) -> dict:
             return state
         if time.time() >= deadline:
             return state
-        time.sleep(interval)
+        time.sleep(min(interval, max(0, deadline - time.time())))
 
 
 def recent(limit: int = 20) -> list:

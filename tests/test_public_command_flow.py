@@ -237,7 +237,7 @@ class PublicCommandFlowTest(TempState):
             self.assertEqual(code, 3)
             code, text = self.cli(self.b, 'ask', target, '--text', 'notify me when finished')
             pending = json.loads(text)
-            self.assertEqual(code, 3, pending)
+            self.assertEqual(code, 0, pending)
             for encoded in (json.dumps(pending), json.dumps(pending, indent=2)):
                 decoded = json.loads(encoded)
                 self.assertEqual(decoded['status'], 'pending')

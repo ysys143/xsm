@@ -881,7 +881,11 @@ def _gate(data: dict, runtime: str, me: dict | None, parsed, span=None) -> dict 
     text = _context(decision, reason, parsed, runtime, worker=bool(worker), cwd=(me or {}).get("cwd"))
     text = _carried_notice(me, parsed, _carried(parsed, me)) + text
     text += _file_context(me, parsed)
-    if isinstance(native_claim, dict):
+    if (isinstance(native_claim, dict) and native_claim.get("token")
+            and runtime in ("codex", "claude") and parsed.header.get("scope") == "local"
+            and parsed.header.get("kind", "note") in ("note", "reply")):
+        text += "\nAfter reading, call xsm_ack(tokens=%s) once." % json.dumps([native_claim["token"]])
+    elif isinstance(native_claim, dict):
         text += ("\nUnconfirmed handoff claim: " + json.dumps(native_claim)
                  + "\nAfter reading, acknowledge it: " + _ack_hint([native_claim]))
     return allow_with_context(runtime, text)
@@ -972,7 +976,8 @@ def check(parsed, me: dict | None, cfg: dict | None = None) -> tuple:
             decision, reason = "pass", "reply in a conversation that came with a handover (%s)" % parsed.header.get("scope")
         else:
             decision, reason, scope = _check_sender(sender, me, cfg, parsed)
-            if decision != "block" and scope != parsed.header.get("scope"):
+            if (decision != "block" and scope != parsed.header.get("scope")
+                    and not (parsed.header.get("scope") == "local" and config.policy("local_messaging", cfg=cfg))):
                 decision, reason = "block", "scope changed since the message was sent"
     if getattr(parsed, "attachments", None) and decision != "block":
         if decision != "pass" or sender is None or me is None or parsed.header.get("origin"):
@@ -1133,7 +1138,7 @@ def _check_sender(sender: dict, me: dict, cfg: dict, parsed) -> tuple:
         return "block", "sender %r is not running (%s)" % (claimed, sender.get("state")), None
     if sender.get("ref") in config.blocked() or (me.get("ref") in config.blocked()):
         return "block", "a blocked session is on this message", None
-    scope, why = config.scope_for(me, sender, cfg)
+    scope, why = config.message_scope(me, sender, cfg)
     if not exited:
         return ("pass", "", scope) if scope else ("block", "out of scope: %s" % why, None)
     proven = ledger.sent_by(parsed.header.get("id"), sender.get("ref"))

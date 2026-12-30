@@ -4,9 +4,8 @@ JSON, not TOML, on purpose: a hook may run under /usr/bin/python3 (3.9), which
 has no tomllib, and a hook that cannot import its own config is a hook that
 silently stops gating (S8-g2).
 
-Scope default (user decision, 2026-09-20): two sessions may talk when their
-cwds sit in the same git repository. Anything wider has to be written down in
-config.json.
+Project membership defaults to the same repository. Local DM permission is
+independent (ADR-0027).
 """
 from __future__ import annotations
 
@@ -417,7 +416,7 @@ def _read_policy(*, snapshot_writable=True, lock_error=None):
         effective = saved["config"]
         source = "last-valid"
     else:
-        effective = {"same_repo_scope": False, "scopes": [], "links": [], "reaches": [], "remotes": []}
+        effective = {"local_messaging": False, "same_repo_scope": False, "scopes": [], "links": [], "reaches": [], "remotes": []}
         # A broken framed policy must not silently change an independently
         # well-typed native/unframed switch in that same JSON object.
         if isinstance(raw, dict):
@@ -458,6 +457,7 @@ def _policy_state():
 # is a key of config.json, and XSM_<NAME in capitals> overrides it, so a
 # machine can be put back the way it was without editing a file.
 POLICY_DEFAULTS = {
+    "local_messaging": True,
     "fail_open": True,             # false: a peer message is blocked when the hook breaks (S8-g2)
     "remote_native": "pass",       # "hold": Claude messages from off this machine are held
     "stale_sender": "pass",        # "hold": a message whose sender has exited is held
@@ -1240,3 +1240,23 @@ def set_framework_ignored(name: str, ignore: bool) -> bool:
     raw["ignore_frameworks"] = sorted(updated)
     _save(raw)
     return True
+
+
+def message_scope(a, b, cfg=None):
+    """Local DM permission never implies project membership or worker authority."""
+    from . import directory
+    cfg = load() if cfg is None else cfg
+    for actor in (a, b):
+        if actor.get("ref") in cfg.get("deny", []):
+            return None, "blocked session"
+        if directory.exclusion_status(actor.get("cwd"), cfg.get("directory_excluded_paths", [])) != "included":
+            return None, "excluded or unavailable session folder"
+    scope, reason = scope_for(a, b, cfg)
+    if scope or not policy("local_messaging", cfg=cfg):
+        return scope, reason
+    for actor in (a, b):
+        if (actor.get("remote") or actor.get("home_id") or actor.get("origin")
+                or actor.get("machine") not in (None, "", "local")
+                or not all(actor.get(k) for k in ("runtime", "session_id", "home"))):
+            return None, reason
+    return "local", "registered sessions on this computer"

@@ -3,6 +3,13 @@
 What changed in xsm, newest first. Each released version's full notes, with its verification and upgrade
 steps, are on [GitHub Releases](https://github.com/ysys143/xsm/releases) (in Korean).
 
+## Unreleased
+
+- Local discovery and messaging now default to all registered sessions, including on upgrades (#34).
+  Set `local_messaging` to false to restore restricted messaging. Remote permissions are unchanged.
+- Address a session with `--repo` or `--dir`. Use `reply ID`, `send --last` and `send --retry ID`.
+  Send waits two seconds by default. Verified queue acceptance now exits 0 before delivery.
+
 ## [0.7.1](https://github.com/ysys143/xsm/releases/tag/v0.7.1) - 2026-12-11
 
 - Give Devin and Antigravity CLI (agy) an xsm command: `xsm protocol install` now also writes a skill that works through the binding's tools (`/xsm` in Devin, `/xsm:xsm` in agy). 0.7.0 installed tools and hooks only, so there was nothing to type. Run the install again over a 0.7.0 binding to add it.

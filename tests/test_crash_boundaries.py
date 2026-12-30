@@ -104,7 +104,7 @@ class _Harness(TempState):
         env = {k: v for k, v in os.environ.items()
                if k in ("LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "USER")}
         env.update(PATH=os.environ.get("PATH", "/usr/bin:/bin"), HOME=self.user_home,
-                   XSM_HOME=self.tmp, PYTHONPATH=REPO,
+                   XSM_HOME=self.tmp, PYTHONPATH=REPO, XSM_LOCAL_MESSAGING="0",
                    XSM_CODEX=self._fake_codex(),
                    XSM_NO_CODEX_WAKE="1")
         if runtime == "claude":
@@ -215,7 +215,7 @@ class ConnectionThenCrashTest(_Harness):
 
         code, out, err = self._cli("send", self.target, "--text", "hello b")
 
-        self.assertEqual(code, 3, "sent-unconfirmed, as any send\n%s\n%s" % (out, err))
+        self.assertEqual(code, 0, "sent-unconfirmed, as any send\n%s\n%s" % (out, err))
         pending_after = sorted(os.listdir(consent.paths.path(consent.ASKED)))
         self.assertEqual(len(pending_after), len(pending_before),
                          "a retry must not open a new question")

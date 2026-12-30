@@ -79,16 +79,16 @@ class McpSendTest(TempState):
         self.assertEqual(self._call({"target": "x", "text": "hi"}, result)[0],
                          "refused: x is open but has not registered with xsm: why")
 
-    def test_wait_defaults_to_the_schemas_15_and_a_given_value_stands(self):
+    def test_wait_defaults_to_the_schemas_2_and_a_given_value_stands(self):
         from xsm import mcp, send
         result = send.SendResult("delivered", "ok")
         schema = next(t for t in mcp.TOOLS if t["name"] == "xsm_send")["inputSchema"]
-        self.assertEqual(schema["properties"]["wait"]["default"], 15)
-        self.assertEqual(self._call({"target": "x", "text": "hi"}, result)[1]["wait"], 15.0)
+        self.assertEqual(schema["properties"]["wait"]["default"], 2)
+        self.assertEqual(self._call({"target": "x", "text": "hi"}, result)[1]["wait"], 2.0)
         self.assertEqual(self._call({"target": "x", "text": "hi", "wait": 0}, result)[1]["wait"], 0.0)
         self.assertEqual(self._call({"target": "x", "text": "hi", "wait": 3}, result)[1]["wait"], 3.0)
         self.assertEqual(self._call({"target": "x", "text": "hi", "wait": None}, result)[1]["wait"],
-                         15.0)
+                         2.0)
 
 
 class WideningNeedsSureIdentityTest(TempState):

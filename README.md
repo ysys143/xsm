@@ -105,10 +105,10 @@ its effort:
 - **The sender knows what happened.** Stored, handed to the runtime, acknowledged after reading, and actually
   answered are four separate facts, and each result says which ones hold. A lost response is recovered by its
   request ID, never resent under a new one, and a task counts as done only when the peer says so.
-- **Finding is not permission.** A session is a candidate only if you published it or it is in the same
-  repository. Picking one connects you with that conversation alone, not its folder or the other candidates.
-- **People keep the boundaries.** Which sessions can talk is a scope you set. Widening it, publishing a
-  session or joining a network takes your word, and a message from another agent never counts as your approval.
+- **Local DMs work immediately.** Send across repositories with `xsm send reviewer --repo api --text 'Ready'`
+  or specify `--dir ~/src/api`. Use `xsm reply ID --text 'Done'`, `xsm send --last --text 'More'` or
+  `xsm send --retry ID` to recover a local send. A queued message is already accepted.
+- **Project boundaries** still govern team membership and worker launches. Remote permissions are unchanged.
 
 ## Recommended use: long-running parallel development
 
@@ -354,8 +354,8 @@ Find the sessions on the macmini working on the config change and show me the ca
 Work with a1.
 ```
 
-The candidates are the sessions you published plus the sessions in the same Git repository (other folders
-and linked worktrees included, with no publishing needed). Each candidate shows its machine, runtime, name,
+All registered local sessions are discoverable by default. Remote discovery still requires publication
+or a verified shared repository. Each candidate shows its machine, runtime, name,
 repository, branch, a work summary, its state and how fresh each field is; a value xsm could not read is
 shown as unknown, not guessed. Underneath, the agent runs:
 
@@ -422,8 +422,9 @@ xsm send reviewer tester docs --text "main is frozen until 18:00"  # one DM to e
 xsm ledger                                                        # delivery state
 ```
 
-`--wait` on `send` waits for the receiver's receipt, not a reply. With no receipt in that time the result is
-`sent-unconfirmed` (exit 3); a delivery that failed is `error` (exit 4) and is recorded in the ledger. The
+By default send waits up to two seconds for a receipt. Use `--wait` to change this.
+Confirmed queue acceptance prints `queued` (exit 0, wire status `sent-unconfirmed` with queued evidence).
+Uncertain acceptance exits 3. A failed delivery exits 4. The
 result line ends with the message ID, which `xsm status <id>` and `--resend <id>` take. `--priority now`
 is passed to Claude as immediate delivery instead of the next turn; Codex takes messages between turns only
 and refuses `now` explicitly.
@@ -484,8 +485,7 @@ xsm send <name>@<home>@<host> --text "..."     # replies come back the same way
 
 ### 6. Connecting a whole other repository
 
-Connecting with one selected session (above) is usually enough. To let every session of two folders talk,
-link them:
+In restricted mode, you can link two entire project folders:
 
 ```bash
 /xsm link ~/src/other-repo                     # type it in a session on either side (Codex: $xsm link ...), or just ask the agent to link it
@@ -606,8 +606,10 @@ marked `unconfirmed` until it can. See the [handover conditions](docs/xsm/README
 
 ### Communication scope
 
-Sessions in the same Git repository can talk to each other, even from different subfolders. Outside a Git
-repository, sessions in the same folder can talk. Beyond that there are two ways in:
+Local sessions can discover and message one another across repositories by default, including after
+an upgrade. For project-only messaging set `"local_messaging": false` in `~/.xsm/config.json` or
+`XSM_LOCAL_MESSAGING=0` for all participants. In restricted mode the same repository or non-Git
+folder works by default. Other options include:
 
 - **A selected session** ([use case 2](#2-finding-a-collaborator-by-its-work)): your pick connects exactly two
   conversations and nothing else.

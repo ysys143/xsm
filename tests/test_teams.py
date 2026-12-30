@@ -164,7 +164,7 @@ class TeamTest(test_xsm.TempState):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(cli.main(['team', 'mute', 'core']), cli.OK)
                 # the sender muted the team for itself; far still gets a woken DM
-                self.assertEqual(cli.main(['send', 'team:core', '--text', 'hi']), cli.UNCONFIRMED)
+                self.assertEqual(cli.main(['send', 'team:core', '--text', 'hi']), cli.OK)
         from xsm import teams
         self.assertTrue(teams.muted('core', self.me))
         self.assertIn('hi', self.bodies['far'])

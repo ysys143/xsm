@@ -34,7 +34,7 @@ has typed there, and can be sent to like any session. Only a row with `[-]`
 (`…no prompt yet; Codex has not logged its id…`) has no address yet; tell
 your user rather than waiting on it.
 A Codex session marked `ended (thread_replaced)` is a thread its TUI has left
-with `/new` or resume: messages queued to it are never read. `out-of-scope` means the
+with `/new` or resume: messages queued to it are never read. In restricted mode (`local_messaging=false`), `out-of-scope` means the
 two of you are not in the same repository and no scope in `~/.xsm/config.json`
 joins you — that is a decision for the user, not something to work around.
 `xsm send` (and `xsm_send`) keeps the refused message, records the connection it
@@ -103,7 +103,8 @@ Read the result as it is written:
 | status | meaning |
 |---|---|
 | `delivered` | the receiving session's hook recorded it |
-| `sent-unconfirmed` | it is queued; nothing has confirmed arrival |
+| `queued` | queue accepted, exit 0. The wire status stays `sent-unconfirmed` with queued evidence |
+| `sent-unconfirmed` | without queue evidence acceptance is uncertain, exit 3 |
 | `refused` | rejected here, before sending: out of scope (your message is kept unsent in your outbox: see below), ambiguous, stopped, unregistered |
 | `held` / `blocked` | the receiver's gate stopped it (a session your user blocked, out of scope, strict_peers); the body is kept in `xsm held list` there, and you get a note ("NOT delivered") in your next prompt or command. The receiver's agent can deliver it on its user's yes |
 | `error` | the delivery path failed; the message says why. To try again, `--resend <id>` keeps the id |

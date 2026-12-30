@@ -55,6 +55,8 @@ from .operation_schema import (ToolError, TOOLS, READ_ONLY, MESSAGING, WIDENING,
 
 
 class Server(OperationService):
+    inbox_ack_hint = True
+
     def __init__(self, inp=sys.stdin, out=sys.stdout):
         self.inp, self.out = inp, out
         self.initialize_service()
@@ -450,6 +452,10 @@ class Server(OperationService):
             self.send({"id": mid, "result": {
                 "protocolVersion": params.get("protocolVersion") or PROTOCOL,
                 "capabilities": {"tools": {}},
+                "instructions": ("For a named local recipient, call xsm_send(target=NAME, text=BODY) "
+                                 "directly. Include repo for a repository name or dir for a path. "
+                                 "If tools are deferred, look up xsm_send directly. "
+                                 "Queued means accepted. Do not poll or resend."),
                 "serverInfo": {"name": "xsm", "version": "1"}}})
         elif method == "tools/list":
             self.send({"id": mid, "result": {"tools": TOOLS}})

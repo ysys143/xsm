@@ -1,7 +1,7 @@
 """Command surface. Every command is a one-shot process: nothing stays running.
 
 Exit codes are part of the contract, so a caller can branch without parsing
-prose: 0 ok, 2 refused (scope, liveness, ambiguity), 3 sent but unconfirmed,
+prose: 0 ok (including verified queue acceptance), 2 refused, 3 uncertain,
 4 usage or configuration error.
 """
 from __future__ import annotations
@@ -60,6 +60,11 @@ def _matches_row(args, row: dict, here: str, me) -> bool:
     if getattr(args, "home", None):
         if args.home not in (row.get("alias"), row.get("home")):
             return False
+    if getattr(args, "local_list", False):
+        from . import directory
+        if directory.excluded(row.get("cwd"), args.exclusions):
+            return False
+        return True
     return bool(getattr(args, "all", False) or
                 (me and row.get("ref") == me.get("ref")) or _in_this_project(row, here, me))
 
@@ -218,6 +223,9 @@ def _cmd_list(args) -> int:
     if getattr(args, "action", None) == "clear":
         return cmd_list_clear(args, me)
     here = _here(args, me)
+    cfg = config.load()
+    args.local_list = not getattr(args, "dir", None) and config.policy("local_messaging", cfg=cfg)
+    args.exclusions = cfg.get("directory_excluded_paths", [])
     registry.adopt_open_codex(accept=lambda row: _matches_row(args, row, here, me))
     rows = _rows(args, me)
     for row in rows:
@@ -226,7 +234,7 @@ def _cmd_list(args) -> int:
         row["native"] = send.native_forecast(me, row)[0] if me and row.get("ref") != me.get("ref") \
             else "n/a"
         scope, reason = (None, "self") if me and row.get("ref") == me.get("ref") \
-            else config.scope_for(me, row) if me else (None, "no registered session here")
+            else config.message_scope(me, row) if me else (None, "no registered session here")
         row["scope"] = scope
         row["scope_reason"] = reason
         row["addressable"] = bool(row.get("registered") and row.get("state") == "live" and
@@ -242,7 +250,9 @@ def _cmd_list(args) -> int:
         print(_readable_json(rows))
         return OK
     if not rows:
-        if args.all:
+        if args.local_list and not args.all:
+            print("no live local sessions; xsm list -a includes stopped sessions")
+        elif args.all:
             print("no sessions registered. Install the hooks first: xsm install --help")
         else:
             others = len(registry.raw_records())
@@ -874,7 +884,7 @@ def cmd_ask(args) -> int:
     if grouped and (args.request_id or args.attachment or args.manifest):
         print("refused: --request-id and attachments take one recipient", file=sys.stderr)
         return USAGE
-    arguments = {"text": args.text, "priority": args.priority, "wake": args.wake,
+    arguments = {"repo": args.repo, "dir": args.dir, "text": args.text, "priority": args.priority, "wake": args.wake,
         "request_id": args.request_id, "attachments": args.attachment, "manifest_id": args.manifest,
         "previous_manifest": args.previous_manifest, "attachment_fallback": args.attachment_fallback}
     arguments["targets" if grouped else "target"] = targets if grouped else targets[0]
@@ -888,9 +898,23 @@ def cmd_ask(args) -> int:
         print("refused: %s" % exc, file=sys.stderr)
         return REFUSED
     if value["grouped"]:
-        return _group_exit(_print_group_result(me, value["result"]))
+        group = _print_group_result(me, value["result"])
+        rows = group.get("recipients", [])
+        if rows and all(_accepted_question(row) for row in rows):
+            return OK
+        return _group_exit(group)
     result = _print_question_result(me, value["result"])
+    if _accepted_question(result):
+        return OK
     return OK if result.get("replies") else UNCONFIRMED if result.get("status") == "pending" else REFUSED
+
+
+def _accepted_question(result):
+    evidence = result.get("send_evidence") or {}
+    status = evidence.get("status")
+    return result.get("status") == "pending" and (
+        status in ("delivered", "stored") or
+        (status == "sent-unconfirmed" and (evidence.get("evidence") or {}).get("queued") is True))
 
 
 def cmd_question_status(args) -> int:
@@ -974,15 +998,21 @@ def cmd_send(args) -> int:
     args.target = targets[0] if len(targets) == 1 else (None if not targets else targets)
     if isinstance(args.target, list) or any(teams.is_address(t) for t in targets) \
             or (args.resend and _group_resend(args.resend)):
+        if args.repo or args.dir or args.last or args.retry:
+            print("these options take one recipient", file=sys.stderr)
+            return USAGE
         return _send_many(args, targets)
     body = args.text
-    if args.held:
+    if args.retry:
+        if args.text_file or args.text:
+            return USAGE
+    elif args.held:
         if args.target or args.text or args.text_file or args.resend:
             print("refused: --held sends the message that was kept, as it was kept: give it no "
                   "target, text or --resend", file=sys.stderr)
             return USAGE
     else:
-        if not args.target:
+        if not (args.target or args.last or args.reply_to):
             print("usage: xsm send <target> --text \"...\"", file=sys.stderr)
             return USAGE
         if args.text_file:
@@ -1006,7 +1036,8 @@ def cmd_send(args) -> int:
             return REFUSED
         call = registry.last_identity()
     try:
-        value = send_service.execute({"target": args.target, "text": body, "kind": args.kind,
+        value = send_service.execute({"repo": args.repo, "dir": args.dir, "last": args.last,
+            "retry": args.retry, "target": args.target, "text": body, "kind": args.kind,
             "reply_to": args.reply_to, "priority": args.priority, "wait": args.wait,
             "outcome": args.outcome, "resend": args.resend, "request_id": args.request_id,
             "held": args.held, "wake": args.wake, "attachments": args.attachment,
@@ -1026,8 +1057,8 @@ def cmd_send(args) -> int:
     else:
         print("\n".join(result.lines()))
         if prepared:print("Materials: "+_readable_json(materials.public(prepared)))
-    return {"delivered": OK, "stored": OK, "sent-unconfirmed": UNCONFIRMED, "unknown": UNCONFIRMED,
-            "held": REFUSED, "blocked": REFUSED, "refused": REFUSED}.get(result.status, USAGE)
+    return {"delivered": OK, "stored": OK, "queued": OK, "sent-unconfirmed": UNCONFIRMED, "unknown": UNCONFIRMED,
+            "held": REFUSED, "blocked": REFUSED, "refused": REFUSED}.get(result.display_status, USAGE)
 
 
 def _group_resend(ident: str) -> bool:
@@ -1064,7 +1095,7 @@ def _send_many(args, targets: list) -> int:
         print("refused: %s" % exc, file=sys.stderr)
         return REFUSED
     print(_readable_json(result.as_dict()) if args.json else "\n".join(result.lines()))
-    return multisend.SEVERITY.get(result.worst, USAGE)
+    return result.exit_code
 
 
 def cmd_team(args) -> int:
@@ -3318,6 +3349,8 @@ def build_parser() -> argparse.ArgumentParser:
     ask = sub.add_parser("ask", help="send one question and collect its actual correlated reply")
     ask.add_argument("target", nargs="+",
                      help="the session to ask; name several to ask each (each is told who else was asked)")
+    ask.add_argument("--repo")
+    ask.add_argument("--dir")
     ask.add_argument("--text", required=True)
     ask.add_argument("--wait", type=float, default=0)
     ask.add_argument("--request-id")
@@ -3339,7 +3372,7 @@ def build_parser() -> argparse.ArgumentParser:
     decision.add_argument("--pending-consent", action="store_true", help="list this conversation's consent requests and unbound answers")
     decision.add_argument("--drop-consent", metavar="MARK", help="close one open consent request by its [xsm:<id>] mark; it approves nothing")
     decision.set_defaults(func=cmd_decision_status)
-    ds = sub.add_parser("discover", help="find published or same-repository conversations")
+    ds = sub.add_parser("discover", help="find local sessions and visible remote conversations")
     ds.add_argument("query", nargs="*", help="words in a repository, session name, title or task")
     ds.add_argument("--table", action="store_true", help="show candidates as a table")
     ds.add_argument("--machine")
@@ -3353,6 +3386,10 @@ def build_parser() -> argparse.ArgumentParser:
     snd.add_argument("target", nargs="*",
                      help="name, name@home, name [ref], ref:xxxxxx, claude:ID, codex:ID; "
                           "name several to send one DM to each (each is told who else got it)")
+    snd.add_argument("--repo", help="repository name of one session")
+    snd.add_argument("--dir", help="folder containing one session")
+    snd.add_argument("--last", action="store_true", help="use your last local DM recipient")
+    snd.add_argument("--retry", metavar="ID", help="recover a local send or select a retained candidate")
     snd.add_argument("--text")
     snd.add_argument("--text-file", help="file path, or - for stdin")
     snd.add_argument("--kind", choices=list(envelope.KINDS), default="note")
@@ -3369,7 +3406,7 @@ def build_parser() -> argparse.ArgumentParser:
     snd.add_argument("--priority", choices=["next", "now", "later"], default="next")
     snd.add_argument("--wake", choices=["auto", "never"], default="auto",
                      help="never stores a local FYI without queueing or waking the peer")
-    snd.add_argument("--wait", type=float, default=0.0,
+    snd.add_argument("--wait", type=float, default=2.0,
                      help="seconds to wait for the receiver's own record of delivery")
     snd.add_argument("--json", action="store_true")
     snd.add_argument("--request-id", help="stable ID for an initial send; --resend explicitly retries an earlier attempt")
@@ -3378,6 +3415,17 @@ def build_parser() -> argparse.ArgumentParser:
     snd.add_argument("--previous-manifest", help="prior manifest for a new version under a new request ID")
     snd.add_argument("--attachment-fallback", choices=["inline"], help="explicit UTF-8 body fallback for an older or unknown peer")
     snd.set_defaults(func=cmd_send)
+    reply = sub.add_parser("reply", help="reply to a local message by ID")
+    reply.add_argument("reply_to")
+    reply.add_argument("--text")
+    reply.add_argument("--text-file")
+    reply.add_argument("--outcome", choices=list(envelope.OUTCOMES))
+    reply.add_argument("--wait", type=float, default=2)
+    reply.add_argument("--json", action="store_true")
+    reply.set_defaults(func=cmd_send, target=[], kind="reply", priority="next", wake="auto",
+                       resend=None, held=None, request_id=None, attachment=None, manifest=None,
+                       previous_manifest=None, attachment_fallback=None, repo=None, dir=None,
+                       retry=None, last=False)
 
     ib = sub.add_parser("inbox", help="read messages waiting for this conversation")
     ib.add_argument("--wait", type=float, default=0.0,

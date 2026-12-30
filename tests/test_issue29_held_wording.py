@@ -289,7 +289,7 @@ class ReplacedKeepsTheRulesTest(_Sessions):
         self.assertEqual((self.sent, config.links()), ([], []), "showing is not going ahead")
         self._waited()
         code, passed = self._send()
-        self.assertEqual(code, 3, passed)
+        self.assertEqual(code, 0, passed)
         self.assertEqual(len(self.sent), 1)
         self.assertEqual(len(config.links()), 1)
 

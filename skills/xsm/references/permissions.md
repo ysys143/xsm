@@ -3,6 +3,8 @@
 Read this before connecting folders or sessions (link, join, reach, block) and
 whenever xsm says it needs your user's yes.
 
+Local DMs need no approval by default, even across repositories. A DM never authorizes a folder link.
+
 ## Which way to ask
 
 Take the first that fits.

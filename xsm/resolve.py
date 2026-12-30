@@ -247,3 +247,52 @@ def describe(candidates) -> str:
         c.get("name"), c.get("alias"), c.get("ref"), c.get("runtime"),
         "" if c.get("state") == "live" else "(%s) " % c.get("state"), c.get("cwd") or "")
         for c in candidates)
+
+
+def local_named(name, *, repo=None, folder=None):
+    """Filter cheap pointers first. Do not probe unrelated repositories."""
+    import os
+    from . import directory
+    if not name or (repo and folder):
+        raise ValueError("supply one session name and either repo or dir")
+    root = os.path.realpath(os.path.expanduser(folder)) if folder else None
+    rows = registry.raw_records()
+    # Old pointers lack repo metadata. Check direct path hits first, before
+    # using any Git budget on potential linked worktrees.
+    if repo:
+        rows.sort(key=lambda r: repo not in (r.get("repo_name"), os.path.basename(r.get("cwd") or "")))
+    exclusions = config.load().get("directory_excluded_paths", [])
+    matches, stopped = [], []
+    with probe.quick():
+        for row in rows:
+            cwd = row.get("cwd") or ""
+            if not cwd or row.get("remote") or not directory._local_machine(row.get("machine")) or row.get("origin"):
+                continue
+            if root and not (cwd == root or cwd.startswith(root.rstrip("/") + "/")):
+                continue
+            if row.get("pid") and not row.get("app_server") and not identity.pid_alive(row["pid"]):
+                if identity.normalize(row.get("name")) == identity.normalize(name):
+                    stopped.append(row)
+                continue
+            if directory.excluded(cwd, exclusions):
+                continue
+            if repo:
+                cached = row.get("repo_name")
+                if not cached and repo in cwd.split(os.sep) and os.path.basename(cwd) != repo:
+                    _, common = config.git_repo(cwd)
+                    cached = config.repo_name(common) if common else None
+                if repo != (cached or os.path.basename(cwd)):
+                    continue
+            rec = registry._enrich(row)
+            if not rec or identity.normalize(rec.get("name")) != identity.normalize(name):
+                continue
+            if rec.get("state") in ("ended", "stale"):
+                stopped.append(rec)
+            else:
+                matches.append(rec)
+    if len(matches) == 1 and matches[0].get("state") == "live":
+        return Resolution("resolved", matches[0])
+    if matches:
+        return Resolution("ambiguous", candidates=matches, reason="choose a live session")
+    return Resolution("not-found", reason="matching session stopped" if stopped else
+                      "no registered session named %r in %s" % (name, repo or root))

@@ -2277,7 +2277,7 @@ class ResendTest(TempState):
         with mock.patch.object(registry, "me", lambda *a, **k: self.me), \
                 mock.patch("sys.stdout", new=io.StringIO()) as out:
             code = cli.main(["send", "peer", "--text", "hello", "--resend", first.msg_id, "--json"])
-        self.assertEqual(code, cli.UNCONFIRMED, out.getvalue())
+        self.assertEqual(code, cli.OK, out.getvalue())
         self.assertEqual(json.loads(out.getvalue())["id"], first.msg_id)
 
     # -- A18-03 counterexamples: the resend contract is the whole request -----
@@ -2625,7 +2625,7 @@ class CliIdentityBasisTest(TempState):
                 mock.patch.object(registry, "last_identity", return_value=weak), \
                 contextlib.redirect_stdout(out):
             code = cli.main(["send", "ref:%s" % peer["ref"], "--text", "hi", "--wait", "0"])
-        self.assertEqual(code, cli.UNCONFIRMED, out.getvalue())
+        self.assertEqual(code, cli.OK, out.getvalue())
         self.assertIn("identified this session only as", out.getvalue())
         self.assertIn("cwd", out.getvalue())
 
@@ -2747,6 +2747,7 @@ class OneYesNeedsSureIdentityTest(TempState):
                               os.getpid(), b, name="you")
         return me, you
 
+    @mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
     def test_a_guessed_caller_cannot_consume_a_yes_to_connect(self):
         from xsm import config, consent, context, send
         me, you = self._sessions()

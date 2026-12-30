@@ -114,7 +114,7 @@ class ConnectionBindingTest(test_one_yes._Sessions):
         self.assertEqual(code, 2, failed)
         self.assertIn(original, failed)
         code, resumed = self._send()
-        self.assertEqual(code, 3, resumed)
+        self.assertEqual(code, 0, resumed)
         self.assertIn(original, resumed)
         self.assertEqual(len(self.sent), 1)
         self.assertEqual(outbox._records(), [])

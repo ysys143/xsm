@@ -12,6 +12,14 @@ class QuestionError(ValueError):
 def ask(me, arguments, *, call=None, material_source='inline', wait=0, pump=None,
         pump_factory=None, cancelled=None, poll=None):
     args = dict(arguments)
+    if args.get("repo") or args.get("dir"):
+        from . import direct
+        try:
+            found = direct.select(args)
+        except ValueError as exc:
+            raise QuestionError(str(exc)) from exc
+        if not found.ok:
+            raise QuestionError(found.reason + " " + str(direct.choices(found)))
     wake = args.get('wake', 'auto')
     if wake not in ('auto', 'never'):
         raise QuestionError('unsupported wake mode; use auto or never')

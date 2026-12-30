@@ -458,6 +458,16 @@ def sender_context(parsed: Parsed, runtime: str = "claude", worker: bool = False
     kind = display_text(header.get("kind") or "note")
     lines = ["[xsm] This message came from another agent session (%s%s), not from your user." %
              (who, ", claims %s mode" % mode if mode else "")]
+    if (runtime in ("claude", "codex") and header.get("scope") == "local"
+            and kind in ("note", "reply") and not header.get("outcome")
+            and re.fullmatch(r"[A-Za-z0-9_-]{1,160}", header.get("id") or "")):
+        if kind == "reply":
+            lines.append("Reply to %s. Answer only if asked." % display_text(header.get("reply-to") or ""))
+        else:
+            lines.append("Act on clear requests within your permissions.")
+        lines.append('To answer this local message: xsm_send(reply_to="%s", text=answer).' % header["id"])
+        lines.append(PEER_LIMITS)
+        return "\n".join(lines)
     if header.get("scope"):
         lines.append("Scope: %s. Message id: %s. Kind: %s." % (display_text(header.get("scope")), display_text(header.get("id")),
                                                                 kind))

@@ -415,7 +415,7 @@ class QuestionInterfacesTest(TempState):
     def test_passive_question_uses_the_same_cli_mcp_id_without_transport(self):
         from xsm import receive
         code,result=self.cli('ask','ref:'+self.peer['ref'],'--text','quiet question','--wake','never')
-        self.assertEqual(code,3)
+        self.assertEqual(code,0)
         self.assertEqual(result['send_evidence']['status'],'stored')
         self.assertEqual(result['wake'],'never')
         again=json.loads(self.server().call('xsm_ask',{'target':'ref:'+self.peer['ref'],
@@ -427,7 +427,7 @@ class QuestionInterfacesTest(TempState):
     def test_question_wait_reads_a_passive_canonical_reply_without_an_extra_inbox_call(self):
         from xsm import receive,send
         code,result=self.cli('ask','ref:'+self.peer['ref'],'--text','quiet request','--wake','never')
-        self.assertEqual(code,3)
+        self.assertEqual(code,0)
         receive.take_inbox_claims(self.peer)
         reply=send.send('ref:'+self.me['ref'],'quiet actual answer',sender=self.peer,
                        kind='reply',reply_to=result['id'],outcome='succeeded',wake=False)
@@ -523,7 +523,7 @@ class QuestionInterfacesTest(TempState):
                                name="claude-peer",socket=path)
         result=self.server().call("xsm_send",{"target":"ref:"+target["ref"],"text":"priority probe",
                                               "priority":"now"})
-        self.assertIn("sent-unconfirmed",result)
+        self.assertIn("queued:",result)
         thread.join(timeout=2)
         self.assertEqual(len(frames),1)
         self.assertEqual(frames[0]["priority"],"now")

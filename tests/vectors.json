@@ -995,6 +995,7 @@
   },
   {
    "id": "out-of-scope-sender-is-refused",
+   "config": {"local_messaging": false},
    "sessions": [
     {
      "name": "send",

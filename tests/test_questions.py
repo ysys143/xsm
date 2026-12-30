@@ -212,6 +212,7 @@ class QuestionsTest(test_xsm.TempState):
         self.assertEqual(len(record['digest']), 64)
         self.assertEqual(self.queue.call_count, 1)
 
+    @mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
     def test_no_scope_or_revoked_scope_never_calls_folder_offer(self):
         from xsm import config, connect, questions
         with mock.patch.object(connect, 'offer', side_effect=AssertionError('folder widening')):

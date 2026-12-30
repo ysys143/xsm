@@ -260,7 +260,7 @@ def ask(sender, target_spec, body, wait=0, request_id=None, priority="next",
                 if remote:
                     scope, reason = found.scope, "select the exact remote conversation before asking"
                 else:
-                    scope, reason = config.scope_for(sender, target)
+                    scope, reason = config.message_scope(sender, target)
                 if not scope:
                     return _result(request_id, state="selection-required", reason=reason)
                 if ledger.status(request_id):

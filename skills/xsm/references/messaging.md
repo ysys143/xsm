@@ -1,7 +1,7 @@
 # Discovery and correlated messaging
 
-Use `xsm discover WORDS --table` / `xsm_discover(query="WORDS")` to find published
-or same-repository conversations by repository, session name, title or task.
+Use `xsm discover WORDS --table` / `xsm_discover(query="WORDS")` to find registered local sessions
+or remote published or same-repository conversations by repository, session name, title or task.
 Omit `--table` for JSON. `--work` filters native title/task fields specifically;
 missing metadata can return `unknown`. That does not mean out of scope. Never
 open `reach`, `link` or `join` just because discovery is empty or unknown.
@@ -46,6 +46,16 @@ obtain those tokens. Already acknowledged answers remain readable with no new
 claim. Cached-only answers or unavailable claims remain visible with
 `claim_diagnostics` and the original request's recovery location. Claim failure
 is not permission to treat an unread reply as acknowledged.
+## Message a named session
+
+For a local DM in plain language, send immediately with `xsm_send(target=NAME, text=BODY)`.
+Keep NAME as given. Never invent an @home suffix. Add `repo` for a repository name or `dir` for a folder. Use `xsm_ask` for a question.
+No preliminary search, link, publish, connect or confirmation is needed by default.
+Use `xsm_send(reply_to=ID, text=BODY)` to answer a local original, or `last=true` to follow up.
+Only ask the user to choose if the destination is ambiguous. Resume with `retry=ID` and the
+selected peer address as target, without repeating text. Queued means accepted, awaiting a
+receipt. Report that once. Do not poll or resend. Remote access rules still apply.
+
 Existing `send --wait` / `xsm_send`
 continues to wait for delivery, not a reply.
 To ask several sessions the same question, name them all (`xsm ask A B C --text TEXT`

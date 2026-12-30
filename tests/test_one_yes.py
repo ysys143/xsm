@@ -43,7 +43,7 @@ class _Sessions(TempState):
                 mock.patch.object(adapters, "to_codex", lambda *a: self.sent.append(a[2])),
                 mock.patch.object(registry, "me", return_value=self.me),
                 mock.patch.object(workers, "human_terminal", return_value=False),
-                mock.patch.dict(os.environ, {"CODEX_SANDBOX": "", "XSM_SANDBOXED": ""})):
+                mock.patch.dict(os.environ, {"XSM_LOCAL_MESSAGING": "0", "CODEX_SANDBOX": "", "XSM_SANDBOXED": ""})):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -123,11 +123,11 @@ class OneYesTest(_Sessions):
         self.assertEqual((self.sent, config.links()), ([], []), "showing is not going ahead")
         self._waited()
         code, passed = self._send()
-        self.assertEqual(code, 3, passed)                  # sent-unconfirmed, as any send
+        self.assertEqual(code, 0, passed)                  # sent-unconfirmed, as any send
         lines = passed.splitlines()
         self.assertEqual(lines[0], 'approved on your user\'s reply: "응"')
         self.assertTrue(lines[1].startswith("linked: the sessions in "), lines)
-        self.assertTrue(lines[-1].startswith("sent-unconfirmed:"), lines)
+        self.assertTrue(lines[-1].startswith("queued:"), lines)
         self.assertEqual(len(config.links()), 1)
         self.assertIn("응", config.links()[0]["by"])
         self.assertEqual(len(self.sent), 1, "delivered exactly once")
@@ -179,7 +179,7 @@ class OneYesTest(_Sessions):
         self.assertIn('your user replied: "응"', self._cli("send", "--held", msg_id)[1])
         self._waited()
         code, passed = self._cli("send", "--held", msg_id)
-        self.assertEqual(code, 3, passed)
+        self.assertEqual(code, 0, passed)
         self.assertEqual(len(config.links()), 1)
         self.assertEqual(len(self.sent), 1)
         self.assertIn("the kept text", self.sent[0])
@@ -206,7 +206,7 @@ class OneYesTest(_Sessions):
         msg_id = self._held_id(text)
         config.add_link(self.a, self.b, "a person at a terminal")
         code, passed = self._cli("send", "--held", msg_id)
-        self.assertEqual(code, 3, passed)
+        self.assertEqual(code, 0, passed)
         self.assertEqual(len(self.sent), 1)
         self.assertEqual(self._held_files(), [])
 
@@ -260,10 +260,10 @@ class FailOpenTest(_Sessions):
         from xsm import config, ledger, workers
         with mock.patch.object(workers, "human_terminal", return_value=True):
             code, text = self._send()
-        self.assertEqual(code, 3, text)                 # sent, unconfirmed: queued to Codex
+        self.assertEqual(code, 0, text)                 # sent, unconfirmed: queued to Codex
         self.assertIn("you typed this send yourself, so xsm is connecting", text)
         self.assertIn("linked: the sessions in", text)
-        self.assertIn("sent-unconfirmed", text)
+        self.assertIn("queued:", text)
         self.assertNotIn("NOT sent", text)
         self.assertEqual(self._held_files(), [])
         self.assertEqual(len(self.sent), 1)
@@ -280,7 +280,7 @@ class FailOpenTest(_Sessions):
         config.join("demo", self.b)
         with mock.patch.object(workers, "human_terminal", return_value=True):
             code, text = self._send()
-        self.assertEqual(code, 3, text)
+        self.assertEqual(code, 0, text)
         self.assertIn("joined project demo", text)
         self.assertEqual(config.links(), [])
 
@@ -423,7 +423,7 @@ class McpTest(_Sessions):
         done = self._tool(args).splitlines()
         self.assertEqual(done[0], 'approved on your user\'s reply: "응"', done)
         self.assertTrue(done[1].startswith("linked:"), done)
-        self.assertTrue(done[-1].startswith("sent-unconfirmed:"), done)
+        self.assertTrue(done[-1].startswith("queued:"), done)
         self.assertEqual(len(self.sent), 1)
         self.assertIn("hello from mcp", self.sent[0])
         self.assertEqual(self._held_files(), [])
@@ -437,7 +437,7 @@ class McpTest(_Sessions):
         self._tool({"held": msg_id})
         self._waited()
         self.assertTrue(self._tool({"held": msg_id}).splitlines()[-1].startswith(
-            "sent-unconfirmed:"))
+            "queued:"))
         self.assertEqual(len(self.sent), 1)
 
 

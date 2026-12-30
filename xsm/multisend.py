@@ -24,7 +24,7 @@ from . import config, envelope, ledger, paths, probe, registry, resolve, send
 GROUPS = "groups"
 LIMIT = 16                      # recipients in one send (implementation default, T1)
 # Exit-code order of the CLI: the larger is the worse (D17).
-SEVERITY = {"delivered": 0, "stored": 0, "refused": 2, "held": 2, "blocked": 2,
+SEVERITY = {"queued": 0, "delivered": 0, "stored": 0, "refused": 2, "held": 2, "blocked": 2,
             "sent-unconfirmed": 3, "unknown": 3, "error": 4}
 
 
@@ -43,12 +43,16 @@ class MultiResult:
         return max((r["result"].status for r in self.rows),
                    key=lambda s: SEVERITY.get(s, 4), default="refused")
 
+    @property
+    def exit_code(self):
+        return max((SEVERITY.get(row["result"].display_status, 4) for row in self.rows), default=2)
+
     def lines(self) -> list:
         sent = sum(1 for r in self.rows if r["result"].status in send.LEFT)
         out = list(self.notes) + ["group %s: %d of %d recipients sent" % (self.group_id, sent, len(self.rows))]
         for row in self.rows:
             res = row["result"]
-            line = "  %s: %s: %s" % (row["label"], res.status, res.reason or "")
+            line = "  %s: %s: %s" % (row["label"], res.display_status, res.reason or "")
             if res.msg_id and res.status != "refused":
                 line += " (id %s)" % res.msg_id
             out.append(line)
@@ -118,7 +122,7 @@ def plan_recipients(specs: list, sender: dict) -> list:
                 if target.get("ref") and target.get("ref") == sender.get("ref"):
                     entry["skip"] = send.SendResult("refused", "refusing to send to yourself", target=target)
                 elif not target.get("remote"):
-                    scope, reason = config.scope_for(sender, target)
+                    scope, reason = config.message_scope(sender, target)
                     if not scope:
                         entry["skip"] = send.SendResult(
                             "refused", "out of scope, so not sent (the other recipients were): %s"
@@ -165,7 +169,7 @@ def send_many(specs: list, body: str, *, sender: dict | None = None, call=None, 
         others = [e["label"] for e in going if e is not entry]
         text = also_note(others) + "\n" + body if others else body
         quiet = wake and priority == "next" and muted_in(team_names, entry["target"])
-        result = send.send(entry["spec"], text, sender=sender, call=call, kind=kind,
+        result = send.send(entry["spec"], text, sender=sender, call=call, remember=False, kind=kind,
                            reply_to=reply_to, priority=priority, wait=0.0, outcome=outcome,
                            wake=wake and not quiet)
         if quiet and result.status in send.LEFT:
@@ -232,7 +236,7 @@ def _wait_together(rows: list, wait: float) -> None:
                 still.append(row)
         pending = still
         if pending:
-            time.sleep(0.4)
+            time.sleep(min(0.4, max(0, deadline - time.time())))
 
 
 def resend_group(group_id: str, *, sender: dict | None = None, call=None, wait: float = 0.0) -> MultiResult:
@@ -255,7 +259,7 @@ def resend_group(group_id: str, *, sender: dict | None = None, call=None, wait: 
         if not saved.get("id") or current not in send.RESENDABLE:
             result = send.SendResult(current or saved["status"], "not resent", saved.get("id"))
         else:
-            result = send.send(saved["spec"], saved["body"], sender=sender, call=call,
+            result = send.send(saved["spec"], saved["body"], sender=sender, call=call, remember=False,
                                kind=record.get("kind") or "note", reply_to=record.get("reply_to"),
                                outcome=record.get("outcome"), priority=record.get("priority") or "next",
                                msg_id=saved["id"], resend=True)

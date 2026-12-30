@@ -164,6 +164,10 @@ def _upsert(runtime, home, session_id, pid, cwd, permission_mode=None, name=None
         record["directory_exclusion_status"] = "unknown"
     else:
         record.pop("directory_exclusion_status", None)
+    if cwd and (record.get("cwd") != os.path.realpath(cwd) or "repo_name" not in record):
+        with probe.quick():
+            top, common = config.git_repo(cwd)
+        record.update(repo_name=config.repo_name(common) if common else None, worktree=top)
     previous_pid = record.get("pid")
     from . import migration
     retired = migration.retirement(dict(runtime=runtime, home=home, session_id=session_id))

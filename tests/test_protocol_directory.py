@@ -52,6 +52,7 @@ class ProtocolDirectoryTest(TempState):
         Path(filename + '.protocol-lock').touch()
         self.assertNotIn('ffffff', [row['ref'] for row in self.discover()['candidates']])
 
+    @mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
     def test_publication_changes_visibility_but_not_communication_permission(self):
         from xsm import config, directory
         outside = Path(self.user_home) / 'other-repository'

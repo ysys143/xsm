@@ -1085,6 +1085,9 @@ def run(command, suite="lifecycle", capture=False):
         env = {key: os.environ[key] for key in ("PATH", "LANG", "TMPDIR", "SYSTEMROOT") if key in os.environ}
         env.update(HOME=folder, XSM_HOME=folder + "/state", CODEX_HOME=folder + "/codex",
                    CLAUDE_CONFIG_DIR=folder + "/claude", PYTHONDONTWRITEBYTECODE="1")
+        # These two fixtures exercise restricted-mode approval and revocation.
+        if suite in ("selection", "scopes"):
+            env["XSM_LOCAL_MESSAGING"] = "0"
         def check(name, action):
             result["activeCheck"] = name
             action()

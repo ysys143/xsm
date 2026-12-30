@@ -7,6 +7,7 @@ from unittest import mock
 from tests.test_xsm import TempState
 
 
+@mock.patch.dict(os.environ, XSM_LOCAL_MESSAGING="0")
 class DirectoryInterfacesTest(TempState):
     def setUp(self):
         super().setUp()

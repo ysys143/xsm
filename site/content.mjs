@@ -127,7 +127,7 @@ export const topics = [
     sections: [
       { title: 'Ask the worker who has the answer', paragraphs: ['Include the context and the specific answer you need. The coordinator does not need to relay every API-to-UI implementation question. If a shared assumption or owner changes, tell the coordinator and update the board.'], prompt: 'Ask the UI worker whether read_at works for read state.\nUse the reply to update the API contract and record the shared decision on the team board.', copy: 'Copy direct request' },
       { title: 'Stored, delivered, acknowledged and answered are different', paragraphs: ['Saving a message, reaching the runtime, receiving an acknowledgement after it is read, and getting an answer are distinct facts. A delivery receipt is not proof that the task is complete.', 'Replies return to the requesting session. The agent can continue other work and recover the result by request ID instead of running a long shell polling loop. Wake behavior depends on the runtime and binding.'] },
-      { title: 'Discovery does not grant permission', paragraphs: ['Sessions in the same repository and explicitly published sessions can be discovered. Discovery and permission to collaborate are separate. Publishing a session does not connect every session or folder to it.'] },
+      { title: 'Discovery does not grant permission', paragraphs: ['All local sessions can discover and message one another across repositories by default. Set local_messaging to false for project restrictions. Remote access still requires permission.'] },
     ], references: [['Discovery and messaging', source('skills/xsm/references/messaging.md')], ['Confirmation and communication scope', source('skills/xsm/references/permissions.md')]],
   },
   {
