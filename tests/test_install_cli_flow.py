@@ -64,6 +64,42 @@ def fixture_cli():
 
 
 class InstallCliFlowTest(unittest.TestCase):
+    def test_plugin_refresh_preserves_external_codex_hooks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = self.source(root)
+            env = self.environment(root, source)
+            home = Path(env['CODEX_HOME'])
+            self.plugin(home, source, 'codex')
+            external = root / 'external.json'
+            external.write_text('{"hooks": {}}')
+            link = home / 'hooks.json'
+            link.symlink_to(external)
+            args = ['install', '--refresh', '--codex-home', str(home), '--python', sys.executable]
+            result = self.run_cli(root, env, args)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(link.readlink(), external)
+            self.assertEqual(external.read_text(), '{"hooks": {}}')
+            self.assertNotEqual(self.flows(root)[0]['status'], 'failed')
+
+    def test_direct_refresh_refuses_external_codex_hooks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = self.source(root)
+            env = self.environment(root, source)
+            home = Path(env['CODEX_HOME'])
+            home.mkdir()
+            external = root / 'external.json'
+            external.write_text('{"hooks": {}}')
+            link = home / 'hooks.json'
+            link.symlink_to(external)
+            args = ['install', '--refresh', '--codex-home', str(home), '--python', sys.executable]
+            result = self.run_cli(root, env, args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('InstallConflictError', result.stderr)
+            self.assertEqual(link.readlink(), external)
+            self.assertEqual(external.read_text(), '{"hooks": {}}')
+
     def source(self, root):
         source = root / 'source'
         for part in ('xsm', 'hooks', 'skills', 'bin', 'integrations', 'clients', 'docs/protocol', '.claude-plugin', '.codex-plugin'):

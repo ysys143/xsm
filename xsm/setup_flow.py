@@ -256,19 +256,25 @@ def installation_readback(target, *, mcp_requested=False, plugin_allowed=False):
     runtime_ok = (observed_digest is not None and observed_digest == wanted_digest and
                   os.path.realpath(root) == os.path.realpath(expected))
     plugin = install.plugin_installed(home) if plugin_allowed else None
-    plan = install.plan(home, runtime, root=expected)
-    harness_ok = bool(plan.get("exists")) and not plan.get("error") and all(
-        action["action"] == "keep" for action in plan.get("actions", []))
     if plugin:
         plugin_root = install.plugin_root(home)
         runtime_ok = bool(plugin_root and install.runtime_digest(plugin_root, install.SNAPSHOT_FILES))
         harness_ok = (install.codex_plugin(home) is not None if runtime == "codex"
                       else not install.plugin_missing_hooks(home))
+    else:
+        plan = install.plan(home, runtime, root=expected)
+        harness_ok = bool(plan.get("exists")) and not plan.get("error") and all(
+            action["action"] == "keep" for action in plan.get("actions", []))
     mcp = "unknown"
     if mcp_requested and not plugin:
         mcp = "observed" if install.mcp_state(home, runtime) == "current" else "not-observed"
         harness_ok = harness_ok and mcp == "observed"
-    ownership = install.component_manifest(home, runtime)
+    # A host can share its hooks through a symlink. Plugin refresh never
+    # owns that file, so leave it uninspected. Direct installs still refuse it.
+    if plugin and os.path.islink(install._settings_file(home, runtime)):
+        ownership = {"items": {}, "status": "unknown", "reason": "plugin-settings-symlink"}
+    else:
+        ownership = install.component_manifest(home, runtime)
     supply = install.supply_report(root)
     return {"runtime": "succeeded" if runtime_ok else "unknown" if plugin else "failed",
             "harness": "succeeded" if harness_ok else "unknown" if plugin else "failed",
