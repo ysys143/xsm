@@ -683,7 +683,10 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
                 # connection. No Codex command, native wake or receipt is invented.
                 handoff.delivery(exact_target, msg_id, "pending", route="mcp-inbox")
                 ledger.step(msg_id, "queued", False, "protocol inbox stored; native queue acceptance not observed")
-                ledger.step(msg_id, "wake", False, "participant notification pending")
+                ledger.step(msg_id, "wake", False,
+                            "agy shared server notification pending" if target.get("agy_shared_wake") else
+                            "agy CLI has no idle wake" if target.get("runtime") == "agy"
+                            else "participant notification pending")
                 stored_for_mcp = True
             elif target.get("runtime") == "codex":
                 # Codex takes its queue only between turns; the copy is what a
@@ -765,6 +768,13 @@ def _send(target_spec: str, body: str, *, sender: dict | None = None, kind: str 
                               msg_id, target)
     if stored_for_mcp:
         if target.get("protocol_version") == "1":
+            if target.get("runtime") == "agy":
+                if target.get("agy_shared_wake"):
+                    return SendResult("stored", "agy shared inbox; awaiting a model boundary or automatic "
+                                      "notification after a natural stop. Do not resend.", msg_id, target)
+                return SendResult("stored", "agy CLI inbox; a running turn can receive at a model boundary. "
+                                  "No idle wake; an idle conversation waits for the next prompt. Do not resend.",
+                                  msg_id, target)
             return SendResult("stored", "protocol participant inbox; awaiting actual consumption",
                               msg_id, target)
         return SendResult("stored", "native direct subagent input is unsupported; "

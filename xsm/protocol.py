@@ -387,6 +387,8 @@ class Connection:
                   "registered": True, "activity": "idle"}
         from . import migration
         record.update(profile_migration=migration.REVISION, native_conversation=params['conversation'])
+        if runtime == "agy" and os.environ.get("XSM_AGY_SHARED") == "1":
+            record["agy_shared_wake"] = os.environ.get("XSM_AGY_IDLE_WAKE") != "0"
         record["protocol_root"] = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
         if parent_key is not None:
             record['protocol_parent'] = parent_key
@@ -621,6 +623,12 @@ def serve(inp=None, out=None):
                 if not isinstance(method, str) or not isinstance(params, dict):
                     raise ProtocolError(-32600, "method and object params required")
                 result = connection.dispatch(method, params)
+                # agy can continue only while its Stop hook is still running.
+                # Flush wakeable arrivals since the last poll before replying.
+                if (method == "session.update" and params.get("state") == "idle"
+                        and connection.sessions[params["session"]].record.get("runtime") == "agy"):
+                    for event in connection.events():
+                        emit(event)
                 try:
                     emit({"jsonrpc": "2.0", "id": mid, "result": result})
                 except (ValueError, TypeError, RecursionError):

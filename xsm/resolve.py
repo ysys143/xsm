@@ -234,7 +234,15 @@ def resume_hint(record: dict) -> str:
                                record.get("pid"), record.get("home"), record.get("session_id")))
     how = "exited cleanly (%s)" % record.get("end_reason") if record.get("state") == "ended" \
         else "stopped without saying goodbye"
-    if record.get("runtime") == "codex":
+    if record.get("runtime") == "agy":
+        import shlex
+        native = record.get("native_conversation")
+        if not native:
+            return "  agy [%s] %s; reopen the original conversation in agy" % (record.get("ref"), how)
+        command = "agy --server" if "agy_shared_wake" in record else "agy"
+        return "  agy [%s] %s; resume it with: %s --conversation=%s" % (
+            record.get("ref"), how, command, shlex.quote(native))
+    elif record.get("runtime") == "codex":
         cmd = "CODEX_HOME=%s codex resume %s" % (record.get("home"), record.get("session_id"))
     else:
         cmd = "CLAUDE_CONFIG_DIR=%s claude --resume %s" % (record.get("home"), record.get("session_id"))

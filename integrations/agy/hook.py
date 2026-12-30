@@ -1,4 +1,4 @@
-"""Antigravity CLI (agy) 1.5.24 hook: tells this conversation's xsm bridge what the host just did.
+"""Antigravity CLI (agy) hook: tells this conversation's xsm bridge what the host just did.
 
 agy runs this through hooks/xsm-host-hook at SessionStart, PreInvocation and Stop. It
 finds the process's MCP bridge, asks it one thing, and prints agy's own hook output when
@@ -6,6 +6,7 @@ there is mail to hand over. On any failure it prints nothing and ends with statu
 broken hook steps aside, it never blocks a turn.
 """
 import json
+import re
 import os
 from pathlib import Path
 import sys
@@ -27,15 +28,21 @@ def request(data):
     if event == "SessionStart":
         return {"event": "start", "session": session, "cwd": folder}
     if event == "PreInvocation":
-        return {"event": "boundary", "turn": data.get("invocationNum") == 0, "session": session, "cwd": folder,
-                "data": {"transcriptPath": data.get("transcriptPath")}}
+        # Only echo our random wake marker. Never forward ordinary user input.
+        marker = re.match(r"^XSM notification \[([0-9a-f]{32})\]", str(data.get("lastUserInput", "")))
+        request_data = {"event": "boundary", "turn": data.get("invocationNum") == 0,
+                        "session": session, "cwd": folder, "data": {"transcriptPath": data.get("transcriptPath")}}
+        if marker:
+            request_data["wake_id"] = marker.group(1)
+        return request_data
     if event == "Stop":
         # A cancelled turn fires no Stop at all (measured), and only a turn that ended on
         # its own may be kept going. agy leaves continuationActive false after a Stop hook
         # continued the turn, so executionNum is the guard against a loop.
+        natural = data.get("terminationReason") == "NO_TOOL_CALL" and data.get("fullyIdle") is True
         return {"event": "stop", "session": session, "cwd": folder,
-                "may_continue": (data.get("terminationReason") == "NO_TOOL_CALL" and data.get("fullyIdle") is True
-                                 and data.get("executionNum") == 0 and data.get("continuationActive") is not True)}
+                "natural_idle": natural,
+                "may_continue": (natural and data.get("executionNum") == 0 and data.get("continuationActive") is not True)}
     return None
 
 
